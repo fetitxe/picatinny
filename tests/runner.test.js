@@ -89,7 +89,7 @@ test('worker blocked at startup is a recoverable error', () => {
 
 test('both languages cover controls and model states', () => {
   assert.deepEqual(Object.keys(strings.es).sort(), Object.keys(strings.en).sort());
-  const html = readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const html = readFileSync(new URL('../plate.html',import.meta.url),'utf8');
   for (const [,key] of html.matchAll(/data-text="(.*?)"/g)) assert.ok(strings.es[key]);
   for (const key of ['ready','error','timeout','disconnected','webgl','engine','mismatch','retry'])
     assert.ok(strings.en[key] && strings.es[key]);

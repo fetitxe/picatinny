@@ -1,6 +1,7 @@
 node_modules/
 dist/
 artifacts/
+src/generated/
 *.log
 .env
 .env.local

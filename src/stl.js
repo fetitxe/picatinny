@@ -1,9 +1,10 @@
 /** Binary STL in model coordinates. Input must already have passed mesh validation. */
-export function encodeSTL({ positions, indices }) {
+export function encodeSTL({ positions, indices, part }) {
   const count = indices.length/3;
   if (!Number.isInteger(count) || count === 0 || count > 0xffffffff) throw new Error('mesh');
   const bytes = new ArrayBuffer(84 + count * 50);
-  new Uint8Array(bytes, 0, 80).set(new TextEncoder().encode('ALPHA TACTICAL / Picatinny / test plate / mm'));
+  const label = part === 'rail' ? 'civil rail' : 'test plate';
+  new Uint8Array(bytes, 0, 80).set(new TextEncoder().encode('ALPHA TACTICAL / Picatinny / '+label+' / mm'));
   const view = new DataView(bytes);
   view.setUint32(80, count, true);
   let at = 84;

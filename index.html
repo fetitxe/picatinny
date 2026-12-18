@@ -7,6 +7,7 @@
   <title>Picatinny · Alpha Tactical</title>
   <link rel="stylesheet" href="./src/palette.css">
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/editor.css">
 </head>
 <body>
   <header>
@@ -20,91 +21,121 @@
   </header>
   <main class="wrap">
     <div class="intro">
-      <div><p class="eyebrow" data-text="stage"></p><h1 data-text="title"></h1></div>
-      <button id="download" class="cta" disabled>
-        <span data-text="download"></span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-      </button>
-    </div>
-    <div class="workspace">
-      <section class="panel setup">
-        <div class="heading"><h2 data-text="settings"></h2><span class="unit">mm</span></div>
-        <figure>
-          <svg viewBox="0 0 288 160" aria-hidden="true" class="drawing">
-            <defs>
-              <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#626e46"/></marker>
-            </defs>
-            <path d="M42 34H226V144.4H42Z M115.6 75.4H152.4V103H115.6Z" fill-rule="evenodd" fill="#dde2d6" stroke="#424c37" stroke-width="1.6"/>
-            <g stroke="#626e46" stroke-width="1" fill="none">
-              <path d="M42 31V11M226 31V11M230 34h25m-25 110.4h25"/>
-              <path d="M42 16H226 M249 34V144.4" marker-start="url(#tip)" marker-end="url(#tip)"/>
-              <path d="M134 28V151M36 89.2H232" stroke-dasharray="6 3 1 3" opacity=".6"/>
-              <path d="m152.4 75.4 19-19h12" marker-start="url(#tip)"/>
-            </g>
-            <g fill="#f3f5ef"><rect x="121" y="7" width="26" height="17"/><rect x="238" y="80" width="22" height="17"/></g>
-            <g text-anchor="middle" fill="#343f2b"><text x="134" y="20">40</text><text x="249" y="93">24</text><text x="201" y="60">8 × 6</text></g>
-          </svg>
-          <figcaption data-text="dimensions"></figcaption>
-        </figure>
-        <fieldset>
-          <legend data-text="cut"></legend>
-          <label><input type="radio" name="mode" value="through" checked><span data-text="through"></span></label>
-          <label><input type="radio" name="mode" value="flush"><span data-text="flush"></span></label>
-          <label><input type="radio" name="mode" value="split"><span data-text="split"></span></label>
-        </fieldset>
-        <p id="description" class="hint"></p>
-        <button id="again" class="secondary">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 9m0-6v6h6"/></svg>
-          <span data-text="again"></span>
+      <div><p class="eyebrow" data-text="group"></p><h1 data-text="rail"></h1></div>
+      <div class="actions">
+        <button id="load" class="file">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h6l2 3h10v3M3 19l3-8h16l-3 8Z"/></svg>
+          <span data-text="load"></span>
         </button>
+        <input hidden type="file" id="file" accept=".json,application/json">
+        <button id="save" class="file" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H4ZM8 3v6h8V3M8 21v-8h9v8"/></svg>
+          <span data-text="save"></span>
+        </button>
+        <button id="download" class="cta" disabled>
+          <span data-text="download"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        </button>
+      </div>
+    </div>
+    <p hidden role="status" id="fileNotice"></p>
+    <div class="workspace">
+      <section class="panel setup" id="setup">
+        <div class="heading"><h2 data-text="settings"></h2>
+          <button id="fresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg><span data-text="fresh"></span></button>
+        </div>
+        <fieldset>
+          <legend data-text="body"></legend>
+          <div class="pair">
+            <label><span data-text="length"></span><span class="input"><input id="length" inputmode="decimal" aria-describedby="bodyHint"><small>mm</small></span></label>
+            <label><span data-text="count"></span><span class="input"><button id="minus" type="button">−</button><input id="count" inputmode="numeric" aria-describedby="bodyHint"><button id="plus" type="button">+</button></span></label>
+          </div>
+          <p class="hint" id="bodyHint"></p>
+        </fieldset>
+        <fieldset>
+          <legend data-text="ends"></legend>
+          <div class="pair" id="ends"></div>
+          <p class="hint" data-text="endHint"></p>
+        </fieldset>
+        <fieldset>
+          <legend data-text="base"></legend>
+          <div class="segments">
+            <label><input type="radio" name="base" value="minimal" checked><span data-text="minimal"></span></label>
+            <label><input type="radio" name="base" value="expanded"><span data-text="expanded"></span></label>
+          </div>
+          <label class="check" hidden id="sideOption"><input type="checkbox" id="independent"><span data-text="independent"></span></label>
+          <div class="pair" id="baseFields"></div>
+          <p class="hint" data-text="baseHint"></p>
+        </fieldset>
+        <div class="bare"><span data-text="attachments"></span><b data-text="bare"></b></div>
+        <div id="errors" role="alert"></div>
       </section>
-      <section class="panel preview">
-        <div class="dark">
-          <div class="toolbar">
-            <div class="status" role="status" id="status"></div>
-            <div class="views">
-              <div class="tabs">
-                <button data-view="iso" aria-pressed="true">3D</button>
-                <button data-view="top" data-text="top" aria-pressed="false"></button>
-                <button data-view="front" data-text="front" aria-pressed="false"></button>
+      <div class="inspection">
+        <section class="panel preview">
+          <div class="dark">
+            <div class="toolbar">
+              <div class="status" role="status" id="status"></div>
+              <div class="views">
+                <div class="tabs">
+                  <button data-view="iso" aria-pressed="true">3D</button>
+                  <button data-view="top" data-text="top" aria-pressed="false"></button>
+                  <button data-view="front" data-text="front" aria-pressed="false"></button>
+                  <button data-view="end" data-text="endView" aria-pressed="false"></button>
+                </div>
+                <button id="center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
               </div>
-              <button id="center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div id="viewport">
+              <svg id="axes" viewBox="-35 -35 70 70" aria-hidden="true">
+                <g color="#ee9885"><line/><text>X</text></g>
+                <g color="#bdd595"><line/><text>Y</text></g>
+                <g color="#a6c8ed"><line/><text>Z</text></g>
+              </svg>
+              <div id="message" hidden><strong id="issue"></strong><p id="remedy"></p><button id="retry" data-text="recalculate"></button></div>
+            </div>
+            <div class="controls"><span data-text="gestures"></span>
+              <label><input type="checkbox" id="edges" checked><span data-text="edges"></span></label>
             </div>
           </div>
-          <div id="viewport">
-            <svg id="axes" viewBox="-35 -35 70 70" aria-hidden="true">
-              <g color="#ee9885"><line/><text>X</text></g>
-              <g color="#bdd595"><line/><text>Y</text></g>
-              <g color="#a6c8ed"><line/><text>Z</text></g>
-            </svg>
-            <div id="message" hidden><strong id="issue"></strong><p id="remedy"></p></div>
-          </div>
-          <div class="controls"><span data-text="gestures"></span>
-            <label><input type="checkbox" id="edges" checked><span data-text="edges"></span></label>
-          </div>
+          <dl class="stats">
+            <div><dt data-text="total"></dt><dd id="total"></dd></div>
+            <div><dt data-text="baseWidth"></dt><dd id="baseWidth"></dd></div>
+            <div><dt data-text="height"></dt><dd id="height"></dd></div>
+            <div><dt data-text="volume"></dt><dd id="volume"></dd></div>
+          </dl>
+        </section>
+        <div class="panel distribution">
+          <div class="heading"><h2 data-text="distribution"></h2><span id="extra"></span></div>
+          <svg id="diagram" viewBox="0 0 680 96" aria-hidden="true"></svg>
+          <div class="key"><span data-text="body"></span><span data-text="ends"></span><span data-text="diagram"></span></div>
         </div>
-        <dl class="stats">
-          <div><dt data-text="volume"></dt><dd id="volume"></dd></div>
-          <div><dt data-text="surface"></dt><dd id="surface"></dd></div>
-          <div><dt data-text="face"></dt><dd id="face"></dd></div>
-          <div><dt data-text="triangles"></dt><dd id="triangles"></dd></div>
-        </dl>
-      </section>
+      </div>
     </div>
+    <details class="panel">
+      <summary data-text="guide"></summary>
+      <div class="report">
+        <h3 data-text="body"></h3><p data-text="lengthGuide"></p>
+        <h3 data-text="ends"></h3><p data-text="endGuide"></p>
+        <h3 data-text="base"></h3><p data-text="baseGuide"></p>
+        <h3 data-text="files"></h3><p data-text="fileGuide"></p>
+        <a href="./example-rail.json" data-text="example" download></a>
+        <a href="./rail-v1.schema.json" data-text="schema" download></a>
+      </div>
+    </details>
     <details class="panel">
       <summary data-text="verification"></summary>
       <div class="report">
-        <p data-text="expected"></p>
-        <p id="topology"></p>
-        <p id="timing"></p>
-        <p data-text="exportInfo"></p>
+        <p id="topology"></p><p id="timing"></p>
+        <p data-text="reference"></p>
+        <a href="https://quicksearch.dla.mil/qsDocDetails.aspx?ident_number=115317" target="_blank" rel="noopener noreferrer" data-text="source"></a>
       </div>
     </details>
+    <p class="scope" data-text="scope"></p>
   </main>
   <footer class="wrap">
     <span>Picatinny · Alpha Tactical</span>
     <a target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/fetitxe" data-text="support"></a>
   </footer>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/editor.js"></script>
 </body>
 </html>

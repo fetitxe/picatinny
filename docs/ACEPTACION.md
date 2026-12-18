@@ -44,9 +44,21 @@ Usar una placa rectangular sintética de 40 × 24 × 4 mm con un vaciado rectang
 - Medir la carga inicial, el tiempo de nuevas revisiones y el consumo de memoria. Registrar entorno y número de repeticiones. Verificar la liberación de recursos tras errores y la cancelación de cálculos obsoletos. No seleccionar un dispositivo objetivo ni prometer rendimiento antes de disponer de datos.
 - Compilar y servir desde la subruta prevista. Confirmar que el worker y WASM cargan, que el visor recibe la revisión correcta y que las descargas se bloquean al fallar o editar. Los resultados de la prueba técnica no cierran los criterios de producto.
 
+## Etapa 2 · Condiciones previas al ensayo
+
+Se ensayará un Raíl civil sin fijaciones. Se ha aceptado reservar un paso por ranura, situar una base mínima del ancho del cuello o ampliar por los lados, prolongar el perfil sin ranurar en los extremos libres y añadir un resalte superior en los extremos con tope. La base cubre solo la longitud del cuerpo. Se ensayarán los nueve pares, con longitudes distintas en ambos lados, y las tres distribuciones de base, mínima, ampliada simétrica y ampliada independiente.
+
+Para AC-02 se compararán con aritmética entera los siete casos sintéticos anteriores y los umbrales de la referencia real con un incremento de 0,0001 mm. La cantidad y la conservación del sobrante deben ser exactas. Para AC-03 se medirán secciones alejadas de las transiciones, en una cresta y en el fondo de una ranura, antes y después de cambiar la base. Se incluirán casos con una extensión lateral nula. Las fijaciones se incorporan en la etapa 3.
+
+Para la malla y la relectura de AC-11 se fija una desviación máxima de 0,0001 mm por coordenada y 0,0002 mm por distancia entre dos coordenadas. El volumen se contrastará con el área analítica de la sección por longitud, descontando los cortes y añadiendo base y topes. Se admite el mayor de 0,001 mm³ y 0,001 % del volumen. Exigir un sólido cerrado, orientado y conectado, sin caras degeneradas y con característica de Euler 2. Son presupuestos digitales para la conversión a coordenadas de 32 bits.
+
+Para AC-01 y AC-12 se descargarán y volverán a abrir el STL y la definición local de un único Raíl. Recuperar la entrada que gobierna la longitud, ambos extremos, los ajustes de base y un borrador en conflicto. Rechazar archivos truncados, ajenos, sobredimensionados o con revisiones desconocidas sin reemplazar el trabajo activo. Mantener el bloqueo de la geometría hasta confirmar la revisión vigente.
+
+Los [resultados y límites de la etapa 2](ETAPA-2.md) se registran por separado.
+
 ## Matriz de aceptación de producto
 
-La placa de la etapa 1 aporta evidencia parcial sobre validación, visor y descargas. Los criterios completos de producto siguen pendientes. Para cada uno se archivarán entrada sintética o ejemplo permitido, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.
+La placa de la etapa 1 aporta evidencia parcial sobre validación, visor y descargas. El primer Raíl cubre AC-02 y los recorridos individuales de AC-01, AC-03, AC-11 y AC-12 sin fijaciones. Para cada criterio se registrarán entrada, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.
 
 | ID | Comprobación decisiva |
 |---|---|

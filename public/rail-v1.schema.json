@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Picatinny · Raíl civil · v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product",
+    "schema",
+    "reference",
+    "rules",
+    "catalog",
+    "unit",
+    "rail"
+  ],
+  "properties": {
+    "product": {
+      "const": "alpha-tactical.picatinny"
+    },
+    "schema": {
+      "const": 1
+    },
+    "reference": {
+      "const": "mil-std-1913-1995-cn1-1999"
+    },
+    "rules": {
+      "const": "rail-1"
+    },
+    "catalog": {
+      "const": "bare-1"
+    },
+    "unit": {
+      "const": "mm"
+    },
+    "rail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "driver",
+        "value",
+        "left",
+        "leftLength",
+        "leftRise",
+        "right",
+        "rightLength",
+        "rightRise",
+        "base",
+        "thickness",
+        "width",
+        "independent",
+        "negative",
+        "positive"
+      ],
+      "properties": {
+        "driver": {
+          "enum": [
+            "length",
+            "count"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/mm"
+        },
+        "left": {
+          "$ref": "#/$defs/end"
+        },
+        "leftLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "leftRise": {
+          "$ref": "#/$defs/mm"
+        },
+        "right": {
+          "$ref": "#/$defs/end"
+        },
+        "rightLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "rightRise": {
+          "$ref": "#/$defs/mm"
+        },
+        "base": {
+          "enum": [
+            "minimal",
+            "expanded"
+          ]
+        },
+        "thickness": {
+          "$ref": "#/$defs/mm"
+        },
+        "width": {
+          "$ref": "#/$defs/mm"
+        },
+        "independent": {
+          "type": "boolean"
+        },
+        "negative": {
+          "$ref": "#/$defs/mm"
+        },
+        "positive": {
+          "$ref": "#/$defs/mm"
+        }
+      },
+      "if": {
+        "properties": {
+          "driver": {
+            "const": "count"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^-?[0-9]{1,6}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "mm": {
+      "type": "string",
+      "pattern": "^-?[0-9]{1,6}(\\.[0-9]{1,4})?$"
+    },
+    "end": {
+      "enum": [
+        "none",
+        "free",
+        "stop"
+      ]
+    }
+  }
+}

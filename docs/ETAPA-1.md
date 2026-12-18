@@ -32,7 +32,7 @@ Los controles de la malla y de Trimesh dieron desviación cero en estas medidas.
 
 ## Del sólido al archivo
 
-1. El [worker](../src/plate.worker.js) carga Manifold 4.0.0 en WebAssembly. El [generador](../src/plate.js) resta dos volúmenes, extrae la malla y compara área y volumen con el motor. Libera los sólidos también si falla la comprobación.
+1. El [worker](../src/geometry.worker.js) carga Manifold 4.0.0 en WebAssembly. El [generador](../src/plate.js) resta dos volúmenes, extrae la malla y compara área y volumen con el motor. Libera los sólidos también si falla la comprobación.
 2. El [validador de malla](../src/mesh.js) comprueba índices, finitud, triángulos degenerados, aristas compartidas con sentido opuesto, continuidad alrededor de cada vértice, conectividad y volumen orientado. La prueba específica mide la posición y el área de los diez planos. Desplazar el paso 1 mm se detectó aun conservando el área y el volumen.
 3. El [gestor de revisiones](../src/runner.js) invalida la descarga al cambiar la entrada. Si queda un cálculo pendiente, termina su worker. Solo acepta la respuesta de la revisión actual. El [visor](../src/viewer.js) trabaja con copias de los datos. El [escritor de STL binario](../src/stl.js) utiliza las coordenadas del modelo validado, con independencia de la cámara. Al importar hay que elegir **milímetros**.
 4. Las [pruebas geométricas](../tests/plate.test.js) vuelven a leer los dos STL mediante [STLLoader](https://threejs.org/docs/pages/STLLoader.html). Reconstruyen los sólidos al identificar coordenadas iguales. Las diferencias A − B y B − A calculadas con Manifold dieron sólidos vacíos sin errores. Así se comprueba la equivalencia geométrica aunque cambien las diagonales.
@@ -91,7 +91,7 @@ npm run verify:plate
 npm run preview
 ```
 
-Abre [la aplicación local](http://127.0.0.1:4186/picatinny/), repite los recorridos del visor y descarga Pasante. El script de Node crea ambos STL y `report.json` en `artifacts/stage1/`. Al repetirlo se actualizan los archivos y los tiempos pueden variar.
+En la revisión original, abre [la aplicación local](http://127.0.0.1:4186/picatinny/). Desde la etapa 2 la página inicial muestra el Raíl. Para repetir la prueba de la placa usa `npm run dev` y abre `/picatinny/plate.html` en el puerto indicado por Vite. El script de Node crea ambos STL y `report.json` en `artifacts/stage1/`. Al repetirlo se actualizan los archivos y los tiempos pueden variar.
 
 Para verificar los dos archivos de Node en un entorno Python aislado, desde otra terminal PowerShell en la misma carpeta, ejecuta lo siguiente.
 

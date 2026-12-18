@@ -60,7 +60,7 @@ try {
   viewer = createViewer(el('viewport'), el('axes'), { onRotate: pressed, onLost: loseViewer });
 } catch { loseViewer(); }
 const runner = createRunner(
-  () => new Worker(new URL('./plate.worker.js', import.meta.url), { type: 'module' }),
+  () => new Worker(new URL('./geometry.worker.js', import.meta.url), { type: 'module' }),
   result => {
     state = result;
     el('download').disabled = true;

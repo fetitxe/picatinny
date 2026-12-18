@@ -38,5 +38,9 @@ export function createRunner(spawn, notify, timeoutMs = 15000) {
       finish({ id: revision, code: 'engine' });
     }
   }
-  return { run, current: () => result, dispose: stop };
+  function invalidate() {
+    result = null;
+    if (pending) stop();
+  }
+  return { run, invalidate, current: () => result, dispose: stop };
 }

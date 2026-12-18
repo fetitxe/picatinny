@@ -1,0 +1,10 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import Ajv2020 from 'ajv/dist/2020.js';
+import standaloneCode from 'ajv/dist/standalone/index.js';
+
+const schema = JSON.parse(await readFile(new URL('../public/rail-v1.schema.json',import.meta.url)));
+const ajv = new Ajv2020({ code: { source: true, esm: true }, strict: true });
+const code = standaloneCode(ajv, ajv.compile(schema));
+const dir = new URL('../src/generated/',import.meta.url);
+await mkdir(dir,{recursive:true});
+await writeFile(new URL('validate.js',dir),code);

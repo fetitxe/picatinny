@@ -47,6 +47,8 @@ La selección se aceptó al iniciar la etapa 1. Todas las referencias están en 
 
 ## Datos necesarios antes de activar cada geometría
 
+**Actualización de la etapa 2.** La [ficha del primer Raíl](RAIL.md) y el [informe de comprobaciones](ETAPA-2.md) actualizan R-01 a R-04 para el primer modelo digital sin fijaciones. La tabla conserva el punto de partida de la etapa 0. Siguen pendientes la comprobación metrológica y las pruebas con las referencias civiles.
+
 | Bloque | Dato o regla | Procedencia y estado |
 |---|---|---|
 | Prueba técnica de la etapa 1 | Placa y vaciado de referencia, límites de error digital y casos de control | Definidos en [Aceptación](ACEPTACION.md). Disponibles para la prueba sintética. |

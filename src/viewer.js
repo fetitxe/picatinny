@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const directions = { iso: [38, -66, 57], top: [0, 0, 1], front: [0, -1, 0] };
+const directions = { iso: [44, -68, 51], top: [0, 0, 1], front: [0, -1, 0], end: [1, 0, 0] };
 const basis = [[1,0,0], [0,1,0], [0,0,1]];
 
 export function createViewer(container, axes, { onRotate, onLost }) {
@@ -12,7 +12,7 @@ export function createViewer(container, axes, { onRotate, onLost }) {
   container.append(canvas);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,500);
+  const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,4000);
   camera.up.set(0,0,1);
   camera.position.set(...directions.iso);
   const orbit = new OrbitControls(camera, canvas);
@@ -33,8 +33,9 @@ export function createViewer(container, axes, { onRotate, onLost }) {
   grid.material.opacity = 0.16;
   grid.material.depthWrite = false;
   scene.add(grid);
-  const material = new THREE.MeshStandardMaterial({ color: 0xd5dacb, roughness: 0.72, flatShading: true });
-  const outline = new THREE.LineBasicMaterial({ color: 0x3e4938, transparent: true, opacity: .8 });
+  const material = new THREE.MeshStandardMaterial({ color: 0xc3cab7, roughness: 0.72, flatShading: true,
+    polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
+  const outline = new THREE.LineBasicMaterial({ color: 0x384332, transparent: true, opacity: .74 });
   let body, edges, preset = 'iso', applying = false;
   const axisGroups = [...axes.querySelectorAll('g')];
   const direction = new THREE.Vector3();
@@ -56,15 +57,15 @@ export function createViewer(container, axes, { onRotate, onLost }) {
     }
   }
 
-  let aspect = 1;
+  let aspect = 1, size = [40,24,4];
   function fit() {
     // At nominal zoom keep all eight corners in frame, even after a free rotation.
     // The projected span is the box's support width along each camera axis.
     const span = axis => {
       direction.set(...axis).applyQuaternion(camera.quaternion);
-      return 40*Math.abs(direction.x) + 24*Math.abs(direction.y) + 4*Math.abs(direction.z);
+      return size[0]*Math.abs(direction.x) + size[1]*Math.abs(direction.y) + size[2]*Math.abs(direction.z);
     };
-    const height = Math.max(39, 51/aspect, span(basis[1])*1.12, span(basis[0])*1.12/aspect);
+    const height = Math.max(span(basis[1]), span(basis[0])/aspect)*1.24;
     camera.top = height/2;
     camera.bottom = -height/2;
     camera.right = height*aspect/2;
@@ -85,7 +86,8 @@ export function createViewer(container, axes, { onRotate, onLost }) {
     preset = next;
     orbit.target.set(0,0,0);
     camera.zoom = 1;
-    camera.position.set(...directions[next]).normalize().multiplyScalar(110);
+    camera.position.set(...directions[next]).normalize().multiplyScalar(1200);
+    if (next === 'top') camera.position.y = -.002;
     // Keep Z as the orbit pole. OrbitControls offsets an exact pole by its epsilon.
     orbit.update();
     applying = false;
@@ -133,6 +135,14 @@ export function createViewer(container, axes, { onRotate, onLost }) {
         geometry.setIndex(new THREE.BufferAttribute(model.indices.slice(), 1));
         body = new THREE.Mesh(geometry, material);
         edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry), outline);
+        const { min,max } = model.stats;
+        size = max.map((end,i) => end-min[i]);
+        const offset = min.map((start,i) => -(start+max[i])/2);
+        body.position.set(...offset);
+        edges.position.copy(body.position);
+        grid.position.z = -size[2]/2-.05;
+        grid.scale.setScalar(Math.max(1,Math.max(...size)/80));
+        fit();
         scene.add(body, edges);
       }
       render();

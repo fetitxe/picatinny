@@ -1,0 +1,56 @@
+// Optional, offline check. The engine is not part of the application bundle.
+import { readFile,writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { strict as assert } from 'node:assert';
+import { chromium } from 'playwright';
+
+const dir = 'artifacts/stage2/';
+const engine = await readFile(dir+'tmp/kiri-engine.js');
+const sha256 = createHash('sha256').update(engine).digest('hex');
+assert.equal(sha256,'98fbe23d9a39a668e0c667aefb9c2224df6da0c10ce2c8b32c546a971f03fd5a');
+const browser = await chromium.launch({channel:'chrome'});
+try {
+  const page = await browser.newPage({serviceWorkers:'block'});
+  const origin = 'http://127.0.0.1:4198/';
+  await page.route('**/*',route=>{
+    if (route.request().url()===origin) return route.fulfill({ contentType:'text/html',
+      body:'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; worker-src \'none\'">' });
+    if (route.request().url()===origin+'reader.js') return route.fulfill({contentType:'text/javascript',body:engine});
+    return route.abort();
+  });
+  await page.goto(origin);
+  await page.context().setOffline(true);
+  const diagnostics = [];
+  page.on('console',msg=>diagnostics.push(msg.text().slice(0,240)));
+  const results = [];
+  for (const [file,expected] of [['default',[60.0456,21.209,12.3218]],['custom',[67.3857,30.4404,17.3218]]]) {
+    const data = await readFile(dir+'chrome/'+file+'.stl');
+    const result = await page.evaluate(async bytes=>{
+      const {newEngine} = await import('./reader.js');
+      const engine = newEngine();
+      let parsed;
+      engine.setListener(event=>{ if (event.parsed) parsed = event.vertices.slice(); });
+      await engine.parse(Uint8Array.from(bytes).buffer);
+      const points = engine.widget.mesh.geometry.attributes.position.array;
+      const box = engine.widget.getBoundingBox();
+      const extent = ['x','y','z'].map(k=>box.max[k]-box.min[k]);
+      let maxChange=0;
+      for (let i=0;i<points.length;i++) {
+        const axis = i%3;
+        maxChange = Math.max(maxChange,Math.abs((points[i]-parsed[i])-(points[axis]-parsed[axis])));
+      }
+      return {parsed:Array.from(parsed),faces:points.length/9,extent,maxChange};
+    },[...data]);
+    const raw = [];
+    for (let i=0;i<data.readUInt32LE(80);i++) for(let j=0;j<9;j++)
+      raw.push(data.readFloatLE(84+50*i+12+4*j));
+    assert.deepEqual(result.parsed,raw);
+    delete result.parsed;
+    assert.equal(result.faces,raw.length/9);
+    assert.ok(result.maxChange<.0001);
+    result.extent.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<.0002, String(v)));
+    results.push({file,...result});
+  }
+  console.log(results);
+  await writeFile(dir+'import.json',JSON.stringify({sha256,results,diagnostics},null,2)+'\n');
+} finally { await browser.close(); }

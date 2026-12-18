@@ -1,11 +1,19 @@
 {
   "name": "picatinny",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Alpha Tactical · Comprobación geométrica de una placa de ensayo civil",
+  "description": "Alpha Tactical · Raíl paramétrico para soportes civiles",
   "type": "module",
-  "engines": { "node": "^22.12.0 || >=24.0.0" },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
   "scripts": {
+    "predev": "node scripts/compile-schema.mjs",
+    "prebuild": "node scripts/compile-schema.mjs",
+    "pretest": "node scripts/compile-schema.mjs",
+    "preverify:rail": "node scripts/compile-schema.mjs",
+    "verify:rail": "node scripts/verify-rail.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4186 --strictPort",
@@ -17,6 +25,8 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
+    "playwright": "1.66.1",
     "vite": "8.4.4"
   }
 }
