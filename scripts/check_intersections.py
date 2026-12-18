@@ -2,6 +2,7 @@
 from pathlib import Path
 import struct
 import json
+import sys
 
 import bpy
 from mathutils.bvhtree import BVHTree
@@ -28,10 +29,11 @@ if __name__ == "__main__":
     points = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (.1, .1, -1), (.1, .1, 1), (.2, .2, 1)]
     if not crossings(points, [(0, 1, 2), (3, 4, 5)]):
         raise ValueError("missed crossing triangles")
-    root = Path("artifacts/stage2")
+    fixings = "fixings" in sys.argv
+    root = Path("artifacts/stage3" if fixings else "artifacts/stage2")
     files = sorted((root / "models").glob("*.stl"))
-    if len(files) != 48:
-        raise ValueError("run npm run verify:rail first")
+    if len(files) != (20 if fixings else 48):
+        raise ValueError("run the corresponding model verification first")
     failed = {}
     for path in files:
         found = crossings(*read(path))

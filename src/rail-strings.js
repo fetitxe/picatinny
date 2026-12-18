@@ -1,7 +1,9 @@
 import { strings } from './strings.js';
+import { fixingLabels } from './fixing-strings.js';
 export const labels = {
   es: {
     ...strings.es,
+    ...fixingLabels.es,
     group:'Soportes modulares · Uso civil', rail:'Raíl', load:'Abrir JSON', save:'Guardar JSON',
     fresh:'Nuevo', settings:'Configuración', body:'Cuerpo', length:'Longitud', count:'Ranuras',
     minus:'Quitar una ranura', plus:'Añadir una ranura', ends:'Extremos',
@@ -11,7 +13,7 @@ export const labels = {
     base:'Base inferior', minimal:'Mínima', expanded:'Ampliada', width:'Anchura', thickness:'Espesor',
     negative:'Ampliación −Y', positive:'Ampliación +Y', independent:'Ajustar cada lado por separado',
     baseHint:'La base cubre el cuerpo y termina antes de los extremos. La anchura se mide de lado a lado.',
-    attachments:'Fijaciones', bare:'Sin fijaciones', endView:'Perfil',
+    attachments:'Fijaciones', disconnected:'El corte ha dividido el Raíl en varias piezas', endView:'Perfil',
     total:'Longitud total', baseWidth:'Ancho de base', height:'Altura total',
     canvas:'Raíl en 3D. Arrastra para girar, usa + y − para ajustar el zoom e Inicio para centrar.',
     gestures:'Arrastra para girar · Rueda para zoom', distribution:'Distribución longitudinal',
@@ -44,6 +46,7 @@ export const labels = {
   },
   en: {
     ...strings.en,
+    ...fixingLabels.en,
     group:'Modular mounts · Civil use', rail:'Rail', load:'Open JSON', save:'Save JSON',
     fresh:'New', settings:'Configuration', body:'Body', length:'Length', count:'Slots',
     minus:'Remove a slot', plus:'Add a slot', ends:'Ends',
@@ -53,7 +56,7 @@ export const labels = {
     base:'Lower base', minimal:'Minimal', expanded:'Extended', width:'Width', thickness:'Thickness',
     negative:'Extension −Y', positive:'Extension +Y', independent:'Adjust each side separately',
     baseHint:'The base spans the body and ends before the extensions. Width is measured across the base.',
-    attachments:'Fastenings', bare:'None', endView:'Profile',
+    attachments:'Fastenings', disconnected:'The cut split the Rail into multiple parts', endView:'Profile',
     total:'Total length', baseWidth:'Base width', height:'Total height',
     canvas:'3D rail. Drag to rotate, use + and − to zoom and Home to fit the view.',
     gestures:'Drag to rotate · Scroll to zoom', distribution:'Slot layout',

@@ -69,6 +69,8 @@ El máximo de longitud queda un incremento antes del umbral de 65 ranuras. El l�
 
 ## Archivo editable · E-02
 
+Este apartado describe la versión sin fijaciones. La [primera distribución](FIJACIONES.md) añade el formato v2 cuando el Raíl contiene bloques.
+
 El [esquema JSON v1](../public/rail-v1.schema.json) admite un solo objeto `rail`, unidades `mm`, reglas `rail-1` y catálogo `bare-1`. El [ejemplo editable](../public/example-rail.json) contiene una base ampliada hacia +Y, un extremo libre y otro con tope. Usa **Abrir JSON** para cargarlo.
 
 El campo `driver` indica si `value` representa longitud o cantidad. Las cifras se guardan como cadenas decimales con punto, sin notación exponencial. Se conservan las entradas inactivas de cada extremo y de los modos de base. La versión solo contiene entradas. La geometría, los diagnósticos y las medidas deducidas se calculan de nuevo.

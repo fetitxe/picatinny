@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./src/palette.css">
   <link rel="stylesheet" href="./src/style.css">
   <link rel="stylesheet" href="./src/editor.css">
+  <link rel="stylesheet" href="./src/fixings.css">
 </head>
 <body>
   <header>
@@ -67,7 +68,18 @@
           <div class="pair" id="baseFields"></div>
           <p class="hint" data-text="baseHint"></p>
         </fieldset>
-        <div class="bare"><span data-text="attachments"></span><b data-text="bare"></b></div>
+        <fieldset id="fixings">
+          <legend data-text="attachments"></legend>
+          <div class="add-options" id="options"></div>
+          <p class="hint" data-text="fixHint"></p>
+          <button type="button" class="sample" id="sample" data-text="sample"></button>
+          <div id="layout" hidden>
+            <svg id="map" role="img" viewBox="0 0 320 156"></svg>
+            <p class="hint" data-text="mapHint"></p>
+          </div>
+          <div id="groups"></div>
+          <div id="warnings" role="status"></div>
+        </fieldset>
         <div id="errors" role="alert"></div>
       </section>
       <div class="inspection">
@@ -117,9 +129,16 @@
         <h3 data-text="body"></h3><p data-text="lengthGuide"></p>
         <h3 data-text="ends"></h3><p data-text="endGuide"></p>
         <h3 data-text="base"></h3><p data-text="baseGuide"></p>
+        <h3 data-text="attachments"></h3><p data-text="fixGuide"></p>
+        <p data-text="manualGuide"></p>
+        <p data-text="reserveGuide"></p>
+        <a href="https://rammount.com/products/RAM-B-347U" target="_blank" rel="noopener noreferrer">RAM Mounts · RAM-B-347U</a>
+        <a href="https://www.hellermanntyton.es/productos/bridas-de-dentado-interno/t50r/111-05013" target="_blank" rel="noopener noreferrer">HellermannTyton · T50R</a>
         <h3 data-text="files"></h3><p data-text="fileGuide"></p>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
+        <a href="./example-fixings.json" data-text="exampleFix" download></a>
+        <a href="./rail-v2.schema.json" data-text="schemaFix" download></a>
       </div>
     </details>
     <details class="panel">

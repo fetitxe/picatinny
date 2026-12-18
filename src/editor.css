@@ -3,7 +3,7 @@
 .intro { padding: 26px 0 22px }
 h1 { font-size: clamp(42px,4.35vw,58px) }
 .eyebrow { margin-bottom: 5px }
-.actions, .file, #fresh, .bare, .key, .segments, .input { display: flex; align-items: center }
+.actions, .file, #fresh, .key, .segments, .input { display: flex; align-items: center }
 .actions { gap: 9px; flex-wrap: wrap }
 .actions button { margin: 0; height: 45px; font-size: 14px }
 .file { border: 1px solid #b4bcad; background: var(--alpha-surface); padding: 0 15px }
@@ -12,7 +12,7 @@ h1 { font-size: clamp(42px,4.35vw,58px) }
 .setup { padding: 19px 22px }
 #fresh { color: #53613d; font-size: 13px; gap: 5px }
 #fresh svg { width: 16px }
-fieldset, .bare { margin-top: 16px; border-top: 1px solid #dfe3da; padding-top: 14px }
+fieldset { margin-top: 16px; border-top: 1px solid #dfe3da; padding-top: 14px }
 legend { float: left; width: 100%; margin-bottom: 10px; font-size: 15px }
 .pair { clear: both; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 12px }
 .pair label { display: grid; align-content: start; gap: 5px; font-weight: 500; font-size: 13px; padding: 0; min-width: 0 }
@@ -37,8 +37,6 @@ legend { float: left; width: 100%; margin-bottom: 10px; font-size: 15px }
 .segments input:checked + span { background: var(--alpha-olive) }
 .segments input:focus-visible + span { outline: 2px solid var(--alpha-oxide); outline-offset: 2px }
 .check { margin: 0 0 10px; padding: 0; font-size: 13px }
-.bare { justify-content: space-between; font-size:14px; font-weight:650 }
-.bare b { font-size:12px; color:var(--alpha-muted); font-weight: 500 }
 #errors:not(:empty), #fileNotice { border: 1px solid #e6c6bd; background: #fff3ef; color:#822e26; font-size: 13px; padding: 10px 14px; border-radius: 7px; margin: 12px 0 0 }
 #errors button { text-align:left; text-decoration: underline; font-weight: 500; padding: 4px 0; display:block }
 #fileNotice { margin: 0 0 15px }

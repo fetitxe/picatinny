@@ -44,8 +44,9 @@ def intersections(tri, axis, p, q):
     return hits[np.r_[True, np.diff(hits) > 1e-7]] if len(hits) else hits
 
 
-def check(path, project):
-    rail = json.loads(project.read_text(encoding="utf-8"))["rail"]
+def check(path, project, *, openings=None, directory=root):
+    definition = json.loads(project.read_text(encoding="utf-8"))
+    rail = definition["rail"]
     data = path.read_bytes()
     count, = struct.unpack_from("<I", data, 80)
     require(len(data) == 84+50*count and count > 0, "binary length")
@@ -54,7 +55,8 @@ def check(path, project):
     points, inverse = np.unique(tri.reshape(-1, 3), axis=0, return_inverse=True)
     mesh = trimesh.Trimesh(vertices=points, faces=inverse.reshape(-1, 3), process=False)
     require(mesh.is_volume and mesh.is_watertight and mesh.is_winding_consistent, "surface")
-    require(mesh.euler_number == 2 and (mesh.area_faces > 0).all(), "topology")
+    holes = sum(not i["removed"] for b in definition.get("blocks", []) for i in b["items"])
+    require(mesh.euler_number == 2-2*holes and (mesh.area_faces > 0).all(), "topology")
     require(len(np.unique(np.sort(mesh.faces, axis=1), axis=0)) == count, "duplicates")
     adjacency = [[] for _ in mesh.faces]
     for i, j in mesh.face_adjacency:
@@ -89,6 +91,8 @@ def check(path, project):
     xmin, xmax = -half-left, half+right
     expected = area(side)*(xmax-xmin) - n*area(floor)*5.2324
     expected += float(length)*thickness*(high-low) + 16.1544*(rise_l*left + rise_r*right)
+    if openings:
+        expected -= openings(definition, tri, points, bottom, thickness)*thickness
     require(abs(mesh.volume-expected) <= max(.001, expected*1e-5), "volume")
     deviations = []
 
@@ -117,9 +121,10 @@ def check(path, project):
     for z, half_width in [(-.43, 8.5072), (-1.4224, 9.4996), (-2.7, 10.6045),
                           (-4.1656, 9.4996), (-5.1, 8.5652), (-7.81, 7.8359)]:
         compare(intersections(tri, 1, z, crest), [-half_width, half_width])
-    compare(intersections(tri, 1, bottom+thickness*.37, crest), [low, high])
+    base_hits = intersections(tri, 1, bottom+thickness*.37, crest)
+    compare(base_hits[[0, -1]] if holes else base_hits, [low, high])
     compare(intersections(tri, 1, -4.1656, centers[0]+.231), [-9.4996, 9.4996])
-    return dict(name=str(path.relative_to(root)), slots=n, triangles=count, sha256=sha256(data).hexdigest(),
+    return dict(name=str(path.relative_to(directory)), slots=n, triangles=count, sha256=sha256(data).hexdigest(),
                 volume=float(mesh.volume), target=float(expected), max_error_mm=max(deviations),
                 relative_volume_error=float(abs(mesh.volume/expected-1)))
 

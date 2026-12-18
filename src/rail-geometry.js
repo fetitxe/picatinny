@@ -1,5 +1,5 @@
 import { profile, section, toMM, topWidth } from './reference.js';
-import { resolveRail } from './rail.js';
+import { resolveProject } from './fixings.js';
 import { inspectMesh } from './mesh.js';
 
 const outside = toMM(section.outside), neck = toMM(section.neck), top = toMM(topWidth);
@@ -13,6 +13,12 @@ const neckStart = toMM(section.lower)+(toMM(section.gauge)-neck)/2;
 const crossArea = (top+outside)*headStart/2 + outside*(headEnd-headStart)
   + (outside+neck)*(neckStart-headEnd)/2 + neck*(clearance-neckStart);
 const removedArea = (top+outside)*headStart/2 + outside*(depth-headStart);
+const sides = 128;
+const step = 2*Math.PI/sides;
+
+function cutArea(cut) {
+  return cut.radius ? sides*Math.sin(step)*cut.radius**2/2 : 4*cut.dx*cut.dy;
+}
 
 export function control(spec) {
   const { base, left, right, length, total, centers } = spec;
@@ -20,14 +26,15 @@ export function control(spec) {
     min: [-length/2-left.length, Math.min(-outside/2,base.min), -clearance-base.thickness],
     max: [length/2+right.length, Math.max(outside/2,base.max), Math.max(left.rise,right.rise)],
     volume: total*crossArea - centers.length*groove*removedArea
-      + length*base.width*base.thickness + top*(left.rise*left.length + right.rise*right.length),
+      + length*base.width*base.thickness + top*(left.rise*left.length + right.rise*right.length)
+      - (spec.cuts || []).reduce((sum,c)=>sum+cutArea(c),0)*base.thickness,
   };
 }
 
 function inspectRail(mesh, spec, solid) {
   const stats = inspectMesh(mesh);
   const target = control(spec);
-  if (stats.euler !== 2 || solid.genus() !== 0) throw new Error('mesh');
+  if (stats.euler !== 2-2*spec.cuts.length || solid.genus() !== spec.cuts.length) throw new Error('mesh');
   for (const limit of ['min','max']) {
     if (stats[limit].some((x,i) => Math.abs(x-target[limit][i]) > 1e-4)) throw new Error('dimensions');
   }
@@ -52,8 +59,8 @@ function inspectRail(mesh, spec, solid) {
 }
 
 export function generateRail({ Manifold }, input) {
-  const { spec } = resolveRail(input);
-  if (!spec) throw new Error('dimensions');
+  const { spec,errors } = resolveProject(input);
+  if (!spec || errors.length) throw new Error('dimensions');
   const { left, right, length, total, base, centers } = spec;
   const owned = [];
   function own(solid) { owned.push(solid); return solid; }
@@ -69,6 +76,15 @@ export function generateRail({ Manifold }, input) {
     }
     const joined = own(Manifold.union(pieces));
     const cutters = centers.map(x => box([groove,outside+2,depth+1],[x-groove/2,-outside/2-1,-depth]));
+    for (const {x,y,radius,dx,dy} of spec.cuts) {
+      const z = -clearance-base.thickness-1, h = base.thickness+2;
+      if (radius) {
+        const path = Array.from({length:sides},(_,i)=>[radius*Math.cos(step*i),radius*Math.sin(step*i)]);
+        cutters.push(own(own(Manifold.extrude([path],h)).translate([x,y,z])));
+      } else {
+        cutters.push(box([2*dx,2*dy,h],[x-dx,y-dy,z]));
+      }
+    }
     const solid = own(Manifold.difference([joined,...cutters]));
     if (solid.status() !== 'NoError' || solid.isEmpty()) throw new Error('mesh');
     const raw = solid.getMesh();

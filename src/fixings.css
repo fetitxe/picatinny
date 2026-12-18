@@ -1,0 +1,37 @@
+#fixings { font-size:13px }
+.add-options, .fix-actions { display:flex; flex-wrap:wrap; gap:5px; clear:both }
+#fixings button { padding:7px; color:#40522b; font-size:12.5px; border-radius:6px; background:#edf0e7 }
+#fixings button:enabled:hover { background:#dee5d2 }
+.add-options button, .fix-actions button { flex:auto; min-height:34px }
+#fixings .sample { padding:5px 0; margin-top:4px; background:none; text-decoration:underline; text-underline-offset:3px; text-align:left }
+#map { display:block; width:100%; max-height:190px; background:#f7f8f5; border-radius:8px; margin-top:12px }
+#map .base { fill:#e0e7d6; stroke:#647452 }
+#map .strip { fill:#bdc5b6 }
+#map .datum { stroke:#647452; stroke-width:.7; stroke-dasharray:3 3 }
+#map .amps,#map .holes { fill:#fff; stroke:#374c28 }
+#map .ties { fill:white; stroke:#355d85 }
+#map .bad { fill:#ffdbd6; stroke:#a33724 }
+#map .reserve { fill:none; stroke-dasharray:2 2 }
+.fix-group { padding-top:14px; border-top:1px solid var(--alpha-line); margin-top:15px }
+.fix-group .heading { margin-bottom:9px }
+.fix-group .heading span { font-size:12px; font-weight:600; color:#4e6339; background:#f0f3eb; padding:4px 7px; border-radius:5px }
+.fix-group h3 { font-size:15px; margin:0 }
+.fix-group .detail { margin:9px 0 0; color:#39462b; font-weight:600 }
+.fix-actions { margin-top:11px }
+#fixings .remove-group,#fixings .point button { font-weight:500; color:#884638; background:none; padding:5px 0 }
+#fixings .remove-group { margin-top:6px }
+.points { padding:1px 9px 10px; background:#f6f7f4; border-radius:7px; margin:10px 0 0 }
+.point { padding:6px 0 10px }
+.point .heading { margin:0 }
+.point b { font-size:12px; color:#44582f }
+.point .pair { gap:6px }
+.point .pair:has(select) { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(75px,.9fr) }
+.point input { padding:0 5px; font-size:14px }
+.point .pair label { font-size:12px }
+.point.removed .pair { display:none }
+.point.removed b { color:#656e5f; text-decoration:line-through }
+#warnings:not(:empty), .fix-failure:not(:empty) { margin:10px 0 0; background:#fff6e2; color:#795219; padding:9px 12px; border-radius:6px; line-height:1.45 }
+#warnings p { margin:3px 0 }
+@media (max-width:380px) {
+  .point .pair:has(select) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

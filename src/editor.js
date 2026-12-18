@@ -2,9 +2,11 @@ import { createRunner } from './runner.js';
 import { createViewer } from './viewer.js';
 import { encodeSTL } from './stl.js';
 import { labels } from './rail-strings.js';
-import { blank, resolveRail, editBody, limits, normalize } from './rail.js';
+import { blank, editBody, limits } from './rail.js';
+import { resolveProject, changeSupport } from './fixings.js';
+import { fixingEditor } from './fixing-editor.js';
 import { toMM, section } from './reference.js';
-import { serialize, readProject } from './project.js';
+import { serialize, readProject, canSerialize } from './project.js';
 import { drawLayout } from './diagram.js';
 
 const el = id => document.getElementById(id);
@@ -31,6 +33,15 @@ el('ends').innerHTML = sides.map(k =>
   ['Length','Rise'].flatMap(suffix => sides.map(k=>measure(k+suffix))).join('');
 el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(measure).join('');
 const inputs = [...el('setup').querySelectorAll('input[inputmode]')];
+const fixings = fixingEditor({ current:()=>draft,update,t,fmt,displayed,
+  resetExample:example=>{
+    if (!dirty || confirm(t('discard'))) {
+      fixings.reset();
+      update(example);
+      pressed(viewer?.frame('iso'));
+    }
+  },
+});
 
 function presentFields() {
   const { plan } = resolution;
@@ -63,6 +74,7 @@ function presentFields() {
   const spec = resolution.spec;
   el('extra').textContent = plan.error ? '' : t('extra')+' · '+mm(toMM(plan.extra));
   drawLayout(el('diagram'),spec,fmt);
+  fixings.render(resolution);
   el('total').textContent = spec ? mm(spec.total) : '—';
   el('baseWidth').textContent = spec ? mm(spec.base.width) : '—';
   el('height').textContent = spec ? mm(toMM(section.clearance)+spec.base.thickness+Math.max(spec.left.rise,spec.right.rise)) : '—';
@@ -71,13 +83,23 @@ function presentFields() {
 function showErrors() {
   const list = el('errors');
   list.replaceChildren();
-  const canSave = normalize(draft)!==null;
+  const canSave = canSerialize(draft);
   el('save').disabled = !canSave;
-  for (const { field, code, min, max } of resolution.errors) {
+  const message = ({kind,id,field,code,min,max,other,otherId})=>
+    t(kind || field)+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
+      +(other?' '+t(other)+' '+otherId.toUpperCase()+'.':'');
+  el('warnings').replaceChildren(...resolution.warnings.map(issue=>{
+    const p = document.createElement('p');
+    p.textContent = message(issue);
+    return p;
+  }));
+  for (const issue of resolution.errors) {
+    const { field } = issue;
     el(field).setAttribute('aria-invalid','true');
     const button = document.createElement('button');
-    button.textContent = t(field)+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max));
+    button.textContent = message(issue);
     button.onclick = () => {
+      if (issue.kind) return fixings.focus(issue);
       if (el(field).disabled || el(field).readOnly) {
         const side = sides.find(key=>field.startsWith(key));
         if (side) update({...draft,[side]:field.endsWith('Rise')?'stop':'free'});
@@ -156,9 +178,11 @@ function update(next, edited=true, delay=0) {
   el('download').disabled = true;
   fileRequest++;
   fileMessage();
+  if (!edited) fixings.reset();
+  else fixings.clear();
   draft = next;
   dirty = edited;
-  resolution = resolveRail(draft);
+  resolution = resolveProject(draft);
   result = resolution.errors.length ? {status:'error',code:'invalid'} : {status:'pending'};
   if (!unavailable) viewer.setModel(null);
   presentFields();
@@ -167,13 +191,17 @@ function update(next, edited=true, delay=0) {
   if (!resolution.errors.length) timer = setTimeout(()=>runner.run(draft),delay);
 }
 
+function updateSupport(next,delay=0) {
+  update(changeSupport(draft,next),true,delay);
+}
 for (const field of inputs) {
   const key = field.id;
   const body = key==='length'||key==='count';
   field.addEventListener('focus',()=>{ if (body) bodyStart = draft; });
   field.addEventListener('input',()=>{
-    const next = body ? editBody(bodyStart || draft,key,field.value) : { ...draft,[key]:field.value };
-    update(next,true,110);
+    const bodyEdit = body && editBody(bodyStart || draft,key,field.value);
+    const next = body ? { ...draft,driver:bodyEdit.driver,value:bodyEdit.value } : { ...draft,[key]:field.value };
+    updateSupport(next,110);
   });
   field.addEventListener('blur',()=>{
     bodyStart = undefined;
@@ -182,12 +210,12 @@ for (const field of inputs) {
       field.value = key==='count'?String(resolution.plan.count):fmt(toMM(resolution.plan.length));
   });
 }
-for (const key of sides) el(key).onchange = e=>update({...draft,[key]:e.target.value});
+for (const key of sides) el(key).onchange = e=>updateSupport({...draft,[key]:e.target.value});
 for (const radio of document.querySelectorAll('[name=base]'))
-  radio.onchange = ()=>update({...draft,base:radio.value});
-el('independent').onchange = e=>update({...draft,independent:e.target.checked});
+  radio.onchange = ()=>updateSupport({...draft,base:radio.value});
+el('independent').onchange = e=>updateSupport({...draft,independent:e.target.checked});
 for (const [key,increment] of [['minus',-1],['plus',1]]) el(key).onclick = ()=>{
-  update(editBody(draft,'count',String(resolution.plan.count+increment)));
+  updateSupport(editBody(draft,'count',String(resolution.plan.count+increment)));
 };
 el('retry').onclick = ()=>update(draft,dirty);
 el('lang').onchange = e=>{

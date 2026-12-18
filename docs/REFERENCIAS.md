@@ -45,6 +45,8 @@ La selección se aceptó al iniciar la etapa 1. Todas las referencias están en 
 
 **Catálogo dimensional.** Confirmar por edición y ficha de fabricante los datos de [pasantes ISO 273](https://www.iso.org/standard/4183.html), [cabeza cilíndrica ISO 4762](https://www.iso.org/standard/34460.html), [avellanada ISO 10642](https://www.iso.org/standard/90795.html) y [tuerca ISO 4032](https://www.iso.org/standard/75016.html). Para insertos, identificar serie, longitud y alojamiento documentado por el [fabricante](https://www.spirol.com/resources/white-papers/how-to-select-a-threaded-insert-for-your-3d-printed-assembly/). Los resúmenes web no proporcionan por sí solos un catálogo de producción.
 
+En la etapa 3 se aceptaron los pasantes M3 a M5, los cuatro centros de RAM-B-347U y la cinta HellermannTyton T50R. La [ficha de fijaciones](FIJACIONES.md) distingue las cotas publicadas, las reservas del editor y los datos de instalación pendientes. Se habilitó un patrón geométrico de centros sin atribuir compatibilidad a una combinación concreta de placa y tornillos.
+
 ## Datos necesarios antes de activar cada geometría
 
 **Actualización de la etapa 2.** La [ficha del primer Raíl](RAIL.md) y el [informe de comprobaciones](ETAPA-2.md) actualizan R-01 a R-04 para el primer modelo digital sin fijaciones. La tabla conserva el punto de partida de la etapa 0. Siguen pendientes la comprobación metrológica y las pruebas con las referencias civiles.

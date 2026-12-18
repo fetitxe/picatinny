@@ -56,6 +56,15 @@ Para AC-01 y AC-12 se descargarán y volverán a abrir el STL y la definición l
 
 Los [resultados y límites de la etapa 2](ETAPA-2.md) se registran por separado.
 
+## Etapa 3 · Condiciones previas al ensayo
+
+1. AC-05 parcial. Comparar los cuatro centros de RAM-B-347U en los dos sentidos con cuatro pasantes independientes. Combinar pasantes M3, M4 y M5 con pasos rectangulares de cinta. Comprobar invasión del perfil, borde, reserva de cabeza y cruces entre los dos tipos de corte, incluso con un solo lateral disponible. No ampliar la base.
+2. AC-06 a AC-08. Editar y conservar centros, orientaciones, altas, bajas e identidades en dos bloques. Cambiar una dimensión admisible y después estrechar la base hasta provocar dos errores. Cancelar, regenerar con éxito y comparar con una generación limpia sobre las mismas reservas. Si falla, exigir igualdad del original completo. Probar también el desacuerdo entre cantidad e inventario.
+3. AC-09 y AC-12. Recuperar por JSON las tres situaciones (automática, personalizada y en conflicto). Probar dos correcciones sucesivas, un aviso sin error, revisiones obsoletas, fallo técnico y edición inmediatamente anterior a la descarga. Conservar lectura y escritura v1 para el Raíl sin bloques. Rechazar identidades ambiguas y revisiones desconocidas.
+4. AC-11 parcial. Releer los STL con un lector independiente y aplicar los límites de coordenadas, distancias y volumen de la etapa 2. Para N pasos completos exigir una sola superficie cerrada orientada, sin degeneraciones, con Euler 2 − 2N. Contrastar centros y secciones de entrada y salida. Cada círculo se inscribe con 128 lados y flecha inferior a 0,001 mm en este catálogo. El volumen de control descuenta los polígonos y rectángulos reales en todo el espesor. Ningún presupuesto digital representa holgura de montaje.
+
+Los [resultados y límites de la etapa 3](ETAPA-3.md) recogen el primer caso mixto de AC-05 y las pruebas de AC-06 a AC-09 para el Raíl.
+
 ## Matriz de aceptación de producto
 
 La placa de la etapa 1 aporta evidencia parcial sobre validación, visor y descargas. El primer Raíl cubre AC-02 y los recorridos individuales de AC-01, AC-03, AC-11 y AC-12 sin fijaciones. Para cada criterio se registrarán entrada, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.

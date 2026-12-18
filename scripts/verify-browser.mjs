@@ -3,9 +3,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright';
 import { preview } from 'vite';
+import { verifyFixings } from './verify-fixings-browser.mjs';
 
 const engine = process.env.RAIL_BROWSER || 'chrome';
 const out = resolve('artifacts/stage2',engine);
+const fixDir = resolve('artifacts/stage3',engine);
+let target = out;
+await mkdir(fixDir,{recursive:true});
 await mkdir(out,{recursive:true});
 const server = await preview({ preview: { host:'127.0.0.1',port:4197,strictPort:true } });
 const url = 'http://127.0.0.1:4197/picatinny/';
@@ -39,10 +43,10 @@ try {
     await page.click('#'+id);
     const download = await event;
     assert.equal(download.suggestedFilename(), 'picatinny_rail_mm.'+name.split('.').at(-1));
-    await download.saveAs(resolve(out,name));
+    await download.saveAs(resolve(target,name));
   };
   const load = async name=>{
-    await page.setInputFiles('#file',resolve(out,name));
+    await page.setInputFiles('#file',resolve(target,name));
     await page.locator('#fileNotice.good').filter({ hasText:'Project opened' }).waitFor();
   };
   const field = (id,val)=>page.fill('#'+id,val);
@@ -52,7 +56,7 @@ try {
     assert(await page.isDisabled('#download'));
     assert.equal(await page.textContent('#volume'),'—');
   };
-  const shot = name=>page.screenshot({path:resolve(out,name+'.png'),fullPage:true});
+  const shot = name=>page.screenshot({path:resolve(target,name+'.png'),fullPage:true});
   try {
     await page.goto(url);
     await ready();
@@ -214,12 +218,19 @@ try {
     await page.unroute('**/*.wasm');
     await page.click('#retry');
     await ready();
+    target = fixDir;
+    await verifyFixings({page,out:fixDir,ready,blocked,field,has,save,load,shot});
+    assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),['picatinny.language']);
+    assert.equal(page.url(),url);
     assert.deepEqual(errors,[]);
     const report = { engine,version:browser.version(),requests:[...new Set(requests)],errors,
       tests:['AC-01 individual','AC-02 thresholds and nine end pairs','AC-03 three base modes',
       'AC-11 single STL','AC-12 real file round-trip, draft and invalid import','ES/EN','390x844',
-      'example download','WASM interruption and recovery'] };
+      'example download','WASM interruption and recovery','AC-05 mixed and head collision',
+      'AC-06 edits and inventory','AC-07 two conflicts and cancel','AC-08 isolated regeneration and failure',
+      'AC-09 staged recovery and immediate export lock','AC-12 v2 round-trip and invalid block'] };
     await writeFile(resolve(out,'browser.json'),JSON.stringify(report,null,2)+'\n');
+    await writeFile(resolve(fixDir,'browser.json'),JSON.stringify(report,null,2)+'\n');
     console.log(report);
   } catch (error) {
     await shot('failure');
