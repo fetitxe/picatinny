@@ -1,0 +1,44 @@
+name: Publish Picatinny
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: picatinny-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run verify:rail && npm run verify:fixings && npm run verify:assembly && npm run verify:catalog
+      - run: npm run build
+        env:
+          VITE_PICATINNY_UMAMI_ID: ${{ vars.PICATINNY_UMAMI_ID }}
+      - run: npm run verify:privacy
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

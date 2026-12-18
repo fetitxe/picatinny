@@ -11,6 +11,7 @@ import { toMM, section } from './reference.js';
 import { currentSupport, hasFinish } from './operations.js';
 import { serializeDesign, readDesign, canSaveDesign, newDesign, duplicateDesign, restoreDefaults } from './project.js';
 import { drawLayout } from './diagram.js';
+import { metrics } from './metrics.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
@@ -19,6 +20,8 @@ let lang = 'es', viewer, unavailable = false, dirty = false, design = newDesign(
 let bodyStart, result = {status:'pending'}, resolution, timer, fileRequest = 0, notice = '';
 try { if (localStorage.getItem(langKey)==='en') lang='en'; } catch { /* Optional preference */ }
 const t = key => labels[lang][key];
+const telemetry = metrics(()=>lang);
+const projectName = ()=>design.rail ? design.clamp?'assembly':'rail' : 'clamp';
 const fmt = (n,decimals=5) => new Intl.NumberFormat(lang,{ maximumFractionDigits:decimals, useGrouping:false }).format(n);
 const mm = n => fmt(n)+' mm';
 const displayed = value => lang === 'es' ? value.replace('.',',') : value.replace(',','.');
@@ -218,6 +221,8 @@ function paint() {
   const ok = result.status==='ready' && !unavailable;
   const status = unavailable?'error':result.status;
   const code = unavailable?'webgl':result.code;
+  if (ok) telemetry.ready(projectName(),design);
+  if (status==='error') telemetry.error(projectName(),unavailable?'viewer':code==='invalid'?'validation':'engine');
   const stats = result.model?.stats;
   const count = result.model?.parts.length;
   parts.present(ok);
@@ -245,6 +250,7 @@ function paint() {
 function translate() {
   document.documentElement.lang = lang;
   el('lang').value = lang;
+  el('analyticsState').textContent = t(telemetry.active()?'trackingOn':'trackingOff');
   for (const item of document.querySelectorAll('[data-text]')) item.textContent = t(item.dataset.text);
   for (const id of ['center','minus','plus']) {
     el(id).title = t(id);
@@ -345,13 +351,14 @@ function downloadScope(scope) {
   try {
     const file = exportFile(design,result.model,scope);
     download(file.data,file.type,file.name);
-  } catch { fileMessage('archive'); }
+    telemetry.download(scope.startsWith('clamp')?'clamp':scope,file.type==='application/zip'?'zip':'stl');
+  } catch { telemetry.error(projectName(),'export'); fileMessage('archive'); }
 }
-const projectName = ()=>design.rail ? design.clamp?'assembly':'rail' : 'clamp';
 el('download').onclick = ()=>downloadScope(projectName());
 el('save').onclick = ()=>{
   if (el('save').disabled) return;
   download(serializeDesign(design),'application/json','picatinny_'+projectName()+'_mm.json');
+  telemetry.download(projectName(),'json');
   fileMessage('saved');
   dirty = false;
 };
@@ -394,7 +401,10 @@ el('file').onchange = async e=>{
     pressed(viewer?.frame('iso'));
     fileMessage('loaded');
   } catch (error) {
-    if (request===fileRequest) fileMessage(error.message);
+    if (request===fileRequest) {
+      telemetry.error(projectName(),'import');
+      fileMessage(error.message);
+    }
   }
 };
 window.addEventListener('beforeunload',event=>{

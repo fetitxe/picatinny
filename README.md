@@ -2,9 +2,13 @@
 
 Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. El catálogo de **Componentes auxiliares** permanece vacío.
 
-**Estado · Etapa 5 de P0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Consulta los [resultados y límites de la verificación](docs/ETAPA-5.md). El destino previsto es [fetitxe.github.io/picatinny](https://fetitxe.github.io/picatinny/).
+**[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Ejemplo de la etapa 5.** Abre el [conjunto con avellanados, oblongos, insertos y tuercas laterales](public/example-project.json). Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
+**Etapa 6 de P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
+
+**Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](https://fetitxe.github.io/picatinny/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
+
+El cálculo y los archivos se gestionan localmente, sin cuenta. Puedes cambiar de español a inglés en la cabecera. La preferencia de idioma es el único dato que guarda la aplicación en el navegador. Consulta [cómo se limita la telemetría y cómo publicar](docs/ARQUITECTURA.md).
 
 ## Configurar el primer Raíl
 
@@ -29,7 +33,7 @@ Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza �
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
-## Documentación de partida
+## Documentación
 
 - [Especificación de la etapa 0](docs/ETAPA-0.md) · decisiones confirmadas, comportamiento del editor, límites y responsabilidades.
 - [Fuentes y comprobaciones dimensionales](docs/REFERENCIAS.md) · procedencia de las medidas, referencias civiles aceptadas para los ensayos y protocolo para registrar resultados.
@@ -43,6 +47,8 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Verificación de la etapa 4](docs/ETAPA-4.md) · recorridos, relectura independiente y reproducción.
 - [Catálogo y ajustes](docs/CATALOGO.md) · fijaciones del Raíl y la Mordaza, acceso de tuerca, ajuste de diámetro, chaflanes y proyectos v4.
 - [Verificación de la etapa 5](docs/ETAPA-5.md) · pruebas de cada variante, reserva del cierre, archivos y reproducción.
+- [Aceptación de P0](docs/ETAPA-6.md) · resultados AC-01 a AC-14, inspección de tráfico y verificación del sitio.
+- [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias
 
