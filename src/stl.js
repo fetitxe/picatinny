@@ -1,11 +1,20 @@
+import { standardParts, stlSize } from './inventory.js';
+
+const plate = Object.freeze({id:'plate',header:'test plate'});
+
 /** Binary STL in model coordinates. Input must already have passed mesh validation. */
-export function encodeSTL({ positions, indices, part }) {
+export function encodeSTL(mesh,entry=mesh.part==='plate'?plate:standardParts.find(p=>p.id===mesh.part)) {
+  if (!entry || entry.id!==mesh.part) throw new Error('archive');
+  const bytes = new Uint8Array(stlSize(mesh.indices.length/3));
+  writeSTL(mesh,entry,bytes);
+  return bytes.buffer;
+}
+
+export function writeSTL({positions,indices,part},entry,target) {
   const count = indices.length/3;
-  if (!Number.isInteger(count) || count === 0 || count > 0xffffffff) throw new Error('mesh');
-  const bytes = new ArrayBuffer(84 + count * 50);
-  const label = {rail:'civil rail',clamp_a:'civil clamp A',clamp_b:'civil clamp B'}[part] || 'test plate';
-  new Uint8Array(bytes, 0, 80).set(new TextEncoder().encode('ALPHA TACTICAL / Picatinny / '+label+' / mm'));
-  const view = new DataView(bytes);
+  if (entry.id!==part || stlSize(count)!==target.byteLength) throw new Error('archive');
+  target.set(new TextEncoder().encode('ALPHA TACTICAL / Picatinny / '+entry.header+' / mm'));
+  const view = new DataView(target.buffer,target.byteOffset,target.byteLength);
   view.setUint32(80, count, true);
   let at = 84;
   function write(x) {
@@ -23,5 +32,4 @@ export function encodeSTL({ positions, indices, part }) {
     for (const j of [a,b,c]) { write(p[j]); write(p[j+1]); write(p[j+2]); }
     at += 2; // The zero-initialized attribute byte count.
   }
-  return bytes;
 }

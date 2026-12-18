@@ -36,7 +36,6 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
   const material = new THREE.MeshStandardMaterial({ color: 0xc3cab7, roughness: 0.72, flatShading: true,
     polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
   const outline = new THREE.LineBasicMaterial({ color: 0x384332, transparent: true, opacity: .74 });
-  const colors = {rail:0xc3cab7,clamp_a:0xd9aa79,clamp_b:0x9abcca};
   const bodies = [];
   let visible = false, preset = 'iso', applying = false;
   const axisGroups = [...axes.querySelectorAll('g')];
@@ -166,16 +165,17 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
   canvas.addEventListener('webglcontextlost', lost);
   frame();
   return {
-    setModel(model,hidden,selected) {
+    setModel(model,hidden,selected,entries) {
       clear();
-      for (const part of model?.parts || (model ? [model] : [])) {
+      const parts = model?.parts || (model ? [model] : []);
+      for (const [index,part] of parts.entries()) {
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.BufferAttribute(part.positions.slice(), 3));
         geometry.setIndex(new THREE.BufferAttribute(part.indices.slice(), 1));
         geometry.computeBoundingBox();
         const body = new THREE.Mesh(geometry, material.clone());
         body.name = part.part;
-        body.material.color.setHex(colors[body.name] || 0xc3cab7);
+        if (entries) body.material.color.setHex(entries[index].color);
         body.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), outline));
         bodies.push(body);
         scene.add(body);

@@ -4,7 +4,9 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Etapa 6 de P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
+**Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
+
+**En desarrollo · P1.0 · 0.7.0.** El visor y las descargas comparten un [inventario de piezas](docs/ETAPA-P1-0.md). Se mantienen las geometrías de P0 y los proyectos v1 a v4. Los conjuntos sintéticos se usan exclusivamente en las pruebas.
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](https://fetitxe.github.io/picatinny/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
@@ -48,6 +50,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Catálogo y ajustes](docs/CATALOGO.md) · fijaciones del Raíl y la Mordaza, acceso de tuerca, ajuste de diámetro, chaflanes y proyectos v4.
 - [Verificación de la etapa 5](docs/ETAPA-5.md) · pruebas de cada variante, reserva del cierre, archivos y reproducción.
 - [Aceptación de P0](docs/ETAPA-6.md) · resultados AC-01 a AC-14, inspección de tráfico y verificación del sitio.
+- [Inventario y continuidad de P1.0](docs/ETAPA-P1-0.md) · pruebas P1-A, límites y reproducción con `npm run verify:inventory` después de compilar.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias

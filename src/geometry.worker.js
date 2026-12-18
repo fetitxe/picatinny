@@ -15,7 +15,7 @@ self.onmessage = async ({ data: { id, mode } }) => {
     self.postMessage({ id, model, computeMs: performance.now()-start },
       (model.parts || [model]).flatMap(p=>[p.positions.buffer,p.indices.buffer]));
   } catch (error) {
-    const code = ['disconnected', 'mesh', 'dimensions', 'mode','interference'].includes(error.message)
+    const code = ['disconnected', 'mesh', 'dimensions', 'mode','interference','archive','capacity'].includes(error.message)
       ? error.message : 'engine';
     self.postMessage({ id, code });
   }

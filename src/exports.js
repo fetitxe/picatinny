@@ -1,23 +1,27 @@
-import { encodeSTL } from './stl.js';
-import { encodeZIP } from './zip.js';
+import { encodeSTL, writeSTL } from './stl.js';
+import { writeZIP } from './zip.js';
+import { checkModel, projectInventory, selectParts, stlSize } from './inventory.js';
 
-export const partName = part=>'picatinny_'+part+'_mm.stl';
-export function inventory(design) {
-  return [...(design.rail?['rail']:[]),...(design.clamp?['clamp_a','clamp_b']:[])];
-}
+export const inventory = design=>projectInventory(design).parts.map(p=>p.id);
 
 export function exportFile(design,model,scope) {
-  const ids = inventory(design);
-  const parts = model.parts;
-  if (!ids.length || parts.length!==ids.length || parts.some((p,i)=>p.part!==ids[i]))
-    throw new Error('archive');
-  const chosen = scope==='assembly' && ids.length===3 ? parts :
-    scope==='clamp' && design.clamp ? parts.filter(p=>p.part!=='rail') :
-    parts.filter(p=>p.part===scope);
-  if (!chosen.length) throw new Error('archive');
-  const files = chosen.map(p=>({name:partName(p.part),data:encodeSTL(p)}));
-  if (files.length===1) return {...files[0],type:'model/stl'};
-  return { name:'picatinny_'+scope+'_mm.zip',type:'application/zip',data:encodeZIP(files) };
+  return exportInventory(projectInventory(design),model,scope);
+}
+
+export function exportInventory(plan,model,scope=plan.scope) {
+  checkModel(plan,model);
+  const chosen = selectParts(plan,scope);
+  const meshes = new Map(model.parts.map(p=>[p.part,p]));
+  if (chosen.length===1) {
+    const [entry] = chosen;
+    return {name:entry.filename,type:'model/stl',data:encodeSTL(meshes.get(entry.id),entry)};
+  }
+  const files = chosen.map(entry=>{
+    const mesh = meshes.get(entry.id);
+    return {name:entry.filename,size:stlSize(mesh.indices.length/3),
+      write:target=>writeSTL(mesh,entry,target)};
+  });
+  return {name:'picatinny_'+scope+'_mm.zip',type:'application/zip',data:writeZIP(files,chosen)};
 }
 
 export function modelStats(parts) {

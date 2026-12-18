@@ -3,6 +3,7 @@ import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
 import { surface } from './operations.js';
 import { screws } from './fixing-catalog.js';
+import { projectInventory } from './inventory.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
 export const closure = Object.freeze({
@@ -124,7 +125,8 @@ export function regenerateDesignBlock(design,part,kind) {
   return {error:'noSpace'};
 }
 
-export function resolveDesign({rail,clamp}) {
+export function resolveDesign(design) {
+  const {rail,clamp} = design;
   if (!rail && !clamp) throw new Error('invalidFile');
   const resolved = rail ? resolveProject(rail) : {errors:[],warnings:[]};
   if (clamp) {
@@ -142,5 +144,6 @@ export function resolveDesign({rail,clamp}) {
       }
     }
   }
+  resolved.inventory = projectInventory(design,resolved.mount?.x);
   return resolved;
 }

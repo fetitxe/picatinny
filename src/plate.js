@@ -52,7 +52,7 @@ export function generatePlate(wasm, mode) {
     for (let i = 0; i < raw.numVert; i++) {
       positions.set(raw.vertProperties.subarray(i*raw.numProp, i*raw.numProp+3), i*3);
     }
-    const mesh = { positions, indices: new Uint32Array(raw.triVerts) };
+    const mesh = { part:'plate', positions, indices: new Uint32Array(raw.triVerts) };
     const stats = inspectPlate(mesh);
     expectNear(solid.volume(), stats.volume, measureError);
     expectNear(solid.surfaceArea(), stats.area, measureError);

@@ -3,6 +3,7 @@ import { toMM, topWidth } from './reference.js';
 import { generateRail } from './rail-geometry.js';
 import { inspectMesh } from './mesh.js';
 import { modelStats } from './exports.js';
+import { checkModel, meshBudget } from './inventory.js';
 import { loss, channels, cuttersFor } from './cuts.js';
 
 function halfSurface(spec,side) {
@@ -56,8 +57,9 @@ export function controlHalf(spec,index,x) {
     max:[x+spec.length/2,side<0?edge:span,spec.top],volume:gross-removed-loss(halfSurface(spec,side))};
 }
 
-function verifyHalf(solid,spec,index,x) {
+function verifyHalf(solid,spec,index,x,charge) {
   if (solid.status()!=='NoError' || solid.isEmpty()) throw new Error('mesh');
+  charge(solid.numVert(),solid.numTri());
   const raw = solid.getMesh();
   const mesh = {part:index?'clamp_b':'clamp_a',indices:new Uint32Array(raw.triVerts),
     positions:new Float32Array(raw.numVert*3)};
@@ -76,7 +78,7 @@ function verifyHalf(solid,spec,index,x) {
   return {...mesh,stats};
 }
 
-function clampParts({Manifold},spec,x,rail) {
+function clampParts({Manifold},spec,x,rail,charge) {
   const owned = [];
   const own = solid=>{owned.push(solid);return solid;};
   function alongY(profile,from,to) {
@@ -99,7 +101,7 @@ function clampParts({Manifold},spec,x,rail) {
       const tools = cuttersFor(Manifold,own,halfSurface(spec,i?1:-1),spec.top,x);
       return own(Manifold.difference([body,through,seats[i],...tools]));
     });
-    const meshes = halves.map((half,i)=>verifyHalf(half,spec,i,x));
+    const meshes = halves.map((half,i)=>verifyHalf(half,spec,i,x,charge));
     separate(halves[0],halves[1]);
     // Nominal hardware envelopes and direct outside insertion paths. Keep them
     // out of the part inventory and the STL files.
@@ -118,16 +120,18 @@ function clampParts({Manifold},spec,x,rail) {
 }
 
 export function generateDesign(wasm,design) {
-  const {errors,clamp,mount} = resolveDesign(design);
+  const {errors,clamp,mount,inventory} = resolveDesign(design);
   if (errors.length) throw new Error('dimensions');
+  const charge = meshBudget();
   let halves = [];
   const parts = [];
   if (design.rail) {
     const rail = generateRail(wasm,design.rail,solid=>{
-      if (clamp) halves = clampParts(wasm,clamp,mount.x,solid);
-    });
+      if (clamp) halves = clampParts(wasm,clamp,mount.x,solid,charge);
+    },charge);
     parts.push(rail);
-  } else halves = clampParts(wasm,clamp,0);
+  } else halves = clampParts(wasm,clamp,0,null,charge);
   parts.push(...halves);
+  checkModel(inventory,{parts});
   return {parts,stats:modelStats(parts)};
 }

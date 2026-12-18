@@ -2,6 +2,7 @@ import { profile, section, toMM, topWidth } from './reference.js';
 import { resolveProject } from './fixings.js';
 import { loss, channels, cuttersFor } from './cuts.js';
 import { inspectMesh } from './mesh.js';
+import { meshBudget } from './inventory.js';
 
 const outside = toMM(section.outside), neck = toMM(section.neck), top = toMM(topWidth);
 const clearance = toMM(section.clearance), depth = toMM(section.depth), groove = toMM(section.groove);
@@ -52,7 +53,7 @@ function inspectRail(mesh, spec, solid) {
   return stats;
 }
 
-export function generateRail({ Manifold }, input, inspectAssembly) {
+export function generateRail({ Manifold }, input, inspectAssembly,charge=meshBudget()) {
   const { spec,errors } = resolveProject(input);
   if (!spec || errors.length) throw new Error('dimensions');
   const { left, right, length, total, base, centers } = spec;
@@ -73,6 +74,7 @@ export function generateRail({ Manifold }, input, inspectAssembly) {
     cutters.push(...cuttersFor(Manifold,own,spec,-clearance));
     const solid = own(Manifold.difference([joined,...cutters]));
     if (solid.status() !== 'NoError' || solid.isEmpty()) throw new Error('mesh');
+    charge(solid.numVert(),solid.numTri());
     const raw = solid.getMesh();
     const positions = new Float32Array(raw.numVert * 3);
     for (let i=0; i<raw.numVert; i++)

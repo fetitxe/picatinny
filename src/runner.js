@@ -8,7 +8,7 @@ export function createRunner(spawn, notify, timeoutMs = 15000) {
     pending = false;
     result = null;
   }
-  function run(mode) {
+  function run(mode,validate) {
     if (pending) stop();
     const revision = ++id;
     const start = performance.now();
@@ -19,6 +19,12 @@ export function createRunner(spawn, notify, timeoutMs = 15000) {
       if (!pending || revision !== id || data.id !== revision) return;
       clearTimeout(timer);
       pending = false;
+      if (!data.code && data.model && validate) {
+        try { validate(data.model); }
+        catch (error) {
+          data = { code:['capacity','mesh','archive'].includes(error.message)?error.message:'engine' };
+        }
+      }
       if (data.code || !data.model) {
         const code = data.code || 'engine';
         if (code === 'engine' || code === 'timeout') stop();

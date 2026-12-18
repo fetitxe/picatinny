@@ -63,12 +63,18 @@ function definition({blocks,...rail}) {
   const data = { ...withFixings,rail:body,blocks:canonical(blocks) };
   return validateBlocks(data) && consistent(data.blocks) ? data : null;
 }
-export const canSerialize = draft => definition(draft)!==null;
+// Use the reader's UTF-8 limit for both save eligibility and the actual bytes.
+function printable(data) {
+  if (!data) return null;
+  const text = JSON.stringify(data,null,2)+'\n';
+  return new TextEncoder().encode(text).length<=byteLimit ? text : null;
+}
+export const canSerialize = draft => printable(definition(draft))!==null;
 
 export function serialize(draft) {
-  const data = definition(draft);
-  if (!data) throw new Error('incomplete');
-  return JSON.stringify(data,null,2)+'\n';
+  const text = printable(definition(draft));
+  if (!text) throw new Error('incomplete');
+  return text;
 }
 
 function decode(text) {
@@ -118,7 +124,11 @@ function currentFile({rail,clamp}) {
   }
   return validateCurrent(file)?file:null;
 }
-function designFile({rail,clamp}) {
+function designFile(design) {
+  // Future fields must not be silently stripped by the v1–v4 writers.
+  if (Object.keys(design).some(k=>k!=='rail' && k!=='clamp')) return null;
+  const {rail,clamp} = design;
+  if (clamp && !hasFinish(clamp) && Object.hasOwn(clamp,'blocks')) return null;
   if ([rail,clamp].some(d=>d && hasFinish(d))) return currentFile({rail,clamp});
   if (!clamp) return rail ? definition(rail) : null;
   const data = {...assembly,clamp:normalizeClamp(clamp)};
@@ -130,11 +140,11 @@ function designFile({rail,clamp}) {
   }
   return validateAssembly(data) ? data : null;
 }
-export const canSaveDesign = design=>designFile(design)!==null;
+export const canSaveDesign = design=>printable(designFile(design))!==null;
 export function serializeDesign(design) {
-  const data = designFile(design);
-  if (!data) throw new Error('incomplete');
-  return JSON.stringify(data,null,2)+'\n';
+  const text = printable(designFile(design));
+  if (!text) throw new Error('incomplete');
+  return text;
 }
 export function parseDesign(text) {
   const file = decode(text);

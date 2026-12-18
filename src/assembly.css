@@ -25,9 +25,7 @@
 .part-row { display:grid; grid-template-columns:minmax(0,1fr) 82px 82px 76px; gap:7px; align-items:center; padding:5px 0; border-top:1px solid #e1e6dd }
 .part-row button:first-child { justify-content:flex-start; background:none; color:var(--alpha-carbon); font-size:14px; text-align:left }
 .part-row button:first-child[aria-pressed=true] { background:#e8ecdf; box-shadow:inset 0 0 0 1px #8e9c79 }
-.part-row button:first-child::before { content:''; width:12px; height:12px; flex:none; border-radius:3px; background:#bcc5ad; box-shadow:inset 0 0 0 1px #0001 }
-.clamp_a button:first-child::before { background:#d9aa79 }
-.clamp_b button:first-child::before { background:#9abcca }
+.part-row button:first-child::before { content:''; width:12px; height:12px; flex:none; border-radius:3px; background:var(--part-color); box-shadow:inset 0 0 0 1px #0001 }
 .part-row button:nth-child(2)[aria-pressed=false] { background:#f6eee7; color:#7a4224 }
 .part-row:has(button:nth-child(2)[aria-pressed=false]) button:first-child { opacity:.62 }
 .part-row button:last-child, #clampZip { background:#e5e9dd }

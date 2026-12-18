@@ -21,3 +21,4 @@ jobs:
       - run: npm run verify:rail && npm run verify:fixings && npm run verify:assembly && npm run verify:catalog
       - run: npm run build
       - run: npm run verify:privacy
+      - run: npm run verify:inventory

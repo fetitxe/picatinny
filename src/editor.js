@@ -1,6 +1,7 @@
 import { createRunner } from './runner.js';
 import { createViewer } from './viewer.js';
-import { exportFile } from './exports.js';
+import { exportInventory } from './exports.js';
+import { checkModel, selectParts } from './inventory.js';
 import { partsPanel } from './parts-panel.js';
 import { labels } from './rail-strings.js';
 import { blank, editBody, limits } from './rail.js';
@@ -21,7 +22,7 @@ let bodyStart, result = {status:'pending'}, resolution, timer, fileRequest = 0, 
 try { if (localStorage.getItem(langKey)==='en') lang='en'; } catch { /* Optional preference */ }
 const t = key => labels[lang][key];
 const telemetry = metrics(()=>lang);
-const projectName = ()=>design.rail ? design.clamp?'assembly':'rail' : 'clamp';
+const projectName = ()=>resolution.inventory.scope;
 const fmt = (n,decimals=5) => new Intl.NumberFormat(lang,{ maximumFractionDigits:decimals, useGrouping:false }).format(n);
 const mm = n => fmt(n)+' mm';
 const displayed = value => lang === 'es' ? value.replace('.',',') : value.replace(',','.');
@@ -159,8 +160,8 @@ function presentFields() {
   el('copyNote').hidden = el('original').hidden = !original;
   const both = design.rail && design.clamp;
   el('contexts').setAttribute('aria-label',t('contexts'));
-  el('projectTitle').textContent = t(both?'assembly':design.clamp?'clamp':'rail');
-  el('downloadLabel').textContent = t(design.clamp?'downloadZip':'download');
+  el('projectTitle').textContent = t(projectName());
+  el('downloadLabel').textContent = t(resolution.inventory.parts.length>1?'downloadZip':'download');
   el('widthTitle').textContent = t(design.clamp?'overallWidth':'baseWidth');
   el('railDiagram').hidden = !design.rail;
   if (design.rail) presentRail();
@@ -288,15 +289,16 @@ function update(next, edited=true, delay=0) {
   }
   design = next;
   if (!edited) context = design.rail?'rail':'clamp';
-  parts.sync(design,!edited);
   dirty = edited;
   resolution = resolveDesign(design);
+  const plan = resolution.inventory;
+  parts.sync(plan,!edited);
   result = resolution.errors.length ? {status:'error',code:'invalid'} : {status:'pending'};
   if (!unavailable) viewer.setModel(null);
   presentFields();
   showErrors();
   paint();
-  if (!resolution.errors.length) timer = setTimeout(()=>runner.run(design),delay);
+  if (!resolution.errors.length) timer = setTimeout(()=>runner.run(design,model=>checkModel(plan,model)),delay);
 }
 
 function updateSupport(next,delay=0) {
@@ -349,10 +351,12 @@ function download(content,type,name) {
 function downloadScope(scope) {
   if (el('download').disabled || runner.current()!==result || result.mode!==design) return;
   try {
-    const file = exportFile(design,result.model,scope);
+    const plan = resolution.inventory;
+    const file = exportInventory(plan,result.model,scope);
     download(file.data,file.type,file.name);
-    telemetry.download(scope.startsWith('clamp')?'clamp':scope,file.type==='application/zip'?'zip':'stl');
-  } catch { telemetry.error(projectName(),'export'); fileMessage('archive'); }
+    const owner = scope==='assembly' ? scope : selectParts(plan,scope)[0].owner;
+    telemetry.download(owner,file.type==='application/zip'?'zip':'stl');
+  } catch (error) { telemetry.error(projectName(),'export'); fileMessage(error.message==='capacity'?'capacity':'archive'); }
 }
 el('download').onclick = ()=>downloadScope(projectName());
 el('save').onclick = ()=>{
