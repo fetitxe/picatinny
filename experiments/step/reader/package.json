@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "dependencies": {
+    "brepkit-wasm": "4.12.11"
+  }
+}

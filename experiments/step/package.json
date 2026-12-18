@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.mjs && python reader/check.py && node reader/read.cjs"
+  },
+  "dependencies": {
+    "replicad-opencascadejs": "1.2.1"
+  }
+}

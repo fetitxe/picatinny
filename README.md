@@ -51,6 +51,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Verificación de la etapa 5](docs/ETAPA-5.md) · pruebas de cada variante, reserva del cierre, archivos y reproducción.
 - [Aceptación de P0](docs/ETAPA-6.md) · resultados AC-01 a AC-14, inspección de tráfico y verificación del sitio.
 - [Inventario y continuidad de P1.0](docs/ETAPA-P1-0.md) · pruebas P1-A, límites y reproducción con `npm run verify:inventory` después de compilar.
+- [Viabilidad de STEP en P1.1](docs/ETAPA-P1-1.md) · cuatro muestras analíticas y dos lectores externos. El ensayo se mantiene fuera del editor y de la distribución web.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias
