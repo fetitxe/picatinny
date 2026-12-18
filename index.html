@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171c19">
+  <title>Picatinny · Alpha Tactical</title>
+  <link rel="stylesheet" href="./src/palette.css">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap brandbar">
+      <img src="/brand/alpha-tactical.svg" width="184" height="66" alt="Alpha Tactical">
+      <div class="product"><strong>PICATINNY</strong><span data-text="tool"></span></div>
+      <label class="locale"><span data-text="language"></span>
+        <select id="lang"><option value="es">Español</option><option value="en">English</option></select>
+      </label>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div><p class="eyebrow" data-text="stage"></p><h1 data-text="title"></h1></div>
+      <button id="download" class="cta" disabled>
+        <span data-text="download"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      </button>
+    </div>
+    <div class="workspace">
+      <section class="panel setup">
+        <div class="heading"><h2 data-text="settings"></h2><span class="unit">mm</span></div>
+        <figure>
+          <svg viewBox="0 0 288 160" aria-hidden="true" class="drawing">
+            <defs>
+              <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 6 3 0 6Z" fill="#626e46"/></marker>
+            </defs>
+            <path d="M42 34H226V144.4H42Z M115.6 75.4H152.4V103H115.6Z" fill-rule="evenodd" fill="#dde2d6" stroke="#424c37" stroke-width="1.6"/>
+            <g stroke="#626e46" stroke-width="1" fill="none">
+              <path d="M42 31V11M226 31V11M230 34h25m-25 110.4h25"/>
+              <path d="M42 16H226 M249 34V144.4" marker-start="url(#tip)" marker-end="url(#tip)"/>
+              <path d="M134 28V151M36 89.2H232" stroke-dasharray="6 3 1 3" opacity=".6"/>
+              <path d="m152.4 75.4 19-19h12" marker-start="url(#tip)"/>
+            </g>
+            <g fill="#f3f5ef"><rect x="121" y="7" width="26" height="17"/><rect x="238" y="80" width="22" height="17"/></g>
+            <g text-anchor="middle" fill="#343f2b"><text x="134" y="20">40</text><text x="249" y="93">24</text><text x="201" y="60">8 × 6</text></g>
+          </svg>
+          <figcaption data-text="dimensions"></figcaption>
+        </figure>
+        <fieldset>
+          <legend data-text="cut"></legend>
+          <label><input type="radio" name="mode" value="through" checked><span data-text="through"></span></label>
+          <label><input type="radio" name="mode" value="flush"><span data-text="flush"></span></label>
+          <label><input type="radio" name="mode" value="split"><span data-text="split"></span></label>
+        </fieldset>
+        <p id="description" class="hint"></p>
+        <button id="again" class="secondary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 9m0-6v6h6"/></svg>
+          <span data-text="again"></span>
+        </button>
+      </section>
+      <section class="panel preview">
+        <div class="dark">
+          <div class="toolbar">
+            <div class="status" role="status" id="status"></div>
+            <div class="views">
+              <div class="tabs">
+                <button data-view="iso" aria-pressed="true">3D</button>
+                <button data-view="top" data-text="top" aria-pressed="false"></button>
+                <button data-view="front" data-text="front" aria-pressed="false"></button>
+              </div>
+              <button id="center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div id="viewport">
+            <svg id="axes" viewBox="-35 -35 70 70" aria-hidden="true">
+              <g color="#ee9885"><line/><text>X</text></g>
+              <g color="#bdd595"><line/><text>Y</text></g>
+              <g color="#a6c8ed"><line/><text>Z</text></g>
+            </svg>
+            <div id="message" hidden><strong id="issue"></strong><p id="remedy"></p></div>
+          </div>
+          <div class="controls"><span data-text="gestures"></span>
+            <label><input type="checkbox" id="edges" checked><span data-text="edges"></span></label>
+          </div>
+        </div>
+        <dl class="stats">
+          <div><dt data-text="volume"></dt><dd id="volume"></dd></div>
+          <div><dt data-text="surface"></dt><dd id="surface"></dd></div>
+          <div><dt data-text="face"></dt><dd id="face"></dd></div>
+          <div><dt data-text="triangles"></dt><dd id="triangles"></dd></div>
+        </dl>
+      </section>
+    </div>
+    <details class="panel">
+      <summary data-text="verification"></summary>
+      <div class="report">
+        <p data-text="expected"></p>
+        <p id="topology"></p>
+        <p id="timing"></p>
+        <p data-text="exportInfo"></p>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap">
+    <span>Picatinny · Alpha Tactical</span>
+    <a target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/fetitxe" data-text="support"></a>
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+/** A pending calculation owns the worker. Only the current revision may export. */
+export function createRunner(spawn, notify, timeoutMs = 15000) {
+  let worker, timer, id = 0, result = null, pending = false;
+  function stop() {
+    clearTimeout(timer);
+    worker?.terminate();
+    worker = undefined;
+    pending = false;
+    result = null;
+  }
+  function run(mode) {
+    if (pending) stop();
+    const revision = ++id;
+    const start = performance.now();
+    pending = true;
+    result = null;
+    notify({ status: 'pending', id, mode });
+    function finish(data) {
+      if (!pending || revision !== id || data.id !== revision) return;
+      clearTimeout(timer);
+      pending = false;
+      if (data.code || !data.model) {
+        const code = data.code || 'engine';
+        if (code === 'engine' || code === 'timeout') stop();
+        notify({ status: 'error', code, id, mode });
+      } else {
+        result = { ...data, id, mode, elapsedMs: performance.now()-start, status: 'ready' };
+        notify(result);
+      }
+    }
+    try {
+      worker ??= spawn();
+      worker.onmessage = event => finish(event.data);
+      worker.onerror = worker.onmessageerror = () => finish({ id: revision, code: 'engine' });
+      timer = setTimeout(() => finish({ id: revision, code: 'timeout' }), timeoutMs);
+      worker.postMessage({ id, mode });
+    } catch {
+      finish({ id: revision, code: 'engine' });
+    }
+  }
+  return { run, current: () => result, dispose: stop };
+}

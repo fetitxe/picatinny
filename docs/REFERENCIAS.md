@@ -30,9 +30,9 @@ Las huellas se refieren a los archivos consultados. No se incluyen los adjuntos 
 | `Picantinny-recoilgroove-diagram.gif` | `857DE7F73B226AEF898D6ED793951403C6E17ACA1EBA9730DA96ED3B06EB1518` |
 | `Picatinny.svg` | `04FEACF62D90E968230C4538B8A495CC9C3EBE9D6D0EB78E4DBB4FC7910E0B06` |
 
-## Referencias civiles propuestas
+## Referencias civiles aceptadas para P0
 
-Estas referencias se seleccionan por el papel que desempeñan en la comprobación. Todas están en estado **documental**. No se han adquirido, medido ni probado. Una denominación del fabricante sirve para escoger la muestra y delimitar la afirmación que debe verificarse.
+La selección se aceptó al iniciar la etapa 1. Todas las referencias están en estado **documental**. No se han adquirido, medido ni probado. Una denominación del fabricante sirve para escoger la muestra y delimitar la afirmación que debe verificarse.
 
 | Prioridad | Contraparte documentada | Qué permite comprobar | Límites de la evidencia |
 |---|---|---|---|

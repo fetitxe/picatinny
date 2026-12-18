@@ -31,7 +31,9 @@ Al reintroducir 2 en el caso de 27 mm se conservan los 27 mm. Al cambiar a 3, el
 
 Comprobar por separado el rechazo de cantidades cero, negativas, fraccionarias o excesivas, entradas transitorias, coma o punto según idioma y recarga sin deriva. La prueba de conversión de unidades debe comparar primero la cota básica fuente con su representación decimal exacta, antes de cualquier redondeo visible.
 
-## Etapa 1 · Prueba técnica propuesta
+## Etapa 1 · Prueba técnica
+
+Los [resultados observados y los comandos de reproducción](ETAPA-1.md) se mantienen separados de estos valores de referencia.
 
 Usar una placa rectangular sintética de 40 × 24 × 4 mm con un vaciado rectangular pasante centrado de 8 × 6 mm. Ningún dato de este ejemplo se utilizará como plantilla dimensional de Raíl o Mordaza.
 
@@ -44,7 +46,7 @@ Usar una placa rectangular sintética de 40 × 24 × 4 mm con un vaciado rectang
 
 ## Matriz de aceptación de producto
 
-Todos los criterios AC siguientes están pendientes en la etapa 0. Para cada uno se archivarán entrada sintética o ejemplo permitido, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.
+La placa de la etapa 1 aporta evidencia parcial sobre validación, visor y descargas. Los criterios completos de producto siguen pendientes. Para cada uno se archivarán entrada sintética o ejemplo permitido, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.
 
 | ID | Comprobación decisiva |
 |---|---|

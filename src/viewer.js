@@ -1,0 +1,158 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const directions = { iso: [38, -66, 57], top: [0, 0, 1], front: [0, -1, 0] };
+const basis = [[1,0,0], [0,1,0], [0,0,1]];
+
+export function createViewer(container, axes, { onRotate, onLost }) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const canvas = renderer.domElement;
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role','img');
+  container.append(canvas);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1,1,1,-1,0.1,500);
+  camera.up.set(0,0,1);
+  camera.position.set(...directions.iso);
+  const orbit = new OrbitControls(camera, canvas);
+  orbit.minZoom = 0.3;
+  orbit.maxZoom = 12;
+  orbit.zoomToCursor = true;
+  orbit.screenSpacePanning = true;
+  const light = new THREE.DirectionalLight(0xfffdf3, 2.45);
+  light.position.set(-5,-4,9);
+  const fill = new THREE.DirectionalLight(0xe4f1ff, 1.15);
+  fill.position.set(6,5,4);
+  scene.add(new THREE.HemisphereLight(0xf6f7ee,0x959b91,1.55), light, fill);
+
+  const grid = new THREE.GridHelper(240,48,0x899787,0x758275);
+  grid.rotation.x = Math.PI/2;
+  grid.position.z = -2.05;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.16;
+  grid.material.depthWrite = false;
+  scene.add(grid);
+  const material = new THREE.MeshStandardMaterial({ color: 0xd5dacb, roughness: 0.72, flatShading: true });
+  const outline = new THREE.LineBasicMaterial({ color: 0x3e4938, transparent: true, opacity: .8 });
+  let body, edges, preset = 'iso', applying = false;
+  const axisGroups = [...axes.querySelectorAll('g')];
+  const direction = new THREE.Vector3();
+
+  function render() {
+    grid.visible = !!body && camera.position.z > orbit.target.z + 1;
+    axes.style.display = body ? '' : 'none';
+    renderer.render(scene, camera);
+    for (let i=0; i<3; i++) {
+      const group = axisGroups[i];
+      direction.set(...basis[i]).transformDirection(camera.matrixWorldInverse);
+      const {x,y} = direction;
+      group.style.display = Math.hypot(x,y) < .15 ? 'none' : '';
+      const [line, text] = group.children;
+      line.setAttribute('x2', x*21);
+      line.setAttribute('y2', -y*21);
+      text.setAttribute('x', x*30);
+      text.setAttribute('y', -y*30);
+    }
+  }
+
+  let aspect = 1;
+  function fit() {
+    // At nominal zoom keep all eight corners in frame, even after a free rotation.
+    // The projected span is the box's support width along each camera axis.
+    const span = axis => {
+      direction.set(...axis).applyQuaternion(camera.quaternion);
+      return 40*Math.abs(direction.x) + 24*Math.abs(direction.y) + 4*Math.abs(direction.z);
+    };
+    const height = Math.max(39, 51/aspect, span(basis[1])*1.12, span(basis[0])*1.12/aspect);
+    camera.top = height/2;
+    camera.bottom = -height/2;
+    camera.right = height*aspect/2;
+    camera.left = -camera.right;
+    camera.updateProjectionMatrix();
+  }
+  function resize() {
+    const w = container.clientWidth, h = container.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    aspect = w/h;
+    fit();
+    render();
+  }
+
+  function frame(next = preset || 'iso') {
+    applying = true;
+    preset = next;
+    orbit.target.set(0,0,0);
+    camera.zoom = 1;
+    camera.position.set(...directions[next]).normalize().multiplyScalar(110);
+    // Keep Z as the orbit pole. OrbitControls offsets an exact pole by its epsilon.
+    orbit.update();
+    applying = false;
+    resize();
+  }
+  function change() {
+    if (applying) return;
+    if (preset && camera.position.clone().sub(orbit.target).normalize()
+      .dot(direction.set(...directions[preset]).normalize()) < .99999) {
+      preset = null;
+      onRotate();
+    }
+    fit();
+    render();
+  }
+  function key(event) {
+    if (!['+','=','-','Home'].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === 'Home') { frame(); onRotate(preset); return; }
+    camera.zoom = THREE.MathUtils.clamp(camera.zoom * (event.key === '-' ? 1/1.15 : 1.15),
+      orbit.minZoom, orbit.maxZoom);
+    camera.updateProjectionMatrix();
+    render();
+  }
+  function clear() {
+    if (!body) return;
+    scene.remove(body, edges);
+    body.geometry.dispose();
+    edges.geometry.dispose();
+    body = edges = null;
+  }
+  function lost(event) { event.preventDefault(); onLost(); }
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  orbit.addEventListener('change', change);
+  canvas.addEventListener('keydown', key);
+  canvas.addEventListener('webglcontextlost', lost);
+  frame();
+  return {
+    setModel(model) {
+      clear();
+      if (model) {
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(model.positions.slice(), 3));
+        geometry.setIndex(new THREE.BufferAttribute(model.indices.slice(), 1));
+        body = new THREE.Mesh(geometry, material);
+        edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry), outline);
+        scene.add(body, edges);
+      }
+      render();
+    },
+    setEdges(visible) { outline.visible = visible; render(); },
+    setLabel(label) { canvas.setAttribute('aria-label', label); },
+    frame(next) { frame(next); return preset; },
+    memory() { return renderer.info.memory.geometries; },
+    dispose() {
+      observer.disconnect();
+      canvas.removeEventListener('keydown', key);
+      canvas.removeEventListener('webglcontextlost', lost);
+      orbit.removeEventListener('change', change);
+      orbit.dispose();
+      clear();
+      grid.dispose();
+      material.dispose();
+      outline.dispose();
+      renderer.dispose();
+      canvas.remove();
+    },
+  };
+}
