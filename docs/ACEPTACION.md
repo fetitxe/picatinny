@@ -1,0 +1,71 @@
+# Casos de aceptación de Picatinny
+
+Las cifras de ensayo de esta página son datos sintéticos para probar reglas de software. No fijan márgenes de fabricación, tolerancias funcionales ni cotas de una interfaz comercial. Cada ejecución debe identificar su revisión y entorno.
+
+## Comprobaciones previas de la etapa 0
+
+| Comprobación | Resultado del 18 de diciembre de 2026 |
+|---|---|
+| Lectura de los adjuntos | Dos dibujos SVG y un GIF inspeccionados. Huellas en [Referencias](REFERENCIAS.md). |
+| Documento y cambio | Contrastadas las figuras originales y la página 4 corregida. La fuente utiliza pulgadas. Se comprobó la diferencia entre la conversión exacta y el paso redondeado del esquema métrico. |
+| Candidatos civiles | Se ha identificado una contraparte independiente para cada componente y una segunda placa fotográfica. Sin ensayos de acoplamiento. |
+| Web de referencia | Revisada la página de Killflash en producción con sus métricas desactivadas. Confirmados selector ES/EN, explicación por campos, visor, descarga y apoyo por Ko-fi. |
+| Revisión de documentos | Se verificaron las cinco huellas originales, los enlaces locales y la correspondencia de los catorce identificadores AC con el maestro. |
+| Control aritmético | Se contrastaron los siete casos de longitud por enumeración de cantidades admisibles y se recalcularon el área, el volumen y la superficie de la placa sintética. Son resultados de referencia previos al ensayo del motor. |
+
+## R-02 · Ejemplos resueltos antes de programar
+
+Usar en esta tabla **B = 12 mm y P = 10 mm**, valores ficticios y deliberadamente distintos. La longitud mínima para n ranuras es B + (n − 1) × P. Las terminaciones no intervienen en esta relación.
+
+| Entrada en mm | Cantidad prevista | Sobrante por lado en mm |
+|---|---|---|
+| 11,999 | Error | No generar |
+| 12 | 1 | 0 |
+| 21,999 | 1 | 4,9995 |
+| 22 | 2 | 0 |
+| 22,001 | 2 | 0,0005 |
+| 27 | 2 | 2,5 |
+| 32 | 3 | 0 |
+
+Al reintroducir 2 en el caso de 27 mm se conservan los 27 mm. Al cambiar a 3, el nuevo cuerpo mide 32 mm. Con terminaciones sintéticas de 2 y 5 mm el total sería 39 mm. El cambio de una terminación conserva el número de ranuras y el cuerpo. Repetir con los nueve pares de terminaciones admitidas.
+
+Comprobar por separado el rechazo de cantidades cero, negativas, fraccionarias o excesivas, entradas transitorias, coma o punto según idioma y recarga sin deriva. La prueba de conversión de unidades debe comparar primero la cota básica fuente con su representación decimal exacta, antes de cualquier redondeo visible.
+
+## Etapa 1 · Prueba técnica propuesta
+
+Usar una placa rectangular sintética de 40 × 24 × 4 mm con un vaciado rectangular pasante centrado de 8 × 6 mm. Ningún dato de este ejemplo se utilizará como plantilla dimensional de Raíl o Mordaza.
+
+- Referencia independiente del motor. El área neta de cada cara principal será 912 mm². El volumen esperado será 3 648 mm³ y la superficie exterior total, incluidas las paredes interiores del paso, 2 448 mm².
+- Esperar un solo sólido conectado y cerrado, orientado hacia el exterior, con un paso; característica de Euler de la superficie igual a 0. No exigir un recuento fijo de triángulos.
+- Ensayar el corte que atraviesa la pieza y el de caras terminales coincidentes. Contrastar ambos con las mismas referencias. Un corte que divide la placa en dos partes debe impedir presentarla como una sola pieza física.
+- Presupuesto numérico provisional limitado a esta prueba plana con coordenadas enteras en mm. Exigir desviaciones absolutas máximas de 0,00001 mm por cota, 0,001 mm² de área y 0,001 mm³ de volumen en motor y lectura del STL. Estos umbrales de regresión no son una holgura de montaje.
+- Medir la carga inicial, el tiempo de nuevas revisiones y el consumo de memoria. Registrar entorno y número de repeticiones. Verificar la liberación de recursos tras errores y la cancelación de cálculos obsoletos. No seleccionar un dispositivo objetivo ni prometer rendimiento antes de disponer de datos.
+- Compilar y servir desde la subruta prevista. Confirmar que el worker y WASM cargan, que el visor recibe la revisión correcta y que las descargas se bloquean al fallar o editar. Los resultados de la prueba técnica no cierran los criterios de producto.
+
+## Matriz de aceptación de producto
+
+Todos los criterios AC siguientes están pendientes en la etapa 0. Para cada uno se archivarán entrada sintética o ejemplo permitido, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.
+
+| ID | Comprobación decisiva |
+|---|---|
+| AC-01 | Abrir sin cuenta. Crear y descargar Raíl, Mordaza y ambos como tres casos independientes. Rechazar instancias extra. |
+| AC-02 | Aplicar los casos de umbral en ambos sentidos, extremos independientes y longitud total. |
+| AC-03 | Cambiar base mínima y ampliada y ajustar lados sin alterar el perfil ni borrar fijaciones. |
+| AC-04 | Desplazar la división de la Mordaza continua sin cambiar de tipología. Probar ambos lados y los límites. |
+| AC-05 | Sin fijaciones, con cada variante básica y con familias compatibles. Comparar un patrón simple documentado con sus elementos y probar una invasión de reserva. |
+| AC-06 | Personalizar posición, orientación, alta y baja. Cambiar una medida compatible. Comparar datos individuales e identificadores. |
+| AC-07 | Provocar dos conflictos, conservar ambos y cancelar una regeneración. Ningún dato se pierde y el JSON de borrador sigue disponible. |
+| AC-08 | Regenerar un solo patrón desde los generales actuales y compararlo con la generación limpia. El otro patrón y el cierre permanecen idénticos. Si no cabe, conservar el original. |
+| AC-09 | Corregir los errores de uno en uno. Mantener el bloqueo de todos los STL y ZIP hasta validar la última revisión. Probar aviso aislado y respuesta obsoleta. |
+| AC-10 | Tres pestañas, un visor. Probar giro, desplazamiento, zoom, centrado, selección, ocultación, recuperación, aislamiento y conjunto, sin modificar los archivos. |
+| AC-11 | Releer cada STL y el ZIP por medios independientes. Comprobar inventario, nombres, CRC, mm, conectividad, orientación, degeneraciones, volumen y cotas. |
+| AC-12 | Descargar, crear proyecto nuevo, recargar, duplicar y restaurar. Recuperar ediciones y conflictos. Rechazar una revisión desconocida sin perder el trabajo activo. |
+| AC-13 | Revisar tráfico con Umami desactivado, activado, bloqueado y sin ID. No enviar diseños ni parámetros en ningún caso. Ni cuentas ni persistencia en servidor. |
+| AC-14 | Ajustar y recuperar el valor por defecto. Contrastar perfiles protegidos y separar ajuste, cálculo y fabricación. |
+
+## Ampliaciones aprobadas sobre la evaluación
+
+- **Idiomas.** Exigir paridad ES/EN en diccionarios, ayudas, errores y etiquetas accesibles. Alternar idioma conservando cámara, estado conflictivo, JSON normalizado y STL de la misma revisión. Probar almacenamiento local no disponible.
+- **Umami.** Capturar solicitudes con un proyecto sintético reconocible. Probar el mismo dominio con otras rutas, especialmente Killflash. Rechazar métricas fuera de producción, en otras rutas, con señales de exclusión o sin identificador propio. Con métricas habilitadas validar el contenido permitido de todos los envíos y verificar que se excluyen la URL de origen, los campos, archivos y textos libres.
+- **Ko-fi.** Verificar destino `fetitxe`, enlace accesible en ambos idiomas, nueva pestaña sin acceso a la página de origen y ausencia de cargas de Ko-fi antes de pulsar. Confirmar el botón del repositorio al habilitar la función en GitHub. No se realizará un pago como parte del ensayo.
+- **Publicación.** En una sesión limpia acceder a la raíz del proyecto y a sus recursos en la subruta de Pages. Repetir la carga tras una nueva compilación y comprobar el comportamiento sin red de métricas. La URL prevista no constituye evidencia de despliegue.
