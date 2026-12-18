@@ -1,6 +1,7 @@
 import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
-import { resolveProject } from './fixings.js';
+import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
+import { surface } from './operations.js';
 import { screws } from './fixing-catalog.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
@@ -79,17 +80,48 @@ function readClamp(input,errors) {
 // A strap reserves a vertical passage. For a screw use its head height only.
 function blocksMount(cut,x,clamp) {
   const dx = Math.abs(cut.x-x)-clamp.length/2, dy = Math.abs(cut.y)-clamp.width/2;
+  // A vertical band outside the clamp may still cross a nut's service path.
+  if (cut.headHeight===undefined) {
+    if (clamp.cuts?.some(p=>p.flats && blocksExit(p,cut,x))) return true;
+  } else if (cut.headHeight-toMM(section.clearance)<=clamp.bottom-minFeature) return false;
   if (!cut.head) return Math.max(dx-cut.dx,dy-cut.dy)<minFeature-1e-9;
-  if (cut.headHeight-toMM(section.clearance)<=clamp.bottom-minFeature) return false;
   return Math.hypot(Math.max(dx,0),Math.max(dy,0))<cut.head+minFeature-1e-9;
 }
 
-export function locate(rail,clamp) {
+function blocksExit(p,band,x) {
+  return Math.sign(p.y)===Math.sign(band.y) &&
+    Math.abs(x+p.x-band.x)-p.dx-band.dx<minFeature-1e-9 &&
+    Math.abs(band.y)+band.dy>Math.abs(p.y)-p.dy-minFeature;
+}
+
+function positions(rail,clamp) {
   const extent = end=>rail.length/2+(end.kind==='free' ? end.length : end.kind==='stop' ? -minFeature : 0);
   const left = extent(rail.left),right = extent(rail.right);
   const choices = rail.centers.map((x,index)=>({x,index})).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)||a.x-b.x);
-  return choices.find(({x})=>clamp.length/2-x<=left+1e-9 &&
+  return choices.filter(({x})=>clamp.length/2-x<=left+1e-9 &&
     x+clamp.length/2<=right+1e-9 && !rail.cuts.some(p=>blocksMount(p,x,clamp)));
+}
+
+export function locate(rail,clamp) {
+  return positions(rail,clamp)[0];
+}
+
+// Work on a snapshot without the target block. An unsuccessful proposal
+// must never destroy the user's original layout or move another group.
+export function regenerateDesignBlock(design,part,kind) {
+  const draft = design[part];
+  const rest = {...draft,blocks:draft.blocks.filter(b=>b.kind!==kind)};
+  const {spec,clamp} = resolveDesign({...design,[part]:rest});
+  if ((design.rail && !spec) || (design.clamp && !clamp?.cuts)) return {error:'checkInputs'};
+  if (!spec || !clamp) return regeneration(draft,kind);
+  const mounts = positions(spec,clamp);
+  if (!mounts.length) return {error:'mountBlocked'};
+  for (const {x} of mounts) {
+    const proposal = regeneration(draft,kind,cut=>part==='rail' ? blocksMount(cut,x,clamp) :
+      cut.flats && spec.cuts.some(p=>p.headHeight===undefined && blocksExit(cut,p,x)));
+    if (proposal.error!=='noSpace') return proposal;
+  }
+  return {error:'noSpace'};
 }
 
 export function resolveDesign({rail,clamp}) {
@@ -97,6 +129,10 @@ export function resolveDesign({rail,clamp}) {
   const resolved = rail ? resolveProject(rail) : {errors:[],warnings:[]};
   if (clamp) {
     resolved.clamp = readClamp(clamp,resolved.errors);
+    const obj = resolveBlocks(clamp,resolved.clamp ? surface(clamp) : null);
+    for (const key of ['errors','warnings']) resolved[key].push(...obj[key].map(issue=>
+      ({...issue,component:'clamp',field:'obj-'+issue.field})));
+    if (resolved.clamp && obj.spec) Object.assign(resolved.clamp,obj.spec);
     if (resolved.spec && resolved.clamp) {
       resolved.mount = locate(resolved.spec,resolved.clamp);
       if (!resolved.mount) {

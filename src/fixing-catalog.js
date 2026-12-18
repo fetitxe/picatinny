@@ -9,7 +9,18 @@ export const screws = Object.freeze({
 export const strap = Object.freeze({ width:4.6, thickness:1.2 });
 export const amps = Object.freeze([1496,1181].map(n=>toMM(fromThou(n))));
 export const maxCount = 8, maxItems = 16;
-export const kinds = ['amps','holes','ties'];
+export const classicKinds = ['amps','holes','ties'];
+export const kinds = [...classicKinds,'slots','countersink','counterbore','nuts','inserts','straps'];
+export const isBand = kind=>kind==='ties'||kind==='straps';
+export const rotates = kind=>isBand(kind)||kind==='slots';
+
+// ISO 10642 envelope, ISO 4032 envelope and CNC Kitchen short series.
+// Catalog values and editor allowances have separate provenance (docs/CATALOGO.md).
+export const seats = Object.freeze({
+  M3:{sink:6.72,flats:5.5,corners:6.01,nutHeight:2.4,hole:4,insert:3,wall:1.6},
+  M4:{sink:8.96,flats:7,corners:7.66,nutHeight:3.2,hole:5.7,insert:4,wall:2.1},
+  M5:{sink:11.2,flats:8,corners:8.79,nutHeight:4.7,hole:6.5,insert:5.8,wall:2.6},
+});
 
 export function createBlock(kind) {
   const block = { kind, mode:'auto', items:[] };
@@ -17,6 +28,10 @@ export function createBlock(kind) {
     case 'amps': return { ...block, metric:'M4', angle:0 };
     case 'holes': return { ...block, metric:'M4', count:2 };
     case 'ties': return { ...block, count:2, angle:0, span:'5.2', gap:'1.8' };
+    case 'straps': return { ...block, count:2, angle:0, span:'13', gap:'2' };
+    case 'slots': return { ...block, metric:'M4', count:2, angle:0, travel:'4' };
+    case 'countersink': case 'counterbore': case 'nuts': case 'inserts':
+      return { ...block, metric:'M4', count:2 };
     default: throw new Error('invalidFile');
   }
 }

@@ -1,5 +1,7 @@
 # Fijaciones del Raíl · Primera distribución
 
+Esta página recoge el catálogo inicial de la etapa 3. Consulta el [catálogo de la etapa 5](CATALOGO.md) para las variantes de ambos componentes, las reservas y el ajuste avanzado.
+
 Para explorar el caso mixto, pulsa **Probar AMPS y bridas en una base de 50 mm** o abre [el ejemplo JSON](../public/example-fixings.json). El ejemplo tiene seis ranuras, cuatro pasantes M4 y dos pasos de cinta. Elegir el ejemplo sustituye la configuración y pide confirmación si hay ediciones pendientes. Añadir un bloque individual conserva la base actual.
 
 ## Catálogo de referencia · F-01 a F-05

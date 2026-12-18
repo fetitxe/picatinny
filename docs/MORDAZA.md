@@ -1,5 +1,7 @@
 # Mordaza y conjunto · Picatinny 0.4.0
 
+Este documento describe la etapa 4. La [etapa 5](CATALOGO.md) añade las fijaciones del objeto, el acabado, el ajuste opcional y el formato v4.
+
 ## Primer recorrido
 
 Abre [el ejemplo de conjunto](../public/example-assembly.json) o elige **Mordaza → Añadir Mordaza** en el proyecto inicial. En **Perfil**, identifica la mitad A en −Y y B en +Y. En la lista de piezas, aísla B para ver su alojamiento hexagonal. **Mostrar y centrar todo** recupera el conjunto. Las pestañas cambian de panel conservando la cámara y el inventario.

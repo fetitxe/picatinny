@@ -51,6 +51,12 @@
         <div class="heading"><h2 data-text="settings"></h2>
           <button id="fresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg><span data-text="fresh"></span></button>
         </div>
+        <div class="project-controls">
+          <button id="duplicate" data-text="duplicate"></button>
+          <button id="original" data-text="original" hidden></button>
+          <button id="defaults" data-text="defaults"></button>
+        </div>
+        <p class="hint" id="copyNote" data-text="copyNote" hidden></p>
         <div id="railEmpty" class="empty" hidden>
           <p data-text="railEmpty"></p>
           <button class="secondary" id="addRail" data-text="addRail"></button>
@@ -79,7 +85,7 @@
           <div class="pair" id="baseFields"></div>
           <p class="hint" data-text="baseHint"></p>
         </fieldset>
-        <fieldset id="fixings">
+        <fieldset id="fixings" class="fixings">
           <legend data-text="attachments"></legend>
           <div class="add-options" id="options"></div>
           <p class="hint" data-text="fixHint"></p>
@@ -89,6 +95,7 @@
             <p class="hint" data-text="mapHint"></p>
           </div>
           <div id="groups"></div>
+          <div id="advanced"></div>
         </fieldset>
         <button id="removeRail" class="remove" data-text="removeRail"></button>
         </div>
@@ -114,6 +121,17 @@
             <p class="hardware" data-text="bolt"></p>
             <p class="hint" data-text="boltHint"></p>
             <p class="hint" data-text="weaver"></p>
+          </fieldset>
+          <fieldset id="obj-fixings" class="fixings">
+            <legend data-text="objectFixings"></legend>
+            <div class="add-options" id="obj-options"></div>
+            <p class="hint" data-text="objectHint"></p>
+            <div id="obj-layout" hidden>
+              <svg id="obj-map" role="img" viewBox="0 0 320 156"></svg>
+              <p class="hint" data-text="objectMap"></p>
+            </div>
+            <div id="obj-groups"></div>
+            <div id="obj-advanced"></div>
           </fieldset>
           <button id="removeClamp" class="remove" data-text="removeClamp"></button>
         </div>
@@ -190,9 +208,16 @@
         <h3 data-text="attachments"></h3><p data-text="fixGuide"></p>
         <p data-text="manualGuide"></p>
         <p data-text="reserveGuide"></p>
+        <h3 data-text="seats"></h3><p data-text="seatGuide"></p>
+        <p data-text="nutHint"></p><p data-text="insertHint"></p>
+        <h3 data-text="advanced"></h3><p data-text="adjustHint"></p>
+        <p data-text="finishHint"></p>
         <a href="https://rammount.com/products/RAM-B-347U" target="_blank" rel="noopener noreferrer">RAM Mounts · RAM-B-347U</a>
         <a href="https://www.hellermanntyton.es/productos/bridas-de-dentado-interno/t50r/111-05013" target="_blank" rel="noopener noreferrer">HellermannTyton · T50R</a>
         <h3 data-text="files"></h3><p data-text="fileGuide"></p>
+        <p data-text="projectGuide"></p>
+        <a href="./example-project.json" data-text="exampleProject" download></a>
+        <a href="./project-v4.schema.json" data-text="schemaProject" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>

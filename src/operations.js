@@ -1,0 +1,117 @@
+import { section, toMM } from './reference.js';
+import { ticks, minFeature, resolveRail } from './rail.js';
+import { isBand, screws, seats, strap } from './fixing-catalog.js';
+
+export const protectedY = toMM(section.outside)/2;
+export const clampBand = protectedY+.3;
+export const closureBand = 7.2/Math.sqrt(3);
+export const bevel = .3;
+export const currentSupport = draft=>({...draft,adjustment:draft.adjustment??null});
+export const isClamp = d=>'clampLength' in d;
+export const hasFinish = d=>'adjustment' in d;
+export const short = distance=>distance<minFeature-1e-9;
+
+export function adjustment(draft) {
+  const value = draft.adjustment==null?0:ticks(draft.adjustment);
+  if (value==null || value < -2000 || value>4000) return {
+    error:{field:'adjustment',code:value==null?'decimal':'range',min:-.2,max:.4},delta:0};
+  return {delta:toMM(value)};
+}
+
+export function surface(draft) {
+  const {delta,error} = adjustment(draft);
+  if (error) return;
+  if (!isClamp(draft)) {
+    const {spec} = resolveRail(draft);
+    return spec && {...spec,delta,band:protectedY};
+  }
+  const dims = ['clampLength','clampWidth','clampHeight'].map(key=>ticks(draft[key]));
+  if (!dims.every(n=>n>0)) return;
+  const [length,width,thickness] = dims.map(toMM);
+  return {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true};
+}
+
+export function footprint(block,angle,delta=0) {
+  const {kind,metric} = block;
+  if (isBand(kind)) {
+    const span = toMM(ticks(block.span)), gap = toMM(ticks(block.gap));
+    const [dx,dy] = angle===0 ? [span/2,gap/2] : [gap/2,span/2];
+    return {dx,dy};
+  }
+  const s = screws[metric], h = seats[metric];
+  const radius = (s.diameter+delta)/2;
+  const disk = (head,extra={})=>({radius,head,dx:head,dy:head,headHeight:0,...extra});
+  switch (kind) {
+    case 'slots': {
+      const travel = toMM(ticks(block.travel)), r = s.head/2;
+      return {radius,travel,angle,dx:r+(angle?0:travel/2),dy:r+(angle?travel/2:0),headHeight:s.headHeight};
+    }
+    case 'countersink': {
+      const rim = (h.sink+.2)/2;
+      return disk(rim,{rim,depth:rim-radius});
+    }
+    case 'counterbore': {
+      const rim = (s.head+.4)/2;
+      return disk(rim,{rim,depth:s.headHeight+.2});
+    }
+    case 'nuts': {
+      const flats = h.flats+.2;
+      return {radius,flats,dx:Math.max(s.head,flats)/2,dy:flats/Math.sqrt(3),
+        depth:h.nutHeight+.2,headHeight:s.headHeight};
+    }
+    case 'inserts':
+      return disk(h.hole/2+h.wall,{radius:h.hole/2,depth:h.insert+1,blind:true});
+    default: return disk(s.head/2,{headHeight:s.headHeight});
+  }
+}
+
+export function dimensions(block,spec) {
+  const {kind} = block;
+  const issues = [];
+  if (isBand(kind)) {
+    const min = kind==='ties' ? [strap.width,strap.thickness] : [0,0];
+    for (const [key,index] of [['span',0],['gap',1]]) {
+      const size = ticks(block[key]);
+      if (size===null || short(toMM(size)-min[index]))
+        issues.push({kind,field:kind+'-'+key,code:size===null?'decimal':'bandSize',min:min[index]+minFeature});
+    }
+    if (!issues.length && ticks(block.gap)>ticks(block.span))
+      issues.push({kind,field:kind+'-gap',code:'bandOrder'});
+  } else if (kind==='slots') {
+    const n = ticks(block.travel);
+    if (n===null || n<100 || n>1000000)
+      issues.push({kind,field:'slots-travel',code:n===null?'decimal':'range',min:.01,max:100});
+  } else if (spec) {
+    const {depth} = footprint(block,0,spec.delta);
+    const min = depth+(kind==='nuts'?2:minFeature);
+    if (depth && spec.base.thickness<min-1e-9)
+      issues.push({kind,field:kind+'-metric',code:'seatDepth',min});
+  }
+  return issues;
+}
+
+// The access path is open only at the nearest exterior side. Keep its full
+// projected rectangle clear, including the part between the nut and the edge.
+export function reserve(spec,cut) {
+  if (cut.kind!=='nuts') return cut;
+  const edge = cut.y>0 ? spec.base.max : spec.base.min;
+  const tip = cut.y-Math.sign(cut.y)*cut.dy;
+  return {...cut,y:(edge+tip)/2,dy:Math.abs(edge-tip)/2};
+}
+
+export function corners(spec,enabled) {
+  if (!enabled) return [];
+  const {base,length,cuts} = spec;
+  const result = [];
+  for (const side of [-1,1]) for (const sign of [-1,1]) {
+    const y = side<0?base.min:base.max;
+    if (!spec.onClamp && short(Math.abs(y)-toMM(section.neck)/2-bevel)) continue;
+    const x = sign*length/2;
+    const blocked = cuts.some(c=>{
+      const r = reserve(spec,c);
+      return short(Math.abs(x-r.x)-r.dx-bevel) && short(Math.abs(y-r.y)-r.dy-bevel);
+    });
+    if (!blocked) result.push({x,y,side,sign});
+  }
+  return result;
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-export async function verifyAssembly({page,out,ready,blocked,field,has,shot}) {
+export async function verifyAssembly({page,out,ready,blocked,field,has,shot,legacy}) {
   const click = id=>page.click('#'+id);
   const accept = ()=>page.once('dialog',d=>d.accept());
   const pressed = async (id,yes=true)=>assert.equal(await page.getAttribute('#'+id,'aria-pressed'),String(yes),id);
@@ -37,6 +37,7 @@ export async function verifyAssembly({page,out,ready,blocked,field,has,shot}) {
   await page.setViewportSize({width:1440,height:1000});
   await click('fresh');
   await ready();
+  await legacy();
   await click('clampTab');
   assert(await page.isVisible('#addClamp'));
   assert.equal(await page.locator('.part-row').count(),1);

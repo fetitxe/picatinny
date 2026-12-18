@@ -1,0 +1,126 @@
+{
+  "product": "alpha-tactical.picatinny",
+  "schema": 4,
+  "reference": "mil-std-1913-1995-cn1-1999",
+  "rules": "supports-1",
+  "catalog": "civil-2",
+  "unit": "mm",
+  "rail": {
+    "driver": "count",
+    "value": "10",
+    "left": "none",
+    "leftLength": "5",
+    "leftRise": "2",
+    "right": "none",
+    "rightLength": "5",
+    "rightRise": "2",
+    "base": "expanded",
+    "thickness": "8",
+    "width": "104",
+    "independent": false,
+    "negative": "5.1641",
+    "positive": "5.1641",
+    "adjustment": null,
+    "blocks": [
+      {
+        "kind": "countersink",
+        "mode": "auto",
+        "items": [
+          {
+            "id": "p1",
+            "x": "0",
+            "y": "31.3023",
+            "angle": 0,
+            "removed": false
+          },
+          {
+            "id": "p2",
+            "x": "0",
+            "y": "-31.3023",
+            "angle": 0,
+            "removed": false
+          }
+        ],
+        "metric": "M4",
+        "count": 2
+      },
+      {
+        "kind": "slots",
+        "mode": "auto",
+        "items": [
+          {
+            "id": "p1",
+            "x": "-11.1196",
+            "y": "31.3023",
+            "angle": 0,
+            "removed": false
+          },
+          {
+            "id": "p2",
+            "x": "-11.1196",
+            "y": "-31.3023",
+            "angle": 0,
+            "removed": false
+          }
+        ],
+        "metric": "M4",
+        "count": 2,
+        "angle": 0,
+        "travel": "4"
+      }
+    ]
+  },
+  "clamp": {
+    "clampLength": "50",
+    "clampWidth": "48",
+    "clampHeight": "18",
+    "split": "0",
+    "adjustment": null,
+    "blocks": [
+      {
+        "kind": "nuts",
+        "mode": "auto",
+        "items": [
+          {
+            "id": "p1",
+            "x": "-14.5785",
+            "y": "17.4523",
+            "angle": 0,
+            "removed": false
+          },
+          {
+            "id": "p2",
+            "x": "-14.5785",
+            "y": "-17.4523",
+            "angle": 0,
+            "removed": false
+          }
+        ],
+        "metric": "M4",
+        "count": 2
+      },
+      {
+        "kind": "inserts",
+        "mode": "auto",
+        "items": [
+          {
+            "id": "p1",
+            "x": "14.5785",
+            "y": "17.4523",
+            "angle": 0,
+            "removed": false
+          },
+          {
+            "id": "p2",
+            "x": "14.5785",
+            "y": "-17.4523",
+            "angle": 0,
+            "removed": false
+          }
+        ],
+        "metric": "M4",
+        "count": 2
+      }
+    ]
+  }
+}

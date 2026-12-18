@@ -1,16 +1,27 @@
 import validate from './generated/validate1.js';
 import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
-import { normalize, ticks } from './rail.js';
-import { pattern, requested } from './fixing-catalog.js';
+import validateCurrent from './generated/validate4.js';
+import { hasFinish, currentSupport } from './operations.js';
+import { defaultClamp } from './assembly.js';
+import { blank, normalize, ticks } from './rail.js';
+import { pattern, requested, rotates, isBand, classicKinds } from './fixing-catalog.js';
 import { revision, toMM } from './reference.js';
 
-export const byteLimit = 16384;
+export const byteLimit = 65536;
 const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
   reference: revision, rules: 'rail-1', catalog: 'bare-1', unit: 'mm' });
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
+const latest = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
+
+export const newDesign = ()=>({rail:currentSupport(blank())});
+export const duplicateDesign = design=>structuredClone(design);
+export const restoreDefaults = design=>({
+  ...(design.rail?newDesign():{}),
+  ...(design.clamp?{clamp:currentSupport(defaultClamp())}:{}),
+});
 
 // Automatic anchors are retained to keep independent groups stationary.
 // Check identity, inventory and pattern invariants, then recheck geometry at use.
@@ -18,13 +29,13 @@ function consistent(blocks) {
   if (new Set(blocks.map(b=>b.kind)).size!==blocks.length) return false;
   return blocks.every(b=>{
     if (new Set(b.items.map(i=>i.id)).size!==b.items.length) return false;
-    if (b.kind!=='ties' && b.items.some(i=>i.angle!==0)) return false;
+    if (!rotates(b.kind) && b.items.some(i=>i.angle!==0)) return false;
     if (b.mode==='manual') return b.items.length>0;
     if (b.items.length===0) return true;
     if (b.items.length!==requested(b)) return false;
     return b.items.every((item,index)=>{
       if (item.id!=='p'+(index+1) || item.removed) return false;
-      if (b.kind==='ties') return item.angle===b.angle;
+      if (rotates(b.kind)) return item.angle===b.angle;
       if (b.kind!=='amps') return true;
       const [x,y] = pattern(b.angle)[index];
       return Number(item.x)===x && Number(item.y)===y;
@@ -38,7 +49,8 @@ function decimal(value) {
 }
 function canonical(blocks) {
   return blocks.map(b=>({...b,
-    ...(b.kind==='ties'?{span:decimal(b.span),gap:decimal(b.gap)}:{}),
+    ...(isBand(b.kind)?{span:decimal(b.span),gap:decimal(b.gap)}:{}),
+    ...(b.kind==='slots'?{travel:decimal(b.travel)}:{}),
     items:b.items.map(i=>({...i,x:decimal(i.x),y:decimal(i.y)})),
   }));
 }
@@ -87,7 +99,27 @@ export async function readProject(file) {
 function normalizeClamp(clamp) {
   return Object.fromEntries(Object.entries(clamp).map(([k,v])=>[k,decimal(v)]));
 }
+function currentFile({rail,clamp}) {
+  const file = {...latest};
+  for (const [part,draft] of Object.entries({rail,clamp})) {
+    if (!draft) continue;
+    const {blocks,adjustment,...body} = draft;
+    const data = part==='rail' ? normalize(body) : normalizeClamp(body);
+    if (!data) return null;
+    if (hasFinish(draft)) {
+      if (adjustment!==null && decimal(adjustment)===null) return null;
+      data.adjustment = adjustment===null?null:decimal(adjustment);
+    } else if (blocks && (part==='clamp'||blocks.some(b=>!classicKinds.includes(b.kind)))) return null;
+    if (blocks) {
+      data.blocks = canonical(blocks);
+      if (!consistent(data.blocks)) return null;
+    }
+    file[part] = data;
+  }
+  return validateCurrent(file)?file:null;
+}
 function designFile({rail,clamp}) {
+  if ([rail,clamp].some(d=>d && hasFinish(d))) return currentFile({rail,clamp});
   if (!clamp) return rail ? definition(rail) : null;
   const data = {...assembly,clamp:normalizeClamp(clamp)};
   if (rail) {
@@ -106,6 +138,14 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===4) {
+    if (['reference','rules','catalog'].some(k=>file[k]!==latest[k])) throw new Error('version');
+    if (!validateCurrent(file)) throw new Error('invalidFile');
+    const normalized = currentFile(file);
+    if (!normalized || ![file.rail,file.clamp].some(d=>d && hasFinish(d))) throw new Error('invalidFile');
+    const {rail,clamp} = normalized;
+    return {...(rail?{rail}:{}),...(clamp?{clamp}:{})};
+  }
   if (file.schema!==3) return {rail:readRail(file)};
   if (['reference','rules','catalog'].some(k=>file[k]!==assembly[k])) throw new Error('version');
   if (!validateAssembly(file) || (file.blocks && !consistent(file.blocks))) throw new Error('invalidFile');

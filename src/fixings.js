@@ -1,50 +1,28 @@
-import { section, toMM, SCALE } from './reference.js';
+import { toMM, SCALE } from './reference.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
-import { createBlock, requested, active, pattern, screws, strap, maxItems } from './fixing-catalog.js';
+import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
 
-export const protectedY = toMM(section.outside)/2;
-const short = distance => distance < minFeature-1e-9;
+import { adjustment, corners, currentSupport, isClamp, footprint, dimensions, hasFinish,
+  protectedY, closureBand, reserve, short, surface } from './operations.js';
+export { protectedY };
+
 const round = value => String(Math.sign(value)*Math.round(Math.abs(value)*SCALE+1e-8)/SCALE);
 const point = (id,x,y,angle=0) => ({ id, x:round(x), y:round(y), angle, removed:false });
 const replace = (draft,block) => ({...draft,blocks:draft.blocks.map(b=>b.kind===block.kind?block:b)});
 
-function footprint(block,angle) {
-  if (block.kind!=='ties') {
-    const { diameter, head, headHeight } = screws[block.metric];
-    return { radius:diameter/2, head:head/2, headHeight, dx:head/2, dy:head/2 };
-  }
-  const span = toMM(ticks(block.span)), gap = toMM(ticks(block.gap));
-  const [dx,dy] = angle===0 ? [span/2,gap/2] : [gap/2,span/2];
-  return { dx, dy };
-}
-
-function dimensions(block) {
-  if (block.kind!=='ties') return [];
-  const issues = [];
-  for (const [key,limit] of [['span',strap.width],['gap',strap.thickness]]) {
-    const size = ticks(block[key]);
-    if (size===null || short(toMM(size)-limit))
-      issues.push({ kind:block.kind, field:'ties-'+key, code:size===null?'decimal':'bandSize',
-        min:limit+minFeature });
-  }
-  if (!issues.length && ticks(block.gap)>ticks(block.span))
-    issues.push({kind:block.kind,field:'ties-gap',code:'bandOrder'});
-  return issues;
-}
-
-function readCuts(block) {
+function readCuts(block,spec) {
   if (dimensions(block).length) return [];
   return active(block).flatMap(item=>{
     const x = ticks(item.x), y = ticks(item.y);
     if (x===null || y===null) return [];
-    return [{ kind:block.kind,id:item.id,x:toMM(x),y:toMM(y),...footprint(block,item.angle) }];
+    return [{ kind:block.kind,id:item.id,x:toMM(x),y:toMM(y),...footprint(block,item.angle,spec?.delta) }];
   });
 }
 
 function margins(spec,p) {
   const edge = Math.min(spec.length/2-Math.abs(p.x)-p.dx,
     p.y-p.dy-spec.base.min,spec.base.max-p.y-p.dy);
-  return { edge, profile:Math.abs(p.y)-p.dy-protectedY };
+  return { edge, profile:Math.abs(p.y)-p.dy-spec.band };
 }
 
 // Minimum separation between two disks, two rectangles, or a disk and a rectangle.
@@ -56,9 +34,15 @@ export function separation(a,b) {
   return Math.hypot(Math.max(0,dx-rect.dx),Math.max(0,dy-rect.dy))-disk.head;
 }
 
+function obstructs(spec,p) {
+  return spec.onClamp && short(Math.abs(p.x)-p.dx-closureBand);
+}
+function distance(spec,a,b) {
+  return separation(reserve(spec,a),reserve(spec,b));
+}
 function fits(spec,p,others) {
   const {edge,profile} = margins(spec,p);
-  return !short(edge) && !short(profile) && others.every(q=>!short(separation(p,q)));
+  return !short(edge) && !short(profile) && !obstructs(spec,p) && others.every(q=>!short(distance(spec,p,q)));
 }
 
 // Try balanced pairs first, then points on a finer grid and next to obstacles.
@@ -68,7 +52,7 @@ function* candidates(spec,shape,count,obstacles) {
   const room = length/2-shape.dx-minFeature;
   if (room<0) return;
   const bands = [base.max,-base.min].map((edge,index)=>{
-    const start = protectedY+shape.dy+minFeature, end = edge-shape.dy-minFeature;
+    const start = spec.band+shape.dy+minFeature, end = edge-shape.dy-minFeature;
     if (end<start-1e-9) return [];
     const size = Math.min(count,1+Math.floor((end-start)/(2*shape.dy+minFeature)));
     const rows = [(start+end)/2,start,end];
@@ -79,6 +63,13 @@ function* candidates(spec,shape,count,obstacles) {
   if (!primary.length) return;
   const columns = Math.ceil(count/primary.length);
   const xs = n=>Array.from({ length:n },(_,i)=>length*((i+.5)/n-.5));
+  if (spec.onClamp) {
+    const start = closureBand+shape.dx+minFeature;
+    const positions = Math.ceil(columns/2);
+    for (let i=0;i<positions;i++) for (const sign of [-1,1])
+      for (const y of primary) yield [sign*(start+(room-start)*(i+.5)/positions),y];
+    for (const sign of [-1,1]) for (const y of primary) yield [sign*(start+.0001),y];
+  }
   for (const x of xs(columns)) for (const y of primary) yield [x,y];
   // Prefer the middle of each usable band over its boundary, even if the
   // first X column is blocked. Search from the body centre outwards.
@@ -92,13 +83,13 @@ function* candidates(spec,shape,count,obstacles) {
 }
 
 function place(spec,block,reserved,count) {
-  const shape = footprint(block,block.angle);
+  const shape = {kind:block.kind,...footprint(block,block.angle,spec.delta)};
   const items = [], used = [...reserved], fallback = [];
   const positions = block.kind==='amps' ? pattern(block.angle) : candidates(spec,shape,count,reserved);
   function tryPoint(x,y,preferInterior) {
-    const item = point('p'+(items.length+1),x,y,block.kind==='ties'?block.angle:0);
+    const item = point('p'+(items.length+1),x,y,rotates(block.kind)?block.angle:0);
     const cut = { ...shape,x:Number(item.x),y:Number(item.y) };
-    if (!fits(spec,cut,used)) return;
+    if (!fits(spec,cut,used) || spec.excluded?.(cut)) return;
     const {edge,profile} = margins(spec,cut);
     if (preferInterior && Math.min(edge,profile)<.25) {
       fallback.push([x,y]);
@@ -120,8 +111,8 @@ function place(spec,block,reserved,count) {
 
 function generate(spec,block,others) {
   const clean = { ...block,mode:'auto',items:[] };
-  if (!spec || dimensions(block).length) return clean;
-  const reserved = others.flatMap(readCuts);
+  if (!spec || dimensions(block,spec).length) return clean;
+  const reserved = others.flatMap(b=>readCuts(b,spec));
   return { ...clean, items:place(spec,block,reserved,requested(block)) };
 }
 
@@ -129,10 +120,11 @@ function generate(spec,block,others) {
 // are always measured from the centre of the body and the profile axis.
 export function changeSupport(previous,next) {
   if (!next.blocks?.length) return next;
-  const {spec} = resolveRail(next);
+  const spec = surface(next);
   if (!spec) return next;
-  const old = resolveRail(previous).spec;
-  if (old && old.length===spec.length && old.base.min===spec.base.min && old.base.max===spec.base.max)
+  const old = surface(previous);
+  if (old && old.length===spec.length && old.base.min===spec.base.min && old.base.max===spec.base.max &&
+      old.base.thickness===spec.base.thickness)
     return next;
   const fixed = next.blocks.filter(b=>b.mode==='manual');
   const blocks = next.blocks.map(b=>{
@@ -145,9 +137,10 @@ export function changeSupport(previous,next) {
 }
 
 export function addBlock(draft,kind) {
+  if (isClamp(draft) || !classicKinds.includes(kind)) draft = currentSupport(draft);
   const blocks = draft.blocks || [];
   if (blocks.some(b=>b.kind===kind)) throw new Error('invalidFile');
-  return { ...draft,blocks:[...blocks,generate(resolveRail(draft).spec,createBlock(kind),blocks)] };
+  return { ...draft,blocks:[...blocks,generate(surface(draft),createBlock(kind),blocks)] };
 }
 export function removeBlock(draft,kind) {
   const {blocks,...rail} = draft;
@@ -157,7 +150,7 @@ export function removeBlock(draft,kind) {
 export function changeGeneral(draft,kind,changes) {
   const block = { ...draft.blocks.find(b=>b.kind===kind),...changes };
   if (block.mode==='manual') return replace(draft,block);
-  return replace(draft,generate(resolveRail(draft).spec,block,draft.blocks.filter(b=>b.kind!==kind)));
+  return replace(draft,generate(surface(draft),block,draft.blocks.filter(b=>b.kind!==kind)));
 }
 export function changeItem(draft,kind,id,changes) {
   const block = draft.blocks.find(b=>b.kind===kind);
@@ -167,36 +160,42 @@ export function changeItem(draft,kind,id,changes) {
 export function appendItem(draft,kind) {
   const block = draft.blocks.find(b=>b.kind===kind);
   if (block.items.length>=maxItems) return draft;
-  const {spec} = resolveRail(draft);
+  const spec = surface(draft);
   // An explicit addition never redistributes the existing items.
   const single = kind==='amps'?{ ...block,kind:'holes' }:block;
   const [suggestion] = spec && !dimensions(block).length
-    ? place(spec,single,draft.blocks.flatMap(readCuts),1) : [];
+    ? place(spec,single,draft.blocks.flatMap(b=>readCuts(b,spec)),1) : [];
   let n = 1;
   while (block.items.some(i=>i.id==='u'+n)) n++;
-  const item = { ...(suggestion || point('',0,0,kind==='ties'?block.angle:0)),id:'u'+n };
+  const item = { ...(suggestion || point('',0,0,rotates(kind)?block.angle:0)),id:'u'+n };
   return replace(draft,{ ...block,mode:'manual',items:[...block.items,item] });
 }
 
 // Prepare a complete replacement. The caller must confirm before committing.
-export function regeneration(draft,kind) {
-  const {spec} = resolveRail(draft);
+export function regeneration(draft,kind,excluded) {
+  const spec = surface(draft);
   const block = draft.blocks.find(b=>b.kind===kind);
   const others = draft.blocks.filter(b=>b.kind!==kind);
-  if (!spec || dimensions(block).length || others.some(b=>readCuts(b).length!==active(b).length))
+  if (!spec || dimensions(block,spec).length || others.some(b=>readCuts(b,spec).length!==active(b).length))
     return { error:'checkInputs' };
-  const clean = generate(spec,block,others);
+  const clean = generate({...spec,excluded},block,others);
   if (!clean.items.length) return { error:'noSpace' };
   return { candidate:replace(draft,clean) };
 }
 
 export function resolveProject(draft) {
-  const {errors,plan,spec} = resolveRail(draft);
+  const result = resolveRail(draft);
+  return {...result,...resolveBlocks(draft,result.spec ? surface(draft) : null,result.errors)};
+}
+
+export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
+  const {error} = adjustment(draft);
+  if (error) errors.push(error);
   const warnings = [], cuts = [];
   for (const block of draft.blocks || []) {
     const {kind,items} = block;
     const group = { kind,field:kind+'-regenerate' };
-    const limits = dimensions(block);
+    const limits = dimensions(block,spec);
     errors.push(...limits);
     for (const item of items) for (const axis of ['x','y']) {
       if (ticks(item[axis])===null)
@@ -208,10 +207,10 @@ export function resolveProject(draft) {
       if (active(block).length!==requested(block))
         errors.push({...group,code:'inventory',min:active(block).length,max:requested(block)});
       if (kind==='amps') warnings.push({...group,code:'customPattern'});
-      if (kind==='ties' && active(block).some(i=>i.angle!==block.angle))
+      if (rotates(kind) && active(block).some(i=>i.angle!==block.angle))
         warnings.push({...group,code:'individualAngles'});
     }
-    cuts.push(...readCuts(block));
+    cuts.push(...readCuts(block,spec));
   }
   if (spec) {
     spec.cuts = cuts;
@@ -219,6 +218,7 @@ export function resolveProject(draft) {
       const {kind,id} = p;
       const element = {kind,id,field:kind+'-'+id+'-x'};
       const {edge,profile} = margins(spec,p);
+      if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
       if (short(edge)) {
         const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';
         errors.push({...element,field:kind+'-'+id+'-'+axis,code:'edgeConflict'});
@@ -228,10 +228,15 @@ export function resolveProject(draft) {
         warnings.push({...element,code:'nearEdge'});
       for (let j=0;j<index;j++) {
         const q = cuts[j];
-        if (short(separation(p,q)))
+        if (short(distance(spec,p,q)))
           errors.push({...element,code:'collision',other:q.kind,otherId:q.id});
       }
     }
   }
-  return {errors,plan,spec,warnings};
+  if (spec) {
+    spec.corners = corners(spec,hasFinish(draft));
+    if (spec.corners.length < corners({...spec,cuts:[]},hasFinish(draft)).length)
+      warnings.push({field:'adjustment',code:'cornerSkipped'});
+  }
+  return {errors,spec,warnings};
 }

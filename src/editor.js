@@ -8,13 +8,14 @@ import { changeSupport } from './fixings.js';
 import { defaultClamp, resolveDesign, splitLimit, crossSections } from './assembly.js';
 import { fixingEditor } from './fixing-editor.js';
 import { toMM, section } from './reference.js';
-import { serializeDesign, readDesign, canSaveDesign } from './project.js';
+import { currentSupport, hasFinish } from './operations.js';
+import { serializeDesign, readDesign, canSaveDesign, newDesign, duplicateDesign, restoreDefaults } from './project.js';
 import { drawLayout } from './diagram.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
 const langKey = 'picatinny.language';
-let lang = 'es', viewer, unavailable = false, dirty = false, design = {rail:blank()}, context = 'rail';
+let lang = 'es', viewer, unavailable = false, dirty = false, design = newDesign(), original, context = 'rail';
 let bodyStart, result = {status:'pending'}, resolution, timer, fileRequest = 0, notice = '';
 try { if (localStorage.getItem(langKey)==='en') lang='en'; } catch { /* Optional preference */ }
 const t = key => labels[lang][key];
@@ -37,15 +38,18 @@ el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(mea
 const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
 const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
 const changeRail = (rail,edited=true,delay=0)=>update({...design,rail},edited,delay);
-const fixings = fixingEditor({ current:()=>design.rail,update:changeRail,t,fmt,displayed,
+const fixings = fixingEditor({ project:()=>design,current:()=>design.rail,update:changeRail,t,fmt,displayed,
   resetExample:example=>{
     if (!dirty || confirm(t('discard'))) {
       fixings.reset();
-      changeRail(example);
+      changeRail(hasFinish(design.rail)?currentSupport(example):example);
       pressed(viewer?.frame('iso'));
     }
   },
 });
+
+const changeClamp = (clamp,edited=true,delay=0)=>update({...design,clamp},edited,delay);
+const objectFixings = fixingEditor({ project:()=>design,current:()=>design.clamp,update:changeClamp,t,fmt,displayed,prefix:'obj-' });
 
 function presentRail() {
   const draft = design.rail;
@@ -80,7 +84,7 @@ function presentRail() {
   el('extra').textContent = plan.error ? '' : t('extra')+' · '+mm(toMM(plan.extra));
   drawLayout(el('diagram'),spec,fmt,resolution.mount,resolution.clamp);
   el('mountKey').hidden = !resolution.mount;
-  fixings.render(resolution);
+  fixings.render({...resolution,errors:resolution.errors.filter(e=>!e.component)});
 }
 
 const clampKeys = ['clampLength','clampWidth','clampHeight','split'];
@@ -89,7 +93,7 @@ el('splitFields').innerHTML = measure('split')+'<button id="resetSplit" data-tex
 for (const key of clampKeys) {
   const field = el(key);
   if (key==='split') field.inputMode = 'text';
-  field.oninput = ()=>update({...design,clamp:{...design.clamp,[key]:field.value}},true,110);
+  field.oninput = ()=>changeClamp(changeSupport(design.clamp,{...design.clamp,[key]:field.value}),true,110);
   field.onblur = ()=>{ field.value = displayed(field.value); };
 }
 el('resetSplit').onclick = ()=>update({...design,clamp:{...design.clamp,split:'0'}});
@@ -105,6 +109,7 @@ function presentClamp() {
   svg.replaceChildren();
   svg.setAttribute('aria-label',t('splitDiagram'));
   const c = resolution.clamp;
+  objectFixings.render({spec:c?.cuts?c:null,errors:resolution.errors.filter(e=>e.component==='clamp')});
   if (!c) return;
   const scale = Math.min(290/c.width,126/c.height);
   const X = y=>160+y*scale, Y = z=>79+((c.top+c.bottom)/2-z)*scale;
@@ -128,10 +133,10 @@ function setContext(next) {
 }
 for (const button of document.querySelectorAll('[data-context]'))
   button.onclick = ()=>setContext(button.dataset.context);
-el('addRail').onclick = ()=>changeRail(blank());
-el('addClamp').onclick = ()=>update({...design,clamp:defaultClamp()});
+el('addRail').onclick = ()=>changeRail(hasFinish(design.clamp)?currentSupport(blank()):blank());
+el('addClamp').onclick = ()=>changeClamp(hasFinish(design.rail)?currentSupport(defaultClamp()):defaultClamp());
 el('onlyClamp').onclick = ()=>{
-  if (confirm(t('replaceRail'))) { fixings.reset(); update({clamp:defaultClamp()}); }
+  if (confirm(t('replaceRail'))) { fixings.reset(); update({clamp:hasFinish(design.rail)?currentSupport(defaultClamp()):defaultClamp()}); }
 };
 el('removeRail').onclick = ()=>{
   if (!confirm(t('confirmRail'))) return;
@@ -142,10 +147,13 @@ el('removeRail').onclick = ()=>{
 el('removeClamp').onclick = ()=>{
   if (!confirm(t('confirmClamp'))) return;
   context = 'rail';
+  objectFixings.reset();
   update({rail:design.rail});
 };
 function presentFields() {
   setContext(context);
+  el('duplicate').hidden = !!original;
+  el('copyNote').hidden = el('original').hidden = !original;
   const both = design.rail && design.clamp;
   el('contexts').setAttribute('aria-label',t('contexts'));
   el('projectTitle').textContent = t(both?'assembly':design.clamp?'clamp':'rail');
@@ -165,8 +173,9 @@ function showErrors() {
   list.replaceChildren();
   const canSave = canSaveDesign(design);
   el('save').disabled = !canSave;
-  const message = ({kind,id,field,code,min,max,other,otherId})=>
-    t(kind || field)+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
+  const message = ({kind,id,field,code,min,max,other,otherId,component})=>
+    (kind||field.endsWith('adjustment')?t(component||'rail')+' · ':'')+
+    t(kind || field.replace(/^obj-/,''))+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
       +(other?' '+t(other)+' '+otherId.toUpperCase()+'.':'');
   el('warnings').replaceChildren(...resolution.warnings.map(issue=>{
     const p = document.createElement('p');
@@ -179,8 +188,8 @@ function showErrors() {
     const button = document.createElement('button');
     button.textContent = message(issue);
     button.onclick = () => {
-      setContext(clampKeys.includes(field)?'clamp':'rail');
-      if (issue.kind) return fixings.focus(issue);
+      setContext(issue.component || (clampKeys.includes(field)?'clamp':'rail'));
+      if (issue.kind || field.endsWith('adjustment')) return (issue.component?objectFixings:fixings).focus(issue);
       if (el(field).disabled || el(field).readOnly) {
         const side = sides.find(key=>field.startsWith(key));
         if (side) updateSupport({...design.rail,[side]:field.endsWith('Rise')?'stop':'free'});
@@ -267,8 +276,10 @@ function update(next, edited=true, delay=0) {
   el('download').disabled = true;
   fileRequest++;
   fileMessage();
-  if (!edited) fixings.reset();
-  else fixings.clear();
+  for (const editor of [fixings,objectFixings]) {
+    if (!edited) editor.reset();
+    else editor.clear();
+  }
   design = next;
   if (!edited) context = design.rail?'rail':'clamp';
   parts.sync(design,!edited);
@@ -345,7 +356,28 @@ el('save').onclick = ()=>{
   dirty = false;
 };
 el('fresh').onclick = ()=>{
-  if (!dirty || confirm(t('discard'))) { update({rail:blank()},false); pressed(viewer?.frame('iso')); }
+  if ((!dirty && !original) || confirm(t(original?'discardCopy':'discard'))) {
+    original = null;
+    update(newDesign(),false);
+    pressed(viewer?.frame('iso'));
+  }
+};
+el('duplicate').onclick = ()=>{
+  original = {design,dirty,context};
+  update(duplicateDesign(design));
+};
+el('original').onclick = ()=>{
+  if (dirty && !confirm(t('backConfirm'))) return;
+  const previous = original;
+  original = null;
+  context = previous.context;
+  update(previous.design,previous.dirty);
+};
+el('defaults').onclick = ()=>{
+  if (!confirm(t('defaultsConfirm'))) return;
+  update(restoreDefaults(design),false);
+  dirty = true;
+  pressed(viewer?.frame('iso'));
 };
 el('load').onclick = ()=>el('file').click();
 el('file').onchange = async e=>{
@@ -353,9 +385,11 @@ el('file').onchange = async e=>{
   e.target.value = '';
   if (!file) return;
   const request = ++fileRequest;
+  fileMessage();
   try {
     const candidate = await readDesign(file);
-    if (request!==fileRequest || (dirty && !confirm(t('discard')))) return;
+    if (request!==fileRequest || ((dirty || original) && !confirm(t(original?'discardCopy':'discard')))) return;
+    original = null;
     update(candidate,false);
     pressed(viewer?.frame('iso'));
     fileMessage('loaded');
@@ -364,7 +398,7 @@ el('file').onchange = async e=>{
   }
 };
 window.addEventListener('beforeunload',event=>{
-  if (dirty) { event.preventDefault(); event.returnValue = true; }
+  if (dirty || original?.dirty) { event.preventDefault(); event.returnValue = true; }
 });
 window.addEventListener('pagehide',()=>{ clearTimeout(timer); runner.dispose(); viewer?.dispose(); });
 window.addEventListener('pageshow',e=>{ if (e.persisted) window.location.reload(); });

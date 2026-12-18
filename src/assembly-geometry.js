@@ -3,6 +3,12 @@ import { toMM, topWidth } from './reference.js';
 import { generateRail } from './rail-geometry.js';
 import { inspectMesh } from './mesh.js';
 import { modelStats } from './exports.js';
+import { loss, channels, cuttersFor } from './cuts.js';
+
+function halfSurface(spec,side) {
+  return {...spec,cuts:spec.cuts.filter(p=>Math.sign(p.y)===side),
+    corners:spec.corners.filter(p=>p.side===side)};
+}
 
 const facets = 128;
 function circle(radius,z) {
@@ -47,7 +53,7 @@ export function controlHalf(spec,index,x) {
     + below.moment + integrals(pockets[index]).area*(span-c.seat);
   const gross = integrals(crossSections(spec)[index]).area*spec.length;
   return {min:[x-spec.length/2,side<0?-span:edge,spec.bottom],
-    max:[x+spec.length/2,side<0?edge:span,spec.top],volume:gross-removed};
+    max:[x+spec.length/2,side<0?edge:span,spec.top],volume:gross-removed-loss(halfSurface(spec,side))};
 }
 
 function verifyHalf(solid,spec,index,x) {
@@ -58,7 +64,8 @@ function verifyHalf(solid,spec,index,x) {
   for (let i=0;i<raw.numVert;i++)
     mesh.positions.set(raw.vertProperties.subarray(i*raw.numProp,i*raw.numProp+3),3*i);
   const stats = inspectMesh(mesh), expected = controlHalf(spec,index,x);
-  if (stats.euler!==0 || solid.genus()!==1) throw new Error('mesh');
+  const holes = channels(halfSurface(spec,index?1:-1));
+  if (stats.euler!==-2*holes || solid.genus()!==1+holes) throw new Error('mesh');
   for (const k of ['min','max']) {
     if (stats[k].some((v,i)=>Math.abs(v-expected[k][i])>.0001)) throw new Error('dimensions');
   }
@@ -89,7 +96,8 @@ function clampParts({Manifold},spec,x,rail) {
     const halves = crossSections(spec).map((section,i)=>{
       const extrusion = own(Manifold.extrude([section],spec.length));
       const body = own(extrusion.transform([0,1,0,0, 0,0,1,0, 1,0,0,0, x-spec.length/2,0,0,1]));
-      return own(Manifold.difference([body,through,seats[i]]));
+      const tools = cuttersFor(Manifold,own,halfSurface(spec,i?1:-1),spec.top,x);
+      return own(Manifold.difference([body,through,seats[i],...tools]));
     });
     const meshes = halves.map((half,i)=>verifyHalf(half,spec,i,x));
     separate(halves[0],halves[1]);

@@ -81,6 +81,15 @@ Se usará un hueco de división de 0,6 mm. Reservar 1 mm de plano de apoyo a cad
 
 Los [resultados observados y los límites de la etapa 4](ETAPA-4.md) se documentan aparte.
 
+## Etapa 5 · Condiciones previas al ensayo
+
+- AC-05. En las alas del Raíl y en los laterales de la Mordaza probar pasante, oblongo en dos orientaciones, avellanado a 90°, cabeza cilíndrica, tuerca cautiva con entrada lateral reemplazable, inserto corto, brida, cinta o correa y patrón AMPS. Para cada familia probar un caso positivo y otro que invada una reserva. Contrastar el acceso lateral de la tuerca hasta el borde y rechazar un obstáculo en ese recorrido. Comprobar profundidades y ausencia de perforación de fondo en los insertos.
+- AC-06 a AC-09. Editar las dos piezas, provocar conflictos a la vez, corregir por etapas y regenerar un único bloque. Cancelar o fracasar debe conservar los ajustes. Verificar el bloqueo global de los archivos geométricos y la conservación del cierre.
+- AC-11 y AC-14. Mantener los presupuestos digitales anteriores. Aplicar una sola vez la corrección total entre −0,20 y +0,40 mm a los pasos circulares de fijación y al ancho de los oblongos. Comparar ambos límites, 0,0001 mm fuera, cero explícito y retorno al predeterminado. Contrastar los chaflanes automáticos de 0,3 mm a 45° con el modelo anterior. Proteger contactos, cierre, asientos y ranuras. Releer los STL y ZIP por separado.
+- AC-12. Probar carga de revisiones anteriores, guardado y carga de configuraciones automáticas, personalizadas y conflictivas, copia independiente, cancelación y restauración global. Comprobar que los archivos defectuosos no sustituyen el diseño abierto.
+
+Se detallan los [resultados de la etapa 5](ETAPA-5.md) y el [catálogo con las referencias utilizadas](CATALOGO.md).
+
 ## Matriz de aceptación de producto
 
 La placa de la etapa 1 aporta evidencia parcial sobre validación, visor y descargas. El primer Raíl cubre AC-02 y los recorridos individuales de AC-01, AC-03, AC-11 y AC-12 sin fijaciones. Para cada criterio se registrarán entrada, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.

@@ -1,5 +1,7 @@
 # Referencias dimensionales y verificación civil
 
+Las referencias de los avellanados, tuercas y alojamientos para insertos de la etapa 5 están en el [catálogo civil de fijaciones](CATALOGO.md). Los [ensayos de la etapa 5](ETAPA-5.md) verifican geometría digital.
+
 **Registro de la etapa 0 · 18 de diciembre de 2026**
 
 ## Fuente que gobierna el cálculo

@@ -3,13 +3,17 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright';
 import { preview } from 'vite';
+import { byteLimit, serialize } from '../src/project.js';
+import { blank } from '../src/rail.js';
 import { verifyFixings } from './verify-fixings-browser.mjs';
 import { verifyAssembly } from './verify-assembly-browser.mjs';
+import { verifyCatalog } from './verify-catalog-browser.mjs';
 
 const engine = process.env.RAIL_BROWSER || 'chrome';
 const out = resolve('artifacts/stage2',engine);
 const fixDir = resolve('artifacts/stage3',engine);
 const assemblyDir = resolve('artifacts/stage4',engine);
+const catalogDir = resolve('artifacts/stage5',engine);
 await mkdir(assemblyDir,{recursive:true});
 let target = out;
 await mkdir(fixDir,{recursive:true});
@@ -38,7 +42,7 @@ try {
     return route.continue();
   });
   const ready = async ()=>{
-    await page.locator('#status[data-state=ready]').waitFor();
+    await page.locator('body:has(#status[data-state=ready]) #download:enabled').waitFor();
     assert(await page.isEnabled('#download'));
   };
   const save = async (id,name)=>{
@@ -53,6 +57,11 @@ try {
     await page.locator('#fileNotice.good').filter({ hasText:'Project opened' }).waitFor();
   };
   const field = (id,val)=>page.fill('#'+id,val);
+  const legacy = async()=>{
+    await page.setInputFiles('#file',{name:'v1.json',mimeType:'application/json',buffer:Buffer.from(serialize(blank()))});
+    await page.locator('#upgrade:visible').waitFor();
+    await ready();
+  };
   const has = async (id,value)=>assert.equal(await page.inputValue('#'+id),value,id);
   const blocked = async ()=>{
     await page.locator('#status[data-state=error]').waitFor();
@@ -73,6 +82,7 @@ try {
     assert.deepEqual(JSON.parse(await readFile(resolve(out,'example.json'),'utf8')),
       JSON.parse(await readFile('public/example-rail.json','utf8')));
     await page.locator('details').first().locator('summary').click();
+    await legacy();
     await save('download','default.stl');
     await field('length','30,0227');
     assert(await page.isDisabled('#download'));
@@ -185,7 +195,7 @@ try {
     await page.click('#fresh');
     await has('length','55');
     const expected = ['incomplete','another product','exceeds','Unsupported','units'];
-    for (const [i,content] of ['{','{}',' '.repeat(16385),JSON.stringify({...config,schema:2}),JSON.stringify({...config,extra:1})].entries()) {
+    for (const [i,content] of ['{','{}',' '.repeat(byteLimit+1),JSON.stringify({...config,schema:2}),JSON.stringify({...config,extra:1})].entries()) {
       await page.setInputFiles('#file',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from(content)});
       await page.locator('#fileNotice:not(.good)').filter({hasText:expected[i]}).waitFor();
       await has('length','55');
@@ -222,9 +232,12 @@ try {
     await page.click('#retry');
     await ready();
     target = fixDir;
+    await legacy();
     await verifyFixings({page,out:fixDir,ready,blocked,field,has,save,load,shot});
     target = assemblyDir;
-    await verifyAssembly({page,out:assemblyDir,ready,blocked,field,has,shot});
+    await verifyAssembly({page,out:assemblyDir,ready,blocked,field,has,shot,legacy});
+    target = catalogDir;
+    await verifyCatalog({page,out:catalogDir,ready,blocked,field,has,shot});
     assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),['picatinny.language']);
     assert.equal(page.url(),url);
     assert.deepEqual(errors,[]);
@@ -236,7 +249,10 @@ try {
       'AC-09 staged recovery and immediate export lock','AC-12 v2 round-trip and invalid block',
       'AC-01 three inventories','AC-04 split and mounting','AC-09 global export lock',
       'AC-10 tabs, camera and piece selection','AC-11 individual, component and assembly files',
-      'AC-12 v3 conflict recovery and legacy import'] };
+      'AC-12 v3 conflict recovery and legacy import','AC-05 depths, straps, slots and seats',
+      'AC-06/07 mixed custom groups and conflict recovery','AC-08/09 isolated reset across components',
+      'AC-11 v4 files','AC-12 v4 duplicate, restore and upgrade','AC-14 limits, explicit zero and default'] };
+    await writeFile(resolve(catalogDir,'browser.json'),JSON.stringify(report,null,2)+'\n');
     await writeFile(resolve(out,'browser.json'),JSON.stringify(report,null,2)+'\n');
     await writeFile(resolve(fixDir,'browser.json'),JSON.stringify(report,null,2)+'\n');
     await writeFile(resolve(assemblyDir,'browser.json'),JSON.stringify(report,null,2)+'\n');

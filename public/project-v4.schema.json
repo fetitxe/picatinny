@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Picatinny · Proyecto civil · v4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product",
+    "schema",
+    "reference",
+    "rules",
+    "catalog",
+    "unit"
+  ],
+  "properties": {
+    "product": {
+      "const": "alpha-tactical.picatinny"
+    },
+    "schema": {
+      "const": 4
+    },
+    "reference": {
+      "const": "mil-std-1913-1995-cn1-1999"
+    },
+    "rules": {
+      "const": "supports-1"
+    },
+    "catalog": {
+      "const": "civil-2"
+    },
+    "unit": {
+      "const": "mm"
+    },
+    "rail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "driver",
+        "value",
+        "left",
+        "leftLength",
+        "leftRise",
+        "right",
+        "rightLength",
+        "rightRise",
+        "base",
+        "thickness",
+        "width",
+        "independent",
+        "negative",
+        "positive"
+      ],
+      "properties": {
+        "driver": {
+          "enum": [
+            "length",
+            "count"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/mm"
+        },
+        "left": {
+          "$ref": "#/$defs/end"
+        },
+        "leftLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "leftRise": {
+          "$ref": "#/$defs/mm"
+        },
+        "right": {
+          "$ref": "#/$defs/end"
+        },
+        "rightLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "rightRise": {
+          "$ref": "#/$defs/mm"
+        },
+        "base": {
+          "enum": [
+            "minimal",
+            "expanded"
+          ]
+        },
+        "thickness": {
+          "$ref": "#/$defs/mm"
+        },
+        "width": {
+          "$ref": "#/$defs/mm"
+        },
+        "independent": {
+          "type": "boolean"
+        },
+        "negative": {
+          "$ref": "#/$defs/mm"
+        },
+        "positive": {
+          "$ref": "#/$defs/mm"
+        },
+        "blocks": {
+          "$ref": "#/$defs/blocks"
+        },
+        "adjustment": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/mm"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "driver": {
+            "const": "count"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^-?[0-9]{1,6}$"
+          }
+        }
+      }
+    },
+    "clamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clampLength",
+        "clampWidth",
+        "clampHeight",
+        "split"
+      ],
+      "properties": {
+        "clampLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "clampWidth": {
+          "$ref": "#/$defs/mm"
+        },
+        "clampHeight": {
+          "$ref": "#/$defs/mm"
+        },
+        "split": {
+          "$ref": "#/$defs/mm"
+        },
+        "blocks": {
+          "$ref": "#/$defs/blocks"
+        },
+        "adjustment": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/mm"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "mm": {
+      "type": "string",
+      "pattern": "^-?[0-9]{1,6}(\\.[0-9]{1,4})?$"
+    },
+    "end": {
+      "enum": [
+        "none",
+        "free",
+        "stop"
+      ]
+    },
+    "angle": {
+      "enum": [
+        0,
+        90
+      ]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "x",
+        "y",
+        "angle",
+        "removed"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(p[1-8]|u([1-9]|1[0-6]))$"
+        },
+        "x": {
+          "$ref": "#/$defs/mm"
+        },
+        "y": {
+          "$ref": "#/$defs/mm"
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        },
+        "removed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "amps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mode",
+        "items",
+        "metric",
+        "angle"
+      ],
+      "properties": {
+        "kind": {
+          "const": "amps"
+        },
+        "mode": {
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "metric": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5"
+          ]
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        }
+      }
+    },
+    "holes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mode",
+        "items",
+        "metric",
+        "count"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "holes",
+            "counterbore",
+            "countersink",
+            "nuts",
+            "inserts"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "metric": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "ties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mode",
+        "items",
+        "count",
+        "angle",
+        "span",
+        "gap"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ties",
+            "straps"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        },
+        "span": {
+          "$ref": "#/$defs/mm"
+        },
+        "gap": {
+          "$ref": "#/$defs/mm"
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/amps"
+          },
+          {
+            "$ref": "#/$defs/holes"
+          },
+          {
+            "$ref": "#/$defs/ties"
+          },
+          {
+            "$ref": "#/$defs/slots"
+          }
+        ]
+      }
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "mode",
+        "items",
+        "metric",
+        "count",
+        "travel",
+        "angle"
+      ],
+      "properties": {
+        "kind": {
+          "const": "slots"
+        },
+        "mode": {
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "metric": {
+          "enum": [
+            "M3",
+            "M4",
+            "M5"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "travel": {
+          "$ref": "#/$defs/mm"
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        }
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "rail"
+      ],
+      "properties": {
+        "rail": {}
+      }
+    },
+    {
+      "required": [
+        "clamp"
+      ],
+      "properties": {
+        "clamp": {}
+      }
+    }
+  ]
+}

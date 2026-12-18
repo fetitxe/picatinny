@@ -2,7 +2,9 @@
 
 Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. El catálogo de **Componentes auxiliares** permanece vacío.
 
-**Estado · Etapa 4 de P0.** La Mordaza continua tiene dos mitades y división desplazable. Un solo tornillo comercial M4 × 30 comparte cierre y localización. El Raíl conserva sus grupos de pasantes, AMPS y bridas. La validación adicional de Weaver cubre el paso del vástago en dos secciones ideales. Consulta [qué se ha comprobado](docs/ETAPA-4.md) antes de usar los modelos. El destino previsto es [fetitxe.github.io/picatinny](https://fetitxe.github.io/picatinny/).
+**Estado · Etapa 5 de P0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Consulta los [resultados y límites de la verificación](docs/ETAPA-5.md). El destino previsto es [fetitxe.github.io/picatinny](https://fetitxe.github.io/picatinny/).
+
+**Ejemplo de la etapa 5.** Abre el [conjunto con avellanados, oblongos, insertos y tuercas laterales](public/example-project.json). Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
 ## Configurar el primer Raíl
 
@@ -23,9 +25,9 @@ En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.
 
 Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** recupera la vista montada. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
 
-**Guardar JSON** conserva la configuración y los conflictos representables. Se usa [v1](public/rail-v1.schema.json) para un Raíl sin fijaciones, [v2](public/rail-v2.schema.json) para un Raíl con bloques y [v3](public/assembly-v3.schema.json) para proyectos con Mordaza. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** conserva la configuración y los conflictos representables. Los proyectos nuevos usan [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
-Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/stage2/`, `artifacts/stage3/` y `artifacts/stage4/`. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
+Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
 ## Documentación de partida
 
@@ -39,6 +41,8 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Verificación de la etapa 3](docs/ETAPA-3.md) · combinaciones, conflictos, STL, navegadores y reproducción.
 - [Mordaza y conjunto](docs/MORDAZA.md) · cierre, división, posición, comprobaciones de Weaver y archivos.
 - [Verificación de la etapa 4](docs/ETAPA-4.md) · recorridos, relectura independiente y reproducción.
+- [Catálogo y ajustes](docs/CATALOGO.md) · fijaciones del Raíl y la Mordaza, acceso de tuerca, ajuste de diámetro, chaflanes y proyectos v4.
+- [Verificación de la etapa 5](docs/ETAPA-5.md) · pruebas de cada variante, reserva del cierre, archivos y reproducción.
 
 ## Dependencias
 

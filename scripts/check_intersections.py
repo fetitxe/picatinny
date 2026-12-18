@@ -31,9 +31,11 @@ if __name__ == "__main__":
         raise ValueError("missed crossing triangles")
     fixings = "fixings" in sys.argv
     assembly = "assembly" in sys.argv
-    root = Path("artifacts/stage4" if assembly else "artifacts/stage3" if fixings else "artifacts/stage2")
-    files = sorted((root / "models").glob("*/*.stl" if assembly else "*.stl"))
-    if len(files) != (72 if assembly else 20 if fixings else 48):
+    catalog = "catalog" in sys.argv
+    stage = 5 if catalog else 4 if assembly else 3 if fixings else 2
+    root = Path("artifacts/stage"+str(stage))
+    files = sorted((root / "models").glob("*/*.stl" if stage>=4 else "*.stl"))
+    if len(files) != {2:48,3:20,4:72,5:93}[stage]:
         raise ValueError("run the corresponding model verification first")
     failed = {}
     for path in files:

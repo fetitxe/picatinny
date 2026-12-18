@@ -1,3 +1,4 @@
+import { catalogLabels } from './catalog-strings.js';
 import { strings } from './strings.js';
 import { fixingLabels } from './fixing-strings.js';
 import { assemblyLabels } from './assembly-strings.js';
@@ -6,6 +7,7 @@ export const labels = {
     ...strings.es,
     ...fixingLabels.es,
     ...assemblyLabels.es,
+    ...catalogLabels.es,
     group:'Soportes modulares · Uso civil', rail:'Raíl', load:'Abrir JSON', save:'Guardar JSON',
     fresh:'Nuevo', settings:'Configuración', body:'Cuerpo', length:'Longitud', count:'Ranuras',
     minus:'Quitar una ranura', plus:'Añadir una ranura', ends:'Extremos',
@@ -31,7 +33,7 @@ export const labels = {
     retry:'Revisa las medidas y vuelve a calcular. Puedes guardar la definición en JSON.',
     discard:'Hay cambios que puedes perder. ¿Quieres sustituir la configuración actual?',
     saved:'Descarga de la definición iniciada.', loaded:'Definición recuperada. Se han vuelto a comprobar los parámetros.',
-    tooLarge:'El archivo supera 16 KiB.', syntax:'El JSON está incompleto o tiene errores de sintaxis.',
+    tooLarge:'El archivo supera 64 KiB.', syntax:'El JSON está incompleto o tiene errores de sintaxis.',
     foreign:'El archivo pertenece a otro producto.', version:'La versión o sus referencias no son compatibles.',
     invalidFile:'Comprueba las unidades y los campos de la definición.', readError:'No se pudo leer el archivo.',
     unchanged:'La configuración actual se conserva.', draft:'Se puede guardar el borrador JSON para corregirlo más tarde.',
@@ -50,6 +52,7 @@ export const labels = {
     ...strings.en,
     ...fixingLabels.en,
     ...assemblyLabels.en,
+    ...catalogLabels.en,
     group:'Modular mounts · Civil use', rail:'Rail', load:'Open JSON', save:'Save JSON',
     fresh:'New', settings:'Configuration', body:'Body', length:'Length', count:'Slots',
     minus:'Remove a slot', plus:'Add a slot', ends:'Ends',
@@ -75,7 +78,7 @@ export const labels = {
     retry:'Check the dimensions and recalculate. You can save the project as JSON.',
     discard:'You may lose changes. Replace the current configuration?',
     saved:'Project download started.', loaded:'Project opened and parameters checked again.',
-    tooLarge:'The file exceeds 16 KiB.', syntax:'The JSON is incomplete or has a syntax error.',
+    tooLarge:'The file exceeds 64 KiB.', syntax:'The JSON is incomplete or has a syntax error.',
     foreign:'The file belongs to another product.', version:'Unsupported version or references.',
     invalidFile:'Check the units and fields in the project.', readError:'Could not read the file.',
     unchanged:'The current configuration has been kept.', draft:'Save the JSON draft to fix this later.',
