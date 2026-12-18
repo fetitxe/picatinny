@@ -1,18 +1,20 @@
 import { createRunner } from './runner.js';
 import { createViewer } from './viewer.js';
-import { encodeSTL } from './stl.js';
+import { exportFile } from './exports.js';
+import { partsPanel } from './parts-panel.js';
 import { labels } from './rail-strings.js';
 import { blank, editBody, limits } from './rail.js';
-import { resolveProject, changeSupport } from './fixings.js';
+import { changeSupport } from './fixings.js';
+import { defaultClamp, resolveDesign, splitLimit, crossSections } from './assembly.js';
 import { fixingEditor } from './fixing-editor.js';
 import { toMM, section } from './reference.js';
-import { serialize, readProject, canSerialize } from './project.js';
+import { serializeDesign, readDesign, canSaveDesign } from './project.js';
 import { drawLayout } from './diagram.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
 const langKey = 'picatinny.language';
-let lang = 'es', viewer, unavailable = false, dirty = false, draft = blank();
+let lang = 'es', viewer, unavailable = false, dirty = false, design = {rail:blank()}, context = 'rail';
 let bodyStart, result = {status:'pending'}, resolution, timer, fileRequest = 0, notice = '';
 try { if (localStorage.getItem(langKey)==='en') lang='en'; } catch { /* Optional preference */ }
 const t = key => labels[lang][key];
@@ -32,18 +34,21 @@ el('ends').innerHTML = sides.map(k =>
   '</select></label>').join('')+
   ['Length','Rise'].flatMap(suffix => sides.map(k=>measure(k+suffix))).join('');
 el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(measure).join('');
-const inputs = [...el('setup').querySelectorAll('input[inputmode]')];
-const fixings = fixingEditor({ current:()=>draft,update,t,fmt,displayed,
+const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
+const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
+const changeRail = (rail,edited=true,delay=0)=>update({...design,rail},edited,delay);
+const fixings = fixingEditor({ current:()=>design.rail,update:changeRail,t,fmt,displayed,
   resetExample:example=>{
     if (!dirty || confirm(t('discard'))) {
       fixings.reset();
-      update(example);
+      changeRail(example);
       pressed(viewer?.frame('iso'));
     }
   },
 });
 
-function presentFields() {
+function presentRail() {
+  const draft = design.rail;
   const { plan } = resolution;
   const values = { ...draft, count:plan.error?'':String(plan.count), length:plan.error?'':String(toMM(plan.length)),
     [draft.driver]:draft.value };
@@ -73,17 +78,92 @@ function presentFields() {
   el('bodyHint').textContent = t(draft.driver==='count'?'byCount':'byLength');
   const spec = resolution.spec;
   el('extra').textContent = plan.error ? '' : t('extra')+' · '+mm(toMM(plan.extra));
-  drawLayout(el('diagram'),spec,fmt);
+  drawLayout(el('diagram'),spec,fmt,resolution.mount,resolution.clamp);
+  el('mountKey').hidden = !resolution.mount;
   fixings.render(resolution);
-  el('total').textContent = spec ? mm(spec.total) : '—';
-  el('baseWidth').textContent = spec ? mm(spec.base.width) : '—';
-  el('height').textContent = spec ? mm(toMM(section.clearance)+spec.base.thickness+Math.max(spec.left.rise,spec.right.rise)) : '—';
+}
+
+const clampKeys = ['clampLength','clampWidth','clampHeight','split'];
+el('clampFields').innerHTML = clampKeys.slice(0,3).map(measure).join('');
+el('splitFields').innerHTML = measure('split')+'<button id="resetSplit" data-text="resetSplit"></button>';
+for (const key of clampKeys) {
+  const field = el(key);
+  if (key==='split') field.inputMode = 'text';
+  field.oninput = ()=>update({...design,clamp:{...design.clamp,[key]:field.value}},true,110);
+  field.onblur = ()=>{ field.value = displayed(field.value); };
+}
+el('resetSplit').onclick = ()=>update({...design,clamp:{...design.clamp,split:'0'}});
+function presentClamp() {
+  for (const key of clampKeys) {
+    const field = el(key);
+    field.removeAttribute('aria-invalid');
+    field.setAttribute('aria-label',t(key));
+    if (document.activeElement!==field) field.value = displayed(design.clamp[key]);
+  }
+  el('splitHint').textContent = t('splitHint').replace('{min}',fmt(-splitLimit)).replace('{max}',fmt(splitLimit));
+  const svg = el('splitDiagram');
+  svg.replaceChildren();
+  svg.setAttribute('aria-label',t('splitDiagram'));
+  const c = resolution.clamp;
+  if (!c) return;
+  const scale = Math.min(290/c.width,126/c.height);
+  const X = y=>160+y*scale, Y = z=>79+((c.top+c.bottom)/2-z)*scale;
+  const colors = ['#d9aa79','#9abcca'];
+  svg.innerHTML = crossSections(c).map((points,i)=>
+    '<polygon stroke="#475345" stroke-width="1" fill="'+colors[i]+'" points="'+
+    points.map(([y,z])=>X(y)+','+Y(z)).join(' ')+'"/>'+
+    '<text x="'+X((i?1:-1)*c.width*.36)+'" y="'+(Y(c.top)+14)+'">'+(i?'B':'A')+'</text>').join('')+
+    '<path d="M160 4V154" stroke="#516448" stroke-dasharray="3 3"/>';
+}
+function setContext(next) {
+  context = next;
+  for (const button of document.querySelectorAll('[data-context]')) {
+    const key = button.dataset.context;
+    button.setAttribute('aria-pressed',String(key===context));
+    button.classList.toggle('present',!!design[key]);
+    el(key+'Panel').hidden = key!==context || (key!=='aux' && !design[key]);
+    if (key!=='aux') el(key+'Empty').hidden = key!==context || !!design[key];
+  }
+  el('removeRail').hidden = el('removeClamp').hidden = !(design.rail && design.clamp);
+}
+for (const button of document.querySelectorAll('[data-context]'))
+  button.onclick = ()=>setContext(button.dataset.context);
+el('addRail').onclick = ()=>changeRail(blank());
+el('addClamp').onclick = ()=>update({...design,clamp:defaultClamp()});
+el('onlyClamp').onclick = ()=>{
+  if (confirm(t('replaceRail'))) { fixings.reset(); update({clamp:defaultClamp()}); }
+};
+el('removeRail').onclick = ()=>{
+  if (!confirm(t('confirmRail'))) return;
+  fixings.reset();
+  context = 'clamp';
+  update({clamp:design.clamp});
+};
+el('removeClamp').onclick = ()=>{
+  if (!confirm(t('confirmClamp'))) return;
+  context = 'rail';
+  update({rail:design.rail});
+};
+function presentFields() {
+  setContext(context);
+  const both = design.rail && design.clamp;
+  el('contexts').setAttribute('aria-label',t('contexts'));
+  el('projectTitle').textContent = t(both?'assembly':design.clamp?'clamp':'rail');
+  el('downloadLabel').textContent = t(design.clamp?'downloadZip':'download');
+  el('widthTitle').textContent = t(design.clamp?'overallWidth':'baseWidth');
+  el('railDiagram').hidden = !design.rail;
+  if (design.rail) presentRail();
+  if (design.clamp) presentClamp();
+  const {mount,spec} = resolution;
+  el('mountInfo').textContent = !resolution.clamp || (both && !spec) ? '' : !both ? t('virtual') :
+    mount ? t('position').replace('{n}',mount.index+1).replace('{count}',spec.centers.length)
+      .replace('{x}',fmt(mount.x)) : t(resolution.errors.some(e=>e.code==='mountBlocked')?'mountBlocked':'noMount');
 }
 
 function showErrors() {
   const list = el('errors');
   list.replaceChildren();
-  const canSave = canSerialize(draft);
+  const canSave = canSaveDesign(design);
   el('save').disabled = !canSave;
   const message = ({kind,id,field,code,min,max,other,otherId})=>
     t(kind || field)+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
@@ -99,11 +179,12 @@ function showErrors() {
     const button = document.createElement('button');
     button.textContent = message(issue);
     button.onclick = () => {
+      setContext(clampKeys.includes(field)?'clamp':'rail');
       if (issue.kind) return fixings.focus(issue);
       if (el(field).disabled || el(field).readOnly) {
         const side = sides.find(key=>field.startsWith(key));
-        if (side) update({...draft,[side]:field.endsWith('Rise')?'stop':'free'});
-        else update({...draft,base:'expanded',independent:field!=='width'});
+        if (side) updateSupport({...design.rail,[side]:field.endsWith('Rise')?'stop':'free'});
+        else updateSupport({...design.rail,base:'expanded',independent:field!=='width'});
       }
       el(field).focus();
     };
@@ -129,6 +210,14 @@ function paint() {
   const status = unavailable?'error':result.status;
   const code = unavailable?'webgl':result.code;
   const stats = result.model?.stats;
+  const count = result.model?.parts.length;
+  parts.present(ok);
+  const extent = axis=>stats ? mm(Math.round((stats.max[axis]-stats.min[axis])*1e4)/1e4) : '—';
+  const rail = !design.clamp && resolution.spec;
+  el('total').textContent = rail ? mm(rail.total) : extent(0);
+  el('baseWidth').textContent = rail ? mm(rail.base.width) : extent(1);
+  el('height').textContent = rail ? mm(toMM(section.clearance)+rail.base.thickness+
+    Math.max(rail.left.rise,rail.right.rise)) : extent(2);
   el('status').textContent = t(status);
   el('status').dataset.state = status;
   for (const control of [...buttons,el('center'),el('edges'),el('download')]) control.disabled = !ok;
@@ -138,7 +227,7 @@ function paint() {
     t(unavailable?'restore':'retry');
   el('retry').hidden = code==='invalid'||unavailable;
   el('volume').textContent = stats ? fmt(stats.volume,1)+' mm³':'—';
-  el('topology').textContent = stats ? [t('closed'),t('one'),stats.vertices+' '+t('vertices'),
+  el('topology').textContent = stats ? [t('closed'),count===1?t('one'):count+' '+t('solids'),stats.vertices+' '+t('vertices'),
     stats.triangles+' '+t('triangles').toLowerCase(),'Euler = '+stats.euler].join(' · ') : '';
   el('timing').textContent = ok ? [t('revision')+' '+result.id,t('time')+' '+fmt(result.elapsedMs,2)+' ms',
     t('compute')+' '+fmt(result.computeMs,2)+' ms',viewer.memory()+' '+t('geometries')].join(' · ') : '';
@@ -160,14 +249,14 @@ function translate() {
 }
 
 function loseViewer() { unavailable = true; paint(); }
-try { viewer = createViewer(el('viewport'),el('axes'),{ onRotate:pressed,onLost:loseViewer }); }
+try { viewer = createViewer(el('viewport'),el('axes'),{ onRotate:pressed,onLost:loseViewer,onPick:parts.pick }); }
 catch { unavailable = true; }
 const runner = createRunner(
   () => new Worker(new URL('./geometry.worker.js',import.meta.url),{type:'module'}),
   state => {
     result = state;
     if (state.model && !unavailable) {
-      try { viewer.setModel(state.model); } catch { unavailable = true; }
+      try { parts.setModel(state.model); } catch { unavailable = true; }
     }
     paint();
   },
@@ -180,25 +269,28 @@ function update(next, edited=true, delay=0) {
   fileMessage();
   if (!edited) fixings.reset();
   else fixings.clear();
-  draft = next;
+  design = next;
+  if (!edited) context = design.rail?'rail':'clamp';
+  parts.sync(design,!edited);
   dirty = edited;
-  resolution = resolveProject(draft);
+  resolution = resolveDesign(design);
   result = resolution.errors.length ? {status:'error',code:'invalid'} : {status:'pending'};
   if (!unavailable) viewer.setModel(null);
   presentFields();
   showErrors();
   paint();
-  if (!resolution.errors.length) timer = setTimeout(()=>runner.run(draft),delay);
+  if (!resolution.errors.length) timer = setTimeout(()=>runner.run(design),delay);
 }
 
 function updateSupport(next,delay=0) {
-  update(changeSupport(draft,next),true,delay);
+  changeRail(changeSupport(design.rail,next),true,delay);
 }
 for (const field of inputs) {
   const key = field.id;
   const body = key==='length'||key==='count';
-  field.addEventListener('focus',()=>{ if (body) bodyStart = draft; });
+  field.addEventListener('focus',()=>{ if (body) bodyStart = design.rail; });
   field.addEventListener('input',()=>{
+    const draft = design.rail;
     const bodyEdit = body && editBody(bodyStart || draft,key,field.value);
     const next = body ? { ...draft,driver:bodyEdit.driver,value:bodyEdit.value } : { ...draft,[key]:field.value };
     updateSupport(next,110);
@@ -206,18 +298,18 @@ for (const field of inputs) {
   field.addEventListener('blur',()=>{
     bodyStart = undefined;
     presentFields();
-    if (body && field.id!==draft.driver && !resolution.plan.error)
+    if (body && field.id!==design.rail.driver && !resolution.plan.error)
       field.value = key==='count'?String(resolution.plan.count):fmt(toMM(resolution.plan.length));
   });
 }
-for (const key of sides) el(key).onchange = e=>updateSupport({...draft,[key]:e.target.value});
+for (const key of sides) el(key).onchange = e=>updateSupport({...design.rail,[key]:e.target.value});
 for (const radio of document.querySelectorAll('[name=base]'))
-  radio.onchange = ()=>updateSupport({...draft,base:radio.value});
-el('independent').onchange = e=>updateSupport({...draft,independent:e.target.checked});
+  radio.onchange = ()=>updateSupport({...design.rail,base:radio.value});
+el('independent').onchange = e=>updateSupport({...design.rail,independent:e.target.checked});
 for (const [key,increment] of [['minus',-1],['plus',1]]) el(key).onclick = ()=>{
-  updateSupport(editBody(draft,'count',String(resolution.plan.count+increment)));
+  updateSupport(editBody(design.rail,'count',String(resolution.plan.count+increment)));
 };
-el('retry').onclick = ()=>update(draft,dirty);
+el('retry').onclick = ()=>update(design,dirty);
 el('lang').onchange = e=>{
   lang = e.target.value;
   try { localStorage.setItem(langKey,lang); } catch { /* optional */ }
@@ -227,28 +319,33 @@ buttons.forEach(b=>b.onclick = ()=>pressed(viewer.frame(b.dataset.view)));
 el('center').onclick = ()=>pressed(viewer.frame());
 el('edges').onchange = e=>viewer.setEdges(e.target.checked);
 
-function download(content,type,extension) {
+function download(content,type,name) {
   const url = URL.createObjectURL(new Blob([content],{type}));
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'picatinny_rail_mm.'+extension;
+  anchor.download = name;
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
-el('download').onclick = ()=>{
-  if (el('download').disabled || runner.current()!==result || result.mode!==draft) return;
-  download(encodeSTL(result.model),'model/stl','stl');
-};
+function downloadScope(scope) {
+  if (el('download').disabled || runner.current()!==result || result.mode!==design) return;
+  try {
+    const file = exportFile(design,result.model,scope);
+    download(file.data,file.type,file.name);
+  } catch { fileMessage('archive'); }
+}
+const projectName = ()=>design.rail ? design.clamp?'assembly':'rail' : 'clamp';
+el('download').onclick = ()=>downloadScope(projectName());
 el('save').onclick = ()=>{
   if (el('save').disabled) return;
-  download(serialize(draft),'application/json','json');
+  download(serializeDesign(design),'application/json','picatinny_'+projectName()+'_mm.json');
   fileMessage('saved');
   dirty = false;
 };
 el('fresh').onclick = ()=>{
-  if (!dirty || confirm(t('discard'))) { update(blank(),false); pressed(viewer?.frame('iso')); }
+  if (!dirty || confirm(t('discard'))) { update({rail:blank()},false); pressed(viewer?.frame('iso')); }
 };
 el('load').onclick = ()=>el('file').click();
 el('file').onchange = async e=>{
@@ -257,7 +354,7 @@ el('file').onchange = async e=>{
   if (!file) return;
   const request = ++fileRequest;
   try {
-    const candidate = await readProject(file);
+    const candidate = await readDesign(file);
     if (request!==fileRequest || (dirty && !confirm(t('discard')))) return;
     update(candidate,false);
     pressed(viewer?.frame('iso'));
@@ -271,5 +368,5 @@ window.addEventListener('beforeunload',event=>{
 });
 window.addEventListener('pagehide',()=>{ clearTimeout(timer); runner.dispose(); viewer?.dispose(); });
 window.addEventListener('pageshow',e=>{ if (e.persisted) window.location.reload(); });
-update(draft,false);
+update(design,false);
 translate();

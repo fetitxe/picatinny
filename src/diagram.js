@@ -1,7 +1,7 @@
 import { section, toMM } from './reference.js';
 
 // Only numeric attributes and formatted measurements are rendered here.
-export function drawLayout(svg,spec,format) {
+export function drawLayout(svg,spec,format,mount,clamp) {
   svg.replaceChildren();
   if (!spec) return;
   const { length, total, left, right, centers, base } = spec;
@@ -16,7 +16,11 @@ export function drawLayout(svg,spec,format) {
     const y = rise ? 13 : 25;
     return '<path fill="#ad6651" d="M'+a+' '+y+'H'+b+'V64H'+a+'Z"/>';
   }
-  svg.innerHTML = end(25,start,left.rise)+end(finish,655,right.rise)+
+  const axis = mount && start+(length/2+mount.x)*scale;
+  const span = clamp && clamp.length*scale;
+  const marker = mount ? '<g fill="#446c81"><rect x="'+(axis-span/2)+'" y="6" width="'+span+
+    '" height="7" rx="2"/><path d="M'+(axis-5)+' 13h10l-5 10Z"/></g>' : '';
+  svg.innerHTML = marker+end(25,start,left.rise)+end(finish,655,right.rise)+
     '<path fill="#78885a" d="M'+start+' 25'+slots+'H'+finish+'V64H'+start+'Z"/>'+
     '<rect x="'+start+'" y="64" width="'+(length*scale)+'" height="'+Math.min(10,base.thickness+4)+'" fill="#404b36"/>'+
     '<path d="M25 79v10m0-5H655m0-5v10" stroke="#74806d"/>'+

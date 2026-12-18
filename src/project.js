@@ -1,5 +1,6 @@
 import validate from './generated/validate1.js';
 import validateBlocks from './generated/validate2.js';
+import validateAssembly from './generated/validate3.js';
 import { normalize, ticks } from './rail.js';
 import { pattern, requested } from './fixing-catalog.js';
 import { revision, toMM } from './reference.js';
@@ -9,6 +10,7 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
   reference: revision, rules: 'rail-1', catalog: 'bare-1', unit: 'mm' });
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
+const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
 
 // Automatic anchors are retained to keep independent groups stationary.
 // Check identity, inventory and pattern invariants, then recheck geometry at use.
@@ -57,11 +59,14 @@ export function serialize(draft) {
   return JSON.stringify(data,null,2)+'\n';
 }
 
-export function parseProject(text) {
+function decode(text) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).length > byteLimit) throw new Error('tooLarge');
   let file;
   try { file = JSON.parse(text); } catch { throw new Error('syntax'); }
   if (file?.product !== header.product) throw new Error('foreign');
+  return file;
+}
+function readRail(file) {
   const v2 = file.schema===2;
   const expected = v2 ? withFixings : header;
   if (['schema','reference','rules','catalog'].some(k => file[k] !== expected[k])) throw new Error('version');
@@ -73,7 +78,45 @@ export function parseProject(text) {
   return {...normalize(file.rail),blocks:canonical(file.blocks)};
 }
 
+export const parseProject = text=>readRail(decode(text));
 export async function readProject(file) {
   if (file.size > byteLimit) throw new Error('tooLarge');
   return parseProject(await file.text());
+}
+
+function normalizeClamp(clamp) {
+  return Object.fromEntries(Object.entries(clamp).map(([k,v])=>[k,decimal(v)]));
+}
+function designFile({rail,clamp}) {
+  if (!clamp) return rail ? definition(rail) : null;
+  const data = {...assembly,clamp:normalizeClamp(clamp)};
+  if (rail) {
+    const saved = definition(rail);
+    if (!saved) return null;
+    data.rail = saved.rail;
+    if (saved.blocks) data.blocks = saved.blocks;
+  }
+  return validateAssembly(data) ? data : null;
+}
+export const canSaveDesign = design=>designFile(design)!==null;
+export function serializeDesign(design) {
+  const data = designFile(design);
+  if (!data) throw new Error('incomplete');
+  return JSON.stringify(data,null,2)+'\n';
+}
+export function parseDesign(text) {
+  const file = decode(text);
+  if (file.schema!==3) return {rail:readRail(file)};
+  if (['reference','rules','catalog'].some(k=>file[k]!==assembly[k])) throw new Error('version');
+  if (!validateAssembly(file) || (file.blocks && !consistent(file.blocks))) throw new Error('invalidFile');
+  const design = {clamp:normalizeClamp(file.clamp)};
+  if (file.rail) {
+    design.rail = normalize(file.rail);
+    if (file.blocks) design.rail.blocks = canonical(file.blocks);
+  }
+  return design;
+}
+export async function readDesign(file) {
+  if (file.size>byteLimit) throw new Error('tooLarge');
+  return parseDesign(await file.text());
 }

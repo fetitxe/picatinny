@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const directions = { iso: [44, -68, 51], top: [0, 0, 1], front: [0, -1, 0], end: [1, 0, 0] };
 const basis = [[1,0,0], [0,1,0], [0,0,1]];
 
-export function createViewer(container, axes, { onRotate, onLost }) {
+export function createViewer(container, axes, { onRotate, onLost, onPick }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
@@ -36,13 +36,15 @@ export function createViewer(container, axes, { onRotate, onLost }) {
   const material = new THREE.MeshStandardMaterial({ color: 0xc3cab7, roughness: 0.72, flatShading: true,
     polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
   const outline = new THREE.LineBasicMaterial({ color: 0x384332, transparent: true, opacity: .74 });
-  let body, edges, preset = 'iso', applying = false;
+  const colors = {rail:0xc3cab7,clamp_a:0xd9aa79,clamp_b:0x9abcca};
+  const bodies = [];
+  let visible = false, preset = 'iso', applying = false;
   const axisGroups = [...axes.querySelectorAll('g')];
   const direction = new THREE.Vector3();
 
   function render() {
-    grid.visible = !!body && camera.position.z > orbit.target.z + 1;
-    axes.style.display = body ? '' : 'none';
+    grid.visible = visible && camera.position.z > orbit.target.z + 1;
+    axes.style.display = visible ? '' : 'none';
     renderer.render(scene, camera);
     for (let i=0; i<3; i++) {
       const group = axisGroups[i];
@@ -91,6 +93,7 @@ export function createViewer(container, axes, { onRotate, onLost }) {
     // Keep Z as the orbit pole. OrbitControls offsets an exact pole by its epsilon.
     orbit.update();
     applying = false;
+    onRotate(preset);
     resize();
   }
   function change() {
@@ -113,40 +116,73 @@ export function createViewer(container, axes, { onRotate, onLost }) {
     render();
   }
   function clear() {
-    if (!body) return;
-    scene.remove(body, edges);
-    body.geometry.dispose();
-    edges.geometry.dispose();
-    body = edges = null;
+    for (const body of bodies) {
+      scene.remove(body);
+      body.geometry.dispose();
+      body.children[0].geometry.dispose();
+      body.material.dispose();
+    }
+    bodies.length = 0;
+    visible = false;
+  }
+  function display(hidden = [],selected = null) {
+    const box = new THREE.Box3();
+    for (const body of bodies) {
+      body.visible = !hidden.includes(body.name);
+      body.material.emissive.setHex(body.name===selected ? 0x433623 : 0);
+      if (body.visible) box.union(body.geometry.boundingBox);
+    }
+    visible = !box.isEmpty();
+    if (visible) {
+      const offset = box.getCenter(new THREE.Vector3()).negate();
+      size = box.getSize(new THREE.Vector3()).toArray();
+      for (const body of bodies) body.position.copy(offset);
+      grid.position.z = -size[2]/2-.05;
+      grid.scale.setScalar(Math.max(1,Math.max(...size)/80));
+      fit();
+    }
+    render();
+  }
+  const ray = new THREE.Raycaster();
+  let start;
+  function down(e) {
+    start = e.isPrimary && e.button===0 ? [e.clientX,e.clientY] : null;
+  }
+  function pick(e) {
+    if (!onPick || !start || !e.isPrimary || Math.hypot(e.clientX-start[0],e.clientY-start[1])>4) return;
+    start = null;
+    const rect = canvas.getBoundingClientRect();
+    ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+    const hit = ray.intersectObjects(bodies.filter(b=>b.visible),false)[0];
+    if (hit) onPick(hit.object.name);
   }
   function lost(event) { event.preventDefault(); onLost(); }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   orbit.addEventListener('change', change);
   canvas.addEventListener('keydown', key);
+  canvas.addEventListener('pointerdown',down);
+  canvas.addEventListener('pointerup',pick);
   canvas.addEventListener('webglcontextlost', lost);
   frame();
   return {
-    setModel(model) {
+    setModel(model,hidden,selected) {
       clear();
-      if (model) {
+      for (const part of model?.parts || (model ? [model] : [])) {
         const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(model.positions.slice(), 3));
-        geometry.setIndex(new THREE.BufferAttribute(model.indices.slice(), 1));
-        body = new THREE.Mesh(geometry, material);
-        edges = new THREE.LineSegments(new THREE.EdgesGeometry(geometry), outline);
-        const { min,max } = model.stats;
-        size = max.map((end,i) => end-min[i]);
-        const offset = min.map((start,i) => -(start+max[i])/2);
-        body.position.set(...offset);
-        edges.position.copy(body.position);
-        grid.position.z = -size[2]/2-.05;
-        grid.scale.setScalar(Math.max(1,Math.max(...size)/80));
-        fit();
-        scene.add(body, edges);
+        geometry.setAttribute('position', new THREE.BufferAttribute(part.positions.slice(), 3));
+        geometry.setIndex(new THREE.BufferAttribute(part.indices.slice(), 1));
+        geometry.computeBoundingBox();
+        const body = new THREE.Mesh(geometry, material.clone());
+        body.name = part.part;
+        body.material.color.setHex(colors[body.name] || 0xc3cab7);
+        body.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), outline));
+        bodies.push(body);
+        scene.add(body);
       }
-      render();
+      display(hidden,selected);
     },
+    display,
     setEdges(visible) { outline.visible = visible; render(); },
     setLabel(label) { canvas.setAttribute('aria-label', label); },
     frame(next) { frame(next); return preset; },
@@ -154,6 +190,8 @@ export function createViewer(container, axes, { onRotate, onLost }) {
     dispose() {
       observer.disconnect();
       canvas.removeEventListener('keydown', key);
+      canvas.removeEventListener('pointerdown',down);
+      canvas.removeEventListener('pointerup',pick);
       canvas.removeEventListener('webglcontextlost', lost);
       orbit.removeEventListener('change', change);
       orbit.dispose();

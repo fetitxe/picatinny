@@ -10,8 +10,8 @@ const replace = (draft,block) => ({...draft,blocks:draft.blocks.map(b=>b.kind===
 
 function footprint(block,angle) {
   if (block.kind!=='ties') {
-    const { diameter, head } = screws[block.metric];
-    return { radius:diameter/2, head:head/2, dx:head/2, dy:head/2 };
+    const { diameter, head, headHeight } = screws[block.metric];
+    return { radius:diameter/2, head:head/2, headHeight, dx:head/2, dy:head/2 };
   }
   const span = toMM(ticks(block.span)), gap = toMM(ticks(block.gap));
   const [dx,dy] = angle===0 ? [span/2,gap/2] : [gap/2,span/2];

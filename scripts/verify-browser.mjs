@@ -4,10 +4,13 @@ import { resolve } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright';
 import { preview } from 'vite';
 import { verifyFixings } from './verify-fixings-browser.mjs';
+import { verifyAssembly } from './verify-assembly-browser.mjs';
 
 const engine = process.env.RAIL_BROWSER || 'chrome';
 const out = resolve('artifacts/stage2',engine);
 const fixDir = resolve('artifacts/stage3',engine);
+const assemblyDir = resolve('artifacts/stage4',engine);
+await mkdir(assemblyDir,{recursive:true});
 let target = out;
 await mkdir(fixDir,{recursive:true});
 await mkdir(out,{recursive:true});
@@ -220,6 +223,8 @@ try {
     await ready();
     target = fixDir;
     await verifyFixings({page,out:fixDir,ready,blocked,field,has,save,load,shot});
+    target = assemblyDir;
+    await verifyAssembly({page,out:assemblyDir,ready,blocked,field,has,shot});
     assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),['picatinny.language']);
     assert.equal(page.url(),url);
     assert.deepEqual(errors,[]);
@@ -228,9 +233,13 @@ try {
       'AC-11 single STL','AC-12 real file round-trip, draft and invalid import','ES/EN','390x844',
       'example download','WASM interruption and recovery','AC-05 mixed and head collision',
       'AC-06 edits and inventory','AC-07 two conflicts and cancel','AC-08 isolated regeneration and failure',
-      'AC-09 staged recovery and immediate export lock','AC-12 v2 round-trip and invalid block'] };
+      'AC-09 staged recovery and immediate export lock','AC-12 v2 round-trip and invalid block',
+      'AC-01 three inventories','AC-04 split and mounting','AC-09 global export lock',
+      'AC-10 tabs, camera and piece selection','AC-11 individual, component and assembly files',
+      'AC-12 v3 conflict recovery and legacy import'] };
     await writeFile(resolve(out,'browser.json'),JSON.stringify(report,null,2)+'\n');
     await writeFile(resolve(fixDir,'browser.json'),JSON.stringify(report,null,2)+'\n');
+    await writeFile(resolve(assemblyDir,'browser.json'),JSON.stringify(report,null,2)+'\n');
     console.log(report);
   } catch (error) {
     await shot('failure');

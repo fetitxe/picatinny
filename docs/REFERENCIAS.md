@@ -49,6 +49,8 @@ En la etapa 3 se aceptaron los pasantes M3 a M5, los cuatro centros de RAM-B-347
 
 ## Datos necesarios antes de activar cada geometría
 
+**Actualización de la etapa 4.** La [ficha de la Mordaza](MORDAZA.md) registra el cierre compartido aceptado, el catálogo de los dos herrajes, las hipótesis de las reservas y el alcance de las probetas Weaver. Los [resultados digitales](ETAPA-4.md) no sustituyen el cotejo de las contrapartes civiles.
+
 **Actualización de la etapa 2.** La [ficha del primer Raíl](RAIL.md) y el [informe de comprobaciones](ETAPA-2.md) actualizan R-01 a R-04 para el primer modelo digital sin fijaciones. La tabla conserva el punto de partida de la etapa 0. Siguen pendientes la comprobación metrológica y las pruebas con las referencias civiles.
 
 | Bloque | Dato o regla | Procedencia y estado |

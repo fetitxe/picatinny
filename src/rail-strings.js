@@ -1,9 +1,11 @@
 import { strings } from './strings.js';
 import { fixingLabels } from './fixing-strings.js';
+import { assemblyLabels } from './assembly-strings.js';
 export const labels = {
   es: {
     ...strings.es,
     ...fixingLabels.es,
+    ...assemblyLabels.es,
     group:'Soportes modulares · Uso civil', rail:'Raíl', load:'Abrir JSON', save:'Guardar JSON',
     fresh:'Nuevo', settings:'Configuración', body:'Cuerpo', length:'Longitud', count:'Ranuras',
     minus:'Quitar una ranura', plus:'Añadir una ranura', ends:'Extremos',
@@ -13,9 +15,9 @@ export const labels = {
     base:'Base inferior', minimal:'Mínima', expanded:'Ampliada', width:'Anchura', thickness:'Espesor',
     negative:'Ampliación −Y', positive:'Ampliación +Y', independent:'Ajustar cada lado por separado',
     baseHint:'La base cubre el cuerpo y termina antes de los extremos. La anchura se mide de lado a lado.',
-    attachments:'Fijaciones', disconnected:'El corte ha dividido el Raíl en varias piezas', endView:'Perfil',
+    attachments:'Fijaciones', disconnected:'El corte ha dividido una pieza en varios sólidos', endView:'Perfil',
     total:'Longitud total', baseWidth:'Ancho de base', height:'Altura total',
-    canvas:'Raíl en 3D. Arrastra para girar, usa + y − para ajustar el zoom e Inicio para centrar.',
+    canvas:'Visor 3D. Pulsa una pieza para seleccionarla, arrastra para girar, usa + y − para el zoom e Inicio para centrar.',
     gestures:'Arrastra para girar · Rueda para zoom', distribution:'Distribución longitudinal',
     diagram:'Esquema orientativo', extra:'Sobrante por lado', incomplete:'Completa los campos numéricos antes de guardar.',
     byCount:'La cantidad fija la longitud mínima. Cada ranura ocupa un paso de 10,0076 mm.',
@@ -33,7 +35,7 @@ export const labels = {
     foreign:'El archivo pertenece a otro producto.', version:'La versión o sus referencias no son compatibles.',
     invalidFile:'Comprueba las unidades y los campos de la definición.', readError:'No se pudo leer el archivo.',
     unchanged:'La configuración actual se conserva.', draft:'Se puede guardar el borrador JSON para corregirlo más tarde.',
-    guide:'Cómo configurar y guardar el Raíl',
+    guide:'Cómo configurar y guardar las piezas',
     lengthGuide:'La longitud incluye las ranuras y el sobrante liso. Cada centro está a 10,0076 mm del contiguo. Escribe la longitud con coma o punto y hasta cuatro decimales, o elige de 1 a 64 ranuras. Repetir la misma cantidad conserva el sobrante. El esquema se lee desde el extremo izquierdo (−X) hasta el derecho (+X).',
     endGuide:'Sin extremo termina en el borde del cuerpo. Libre prolonga la sección sin añadir ranuras. Con tope añade un resalte medido desde el plano superior. Admite longitudes de 0,01 a 100 mm y resaltes de 0,01 a 50 mm. Son límites del editor. La retención depende de la contraparte.',
     baseGuide:'La base mínima mide 15,6718 mm de ancho. La ampliada permite introducir el ancho total simétrico o indicar cuánto crece cada lado desde el cuello. En Perfil, −Y queda a la izquierda y +Y a la derecha. Se conservan por separado los valores de cada modo. El espesor crece hacia abajo, de 0,01 a 50 mm. Cada lado puede crecer hasta 100 mm.',
@@ -47,6 +49,7 @@ export const labels = {
   en: {
     ...strings.en,
     ...fixingLabels.en,
+    ...assemblyLabels.en,
     group:'Modular mounts · Civil use', rail:'Rail', load:'Open JSON', save:'Save JSON',
     fresh:'New', settings:'Configuration', body:'Body', length:'Length', count:'Slots',
     minus:'Remove a slot', plus:'Add a slot', ends:'Ends',
@@ -56,9 +59,9 @@ export const labels = {
     base:'Lower base', minimal:'Minimal', expanded:'Extended', width:'Width', thickness:'Thickness',
     negative:'Extension −Y', positive:'Extension +Y', independent:'Adjust each side separately',
     baseHint:'The base spans the body and ends before the extensions. Width is measured across the base.',
-    attachments:'Fastenings', disconnected:'The cut split the Rail into multiple parts', endView:'Profile',
+    attachments:'Fastenings', disconnected:'The cut split a part into multiple solids', endView:'Profile',
     total:'Total length', baseWidth:'Base width', height:'Total height',
-    canvas:'3D rail. Drag to rotate, use + and − to zoom and Home to fit the view.',
+    canvas:'3D viewer. Click a part to select, drag to rotate, use + and − to zoom and Home to fit the view.',
     gestures:'Drag to rotate · Scroll to zoom', distribution:'Slot layout',
     diagram:'Illustration only', extra:'Extra per side', incomplete:'Complete the numeric fields before saving.',
     byCount:'The slot count sets the minimum length. Each slot takes one 10.0076 mm pitch.',
@@ -76,7 +79,7 @@ export const labels = {
     foreign:'The file belongs to another product.', version:'Unsupported version or references.',
     invalidFile:'Check the units and fields in the project.', readError:'Could not read the file.',
     unchanged:'The current configuration has been kept.', draft:'Save the JSON draft to fix this later.',
-    guide:'How to configure and save the Rail',
+    guide:'How to configure and save parts',
     lengthGuide:'Length includes slots and the extra solid sections. Slot centers are 10.0076 mm apart. Use a comma or a point and up to four decimal places, or choose 1 to 64 slots. Repeating the same count preserves the extra length. Read the diagram from the left end (−X) to the right end (+X).',
     endGuide:'None ends at the edge of the body. Free adds a smooth, unslotted extension. With stop adds a projection measured from the top face. The editor accepts lengths from 0.01 to 100 mm and rises from 0.01 to 50 mm. Actual retention depends on the mating part.',
     baseGuide:'The minimal base is 15.6718 mm wide. Enter a total width for a symmetric extension or set each side from the neck. In Profile view, −Y is on the left and +Y on the right. Each mode retains its own settings. Thickness extends downwards from 0.01 to 50 mm. Each side can grow up to 100 mm.',

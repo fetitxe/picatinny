@@ -1,0 +1,110 @@
+import { section, toMM, topWidth, SCALE } from './reference.js';
+import { ticks, minFeature } from './rail.js';
+import { resolveProject } from './fixings.js';
+import { screws } from './fixing-catalog.js';
+
+// Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
+export const closure = Object.freeze({
+  diameter:4, length:30, thread:20, head:screws.M4.head, headHeight:screws.M4.headHeight,
+  nutFlats:7, nutThickness:3.2, nutCornersMin:7.66,
+  bore:screws.M4.diameter, headPocket:7.4, nutPocket:7.2,
+  z:.75, seat:12.7, gap:.6, bottom:-5.4, relief:.3,
+});
+const c = closure;
+export const splitLimit = (toMM(topWidth)-c.gap)/2-1;
+export const bounds = Object.freeze({
+  clampLength:[10,250],clampWidth:[34.6,80],clampHeight:[11,80],split:[-splitLimit,splitLimit],
+});
+export const defaultClamp = ()=>({clampLength:'24',clampWidth:'36',clampHeight:'18',split:'0'});
+const outside = toMM(section.outside)/2, top = toMM(topWidth)/2;
+const low = toMM(section.lower)-(outside-toMM(section.gauge)/2);
+const high = outside-top;
+
+// Profile of each half in the YZ plane, counterclockwise. The top plane
+// and part of each lower flank are the only intended contact surfaces.
+export function crossSections({width,top:roof,bottom,split}) {
+  return [-1,1].map(side=>{
+    const edge = split+side*c.gap/2;
+    const points = [[edge,0],[side*(top+c.relief),0],[side*(outside+c.relief),-high],
+      [side*(outside+c.relief),-low],[side*(outside-c.relief),-low-c.relief],
+      [side*(outside+low+bottom),bottom],[side*width/2,bottom],[side*width/2,roof],[edge,roof]];
+    return side===1 ? points : points.reverse();
+  });
+}
+
+// With a single centered shaft there is no pitch constraint on another slot.
+// Test the section below the top plane, including radial travel in the bore.
+export function slotCheck(width,depth,shape='flat') {
+  if (!(width>0 && depth>0 && Number.isFinite(width+depth)) ||
+      !['flat','round'].includes(shape) || (shape==='round' && Math.abs(2*depth-width)>1e-8))
+    throw new Error('dimensions');
+  const radius = c.bore/2;
+  const halfChord = Math.sqrt(radius**2-c.z**2);
+  // A semicircle centered on Z=0 has its worst radial clearance at the rim.
+  const side = width/2-halfChord;
+  const floor = depth-(radius-c.z);
+  const engagement = c.diameter/2-c.z-(c.bore-c.diameter)/2;
+  return {side,floor,engagement,fits:Math.min(side,floor,engagement)>=minFeature};
+}
+
+export function checkClosure(spec) {
+  const seat = c.seat;
+  return c.length-c.thread<=2*seat && c.length>=2*seat+c.nutThickness &&
+    c.length-seat<=spec.width/2 && seat+c.headHeight<=spec.width/2 &&
+    c.headPocket>c.head && c.nutPocket>c.nutFlats && c.nutPocket<c.nutCornersMin &&
+    seat>outside+c.relief && spec.bottom>-toMM(section.clearance) &&
+    c.z+Math.max(c.headPocket,c.nutPocket)/2<spec.top &&
+    c.z-Math.max(c.headPocket,c.nutPocket)/2>spec.bottom &&
+    Math.max(c.headPocket/2,c.nutPocket/Math.sqrt(3))<spec.length/2 &&
+    slotCheck(toMM(section.groove),toMM(section.depth)).fits;
+}
+
+function readClamp(input,errors) {
+  const values = {};
+  for (const [field,[min,max]] of Object.entries(bounds)) {
+    const n = ticks(input[field]);
+    if (n===null) errors.push({field,code:'decimal'});
+    else if (n<Math.round(min*SCALE) || n>Math.round(max*SCALE))
+      errors.push({field,code:'range',min,max});
+    else values[field] = toMM(n);
+  }
+  if (Object.keys(values).length!==4) return;
+  const {clampLength:length,clampWidth:width,clampHeight:height,split} = values;
+  const result = {length,width,height,split,bottom:c.bottom,top:height+c.bottom};
+  if (!checkClosure(result)) errors.push({field:'clampWidth',code:'closureConflict'});
+  return result;
+}
+
+// Clearance from a lateral base fastening to the footprint of the clamp.
+// A strap reserves a vertical passage. For a screw use its head height only.
+function blocksMount(cut,x,clamp) {
+  const dx = Math.abs(cut.x-x)-clamp.length/2, dy = Math.abs(cut.y)-clamp.width/2;
+  if (!cut.head) return Math.max(dx-cut.dx,dy-cut.dy)<minFeature-1e-9;
+  if (cut.headHeight-toMM(section.clearance)<=clamp.bottom-minFeature) return false;
+  return Math.hypot(Math.max(dx,0),Math.max(dy,0))<cut.head+minFeature-1e-9;
+}
+
+export function locate(rail,clamp) {
+  const extent = end=>rail.length/2+(end.kind==='free' ? end.length : end.kind==='stop' ? -minFeature : 0);
+  const left = extent(rail.left),right = extent(rail.right);
+  const choices = rail.centers.map((x,index)=>({x,index})).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)||a.x-b.x);
+  return choices.find(({x})=>clamp.length/2-x<=left+1e-9 &&
+    x+clamp.length/2<=right+1e-9 && !rail.cuts.some(p=>blocksMount(p,x,clamp)));
+}
+
+export function resolveDesign({rail,clamp}) {
+  if (!rail && !clamp) throw new Error('invalidFile');
+  const resolved = rail ? resolveProject(rail) : {errors:[],warnings:[]};
+  if (clamp) {
+    resolved.clamp = readClamp(clamp,resolved.errors);
+    if (resolved.spec && resolved.clamp) {
+      resolved.mount = locate(resolved.spec,resolved.clamp);
+      if (!resolved.mount) {
+        const blocked = locate({...resolved.spec,cuts:[]},resolved.clamp);
+        resolved.errors.push(blocked ? {field:'clampWidth',code:'mountBlocked'} :
+          {field:'clampLength',code:'noMount'});
+      }
+    }
+  }
+  return resolved;
+}

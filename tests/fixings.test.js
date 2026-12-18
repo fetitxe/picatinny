@@ -27,7 +27,7 @@ test('AC-05 documented four centers and medium clearance sizes are independent',
   assert.deepEqual(base.blocks[0].items.map(i=>[i.x,i.y]),
     [['-18.9992','14.9987'],['18.9992','14.9987'],['-18.9992','-14.9987'],['18.9992','-14.9987']]);
   for (const [metric,diameter,head] of [['M3',3.4,5.5],['M4',4.5,7],['M5',5.5,8.5]]) {
-    assert.deepEqual(screws[metric],{diameter,head});
+    assert.deepEqual(screws[metric],{diameter,head,headHeight:Number(metric.slice(1))});
     for (const angle of [0,90]) {
       const d = changeGeneral(base,'amps',{metric,angle});
       const [x,y] = angle===0 ? [18.9992,14.9987] : [14.9987,18.9992];

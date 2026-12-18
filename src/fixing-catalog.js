@@ -2,9 +2,9 @@ import { fromThou, toMM } from './reference.js';
 
 // See docs/FIJACIONES.md for sources and the distinction between cuts and reserves.
 export const screws = Object.freeze({
-  M3: Object.freeze({ diameter:3.4, head:5.5 }),
-  M4: Object.freeze({ diameter:4.5, head:7 }),
-  M5: Object.freeze({ diameter:5.5, head:8.5 }),
+  M3: Object.freeze({ diameter:3.4, head:5.5, headHeight:3 }),
+  M4: Object.freeze({ diameter:4.5, head:7, headHeight:4 }),
+  M5: Object.freeze({ diameter:5.5, head:8.5, headHeight:5 }),
 });
 export const strap = Object.freeze({ width:4.6, thickness:1.2 });
 export const amps = Object.freeze([1496,1181].map(n=>toMM(fromThou(n))));

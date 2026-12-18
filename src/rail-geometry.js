@@ -58,7 +58,7 @@ function inspectRail(mesh, spec, solid) {
   return stats;
 }
 
-export function generateRail({ Manifold }, input) {
+export function generateRail({ Manifold }, input, inspectAssembly) {
   const { spec,errors } = resolveProject(input);
   if (!spec || errors.length) throw new Error('dimensions');
   const { left, right, length, total, base, centers } = spec;
@@ -92,7 +92,9 @@ export function generateRail({ Manifold }, input) {
     for (let i=0; i<raw.numVert; i++)
       positions.set(raw.vertProperties.subarray(i*raw.numProp,i*raw.numProp+3),3*i);
     const mesh = { part:'rail', positions, indices:new Uint32Array(raw.triVerts) };
-    return { ...mesh, stats:inspectRail(mesh,spec,solid) };
+    const stats = inspectRail(mesh,spec,solid);
+    inspectAssembly?.(solid);
+    return { ...mesh, stats };
   } finally {
     for (let i=owned.length-1;i>=0;i--) owned[i].delete();
   }

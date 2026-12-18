@@ -44,9 +44,7 @@ def intersections(tri, axis, p, q):
     return hits[np.r_[True, np.diff(hits) > 1e-7]] if len(hits) else hits
 
 
-def check(path, project, *, openings=None, directory=root):
-    definition = json.loads(project.read_text(encoding="utf-8"))
-    rail = definition["rail"]
+def surface(path, holes):
     data = path.read_bytes()
     count, = struct.unpack_from("<I", data, 80)
     require(len(data) == 84+50*count and count > 0, "binary length")
@@ -55,7 +53,6 @@ def check(path, project, *, openings=None, directory=root):
     points, inverse = np.unique(tri.reshape(-1, 3), axis=0, return_inverse=True)
     mesh = trimesh.Trimesh(vertices=points, faces=inverse.reshape(-1, 3), process=False)
     require(mesh.is_volume and mesh.is_watertight and mesh.is_winding_consistent, "surface")
-    holes = sum(not i["removed"] for b in definition.get("blocks", []) for i in b["items"])
     require(mesh.euler_number == 2-2*holes and (mesh.area_faces > 0).all(), "topology")
     require(len(np.unique(np.sort(mesh.faces, axis=1), axis=0)) == count, "duplicates")
     adjacency = [[] for _ in mesh.faces]
@@ -71,6 +68,15 @@ def check(path, project, *, openings=None, directory=root):
     require(len(visited) == count, "disconnected")
     normals = np.ndarray((count, 3), dtype="<f4", buffer=data, offset=84, strides=(50, 4))
     np.testing.assert_allclose(normals, mesh.face_normals, atol=1e-6, rtol=0)
+    return data, mesh, tri, points
+
+
+def check(path, project, *, openings=None, directory=root):
+    definition = json.loads(project.read_text(encoding="utf-8"))
+    rail = definition["rail"]
+    holes = sum(not i["removed"] for b in definition.get("blocks", []) for i in b["items"])
+    data, mesh, tri, points = surface(path, holes)
+    count = len(tri)
 
     length = Decimal(rail["value"]) * (pitch if rail["driver"] == "count" else 1)
     n = int(length // pitch)

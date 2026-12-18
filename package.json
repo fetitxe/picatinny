@@ -1,6 +1,6 @@
 {
   "name": "picatinny",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Alpha Tactical · Raíl paramétrico para soportes civiles",
   "type": "module",
@@ -15,6 +15,8 @@
     "verify:rail": "node scripts/verify-rail.mjs",
     "preverify:fixings": "node scripts/compile-schema.mjs",
     "verify:fixings": "node scripts/verify-fixings.mjs",
+    "preverify:assembly": "node scripts/compile-schema.mjs",
+    "verify:assembly": "node scripts/verify-assembly.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",

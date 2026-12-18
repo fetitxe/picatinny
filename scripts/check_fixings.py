@@ -16,7 +16,7 @@ bores = {"M3": 3.4, "M4": 4.5, "M5": 5.5}
 
 def openings(definition, tri, vertices, bottom, thickness):
     area = 0
-    for block in definition["blocks"]:
+    for block in definition.get("blocks", []):
         centers = []
         for point in block["items"]:
             if point["removed"]:
@@ -58,23 +58,24 @@ def openings(definition, tri, vertices, bottom, thickness):
     return area
 
 
-files = sorted(models.glob("*.stl"))
-require(len(files) == 20, "run npm run verify:fixings first")
-for browser in sys.argv[1:]:
-    for sample in ["mixed", "mixed-reopened", "fixed"]:
-        path = root / browser / (sample+".stl")
-        if sample.startswith("mixed"):
-            require(path.read_bytes() == (models / "mixed.stl").read_bytes(), "browser vs Node")
-        files.append(path)
-results = []
-for path in files:
-    try:
-        results.append(check(path, path.with_suffix(".json"), openings=openings, directory=root))
-    except Exception:
-        print("Failed", path)
-        raise
-summary = dict(files=len(results), cuts=len(errors), numpy=np.__version__, trimesh=trimesh.__version__,
-               max_perimeter_error_mm=max(errors), max_error_mm=max(r["max_error_mm"] for r in results),
-               max_relative_volume_error=max(r["relative_volume_error"] for r in results))
-print(json.dumps(summary, indent=2))
-(root / "trimesh.json").write_text(json.dumps({**summary, "results": results}, indent=2), encoding="utf-8")
+if __name__ == "__main__":
+    files = sorted(models.glob("*.stl"))
+    require(len(files) == 20, "run npm run verify:fixings first")
+    for browser in sys.argv[1:]:
+        for sample in ["mixed", "mixed-reopened", "fixed"]:
+            path = root / browser / (sample+".stl")
+            if sample.startswith("mixed"):
+                require(path.read_bytes() == (models / "mixed.stl").read_bytes(), "browser vs Node")
+            files.append(path)
+    results = []
+    for path in files:
+        try:
+            results.append(check(path, path.with_suffix(".json"), openings=openings, directory=root))
+        except Exception:
+            print("Failed", path)
+            raise
+    summary = dict(files=len(results), cuts=len(errors), numpy=np.__version__, trimesh=trimesh.__version__,
+                   max_perimeter_error_mm=max(errors), max_error_mm=max(r["max_error_mm"] for r in results),
+                   max_relative_volume_error=max(r["relative_volume_error"] for r in results))
+    print(json.dumps(summary, indent=2))
+    (root / "trimesh.json").write_text(json.dumps({**summary, "results": results}, indent=2), encoding="utf-8")

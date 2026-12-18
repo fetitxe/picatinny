@@ -5,7 +5,8 @@ import { strict as assert } from 'node:assert';
 import { chromium } from 'playwright';
 
 const fixings = process.argv.includes('fixings');
-const dir = fixings ? 'artifacts/stage3/' : 'artifacts/stage2/';
+const assembly = process.argv.includes('assembly');
+const dir = assembly ? 'artifacts/stage4/' : fixings ? 'artifacts/stage3/' : 'artifacts/stage2/';
 const engine = await readFile('artifacts/stage2/tmp/kiri-engine.js');
 const sha256 = createHash('sha256').update(engine).digest('hex');
 assert.equal(sha256,'98fbe23d9a39a668e0c667aefb9c2224df6da0c10ce2c8b32c546a971f03fd5a');
@@ -24,7 +25,9 @@ try {
   const diagnostics = [];
   page.on('console',msg=>diagnostics.push(msg.text().slice(0,240)));
   const results = [];
-  const samples = fixings ? [['mixed',[60.0456,50,12.3218]],['fixed',[55,42,12.3218]]]
+  const samples = assembly ? [['assembly/picatinny_rail_mm',[60.0456,21.209,12.3218]],
+    ['assembly/picatinny_clamp_a_mm',[24,17.7,18]],['assembly/picatinny_clamp_b_mm',[24,17.7,18]]]
+    : fixings ? [['mixed',[60.0456,50,12.3218]],['fixed',[55,42,12.3218]]]
     : [['default',[60.0456,21.209,12.3218]],['custom',[67.3857,30.4404,17.3218]]];
   for (const [file,expected] of samples) {
     const data = await readFile(dir+'chrome/'+file+'.stl');

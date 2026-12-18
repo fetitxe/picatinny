@@ -65,6 +65,22 @@ Los [resultados y límites de la etapa 2](ETAPA-2.md) se registran por separado.
 
 Los [resultados y límites de la etapa 3](ETAPA-3.md) recogen el primer caso mixto de AC-05 y las pruebas de AC-06 a AC-09 para el Raíl.
 
+## Etapa 4 · Condiciones previas al ensayo
+
+- AC-01 y AC-04. Comparar Raíl solo, Mordaza sola y ambos. Exigir exactamente dos mitades continuas al desplazar la división en ambos sentidos. Probar los dos límites, valores a 0,0001 mm dentro y fuera y combinaciones imposibles de longitud, anchura y altura. Verificar los contactos previstos, la separación entre mitades, la ausencia de intersecciones de volumen y las reservas de cierre y acceso exterior.
+- Montaje nominal. Comparar la posición resultante con la enumeración independiente de posiciones admisibles. Incluir empate, posición central, terminaciones distintas, fijaciones de la base y ausencia de posición. Comprobar el paso del elemento comercial, la ubicación longitudinal y la separación respecto a la base. No inferir del modelo una compatibilidad física.
+- AC-09 y AC-10. Mantener un único lienzo al navegar por los tres contextos. Seleccionar en la lista y en la escena. Probar giro, desplazamiento, zoom, centrado, ocultación completa, recuperación, aislamiento y edición en vista individual y montada. Una pieza oculta con error, un cálculo pendiente o un fallo técnico bloquean todas las descargas geométricas. La vista no altera los archivos.
+- AC-11. Releer por separado cada STL y cada ZIP. Verificar nombres, CRC, mm, inventario de dos o tres piezas independientes e igualdad binaria con cada descarga individual de la misma revisión. Exigir una sola superficie cerrada y orientada por STL, sin degeneraciones ni duplicados. Para cotas y volúmenes mantener los presupuestos digitales de la etapa 2. Contrastar secciones y posición de ambas mitades con un lector independiente.
+- AC-12 parcial. Probar la recarga de las dos nuevas composiciones y del borrador conflictivo sin perder los ajustes del Raíl. Conservar la lectura de las versiones 1 y 2 y rechazar un conjunto vacío, duplicado o con referencias desconocidas.
+
+### Casos de referencia de M-04 y Weaver antes del ensayo
+
+Se aprueba un único M4 × 30 transversal compartido, cabeza cilíndrica y tuerca hexagonal encajada contra el giro. Se ensayará con un eje a Z = +0,75 mm, un pasante de 4,5 mm y un vástago nominal de 4 mm. La envolvente de prueba de radio 2,25 mm incluye el juego radial completo del vástago dentro del pasante nominal. Exigir espacio para esa envolvente, y penetración bajo Z = 0 incluso con el desplazamiento vertical máximo. Una ranura ideal rectangular de 4,572 × 2 mm y un fondo semicircular de radio 2,286 mm deben admitirla. Una ranura de 3,5 mm de ancho, una de 1 mm de profundidad y una semicircular de radio 1,75 mm deben fallar. Son probetas digitales, sin atribuir a Weaver una profundidad, un paso o un perfil comunes.
+
+Se usará un hueco de división de 0,6 mm. Reservar 1 mm de plano de apoyo a cada lado del hueco sobre el ancho superior de 16,1544 mm, con límite de desplazamiento de ±6,7772 mm. En el caso inicial de seis ranuras y cuerpo de Mordaza de 24 mm se espera X = −5,0038 mm. Con cinco ranuras, X = 0. Con una sola ranura sin extensiones, el cuerpo de 24 mm carece de posición admisible.
+
+Los [resultados observados y los límites de la etapa 4](ETAPA-4.md) se documentan aparte.
+
 ## Matriz de aceptación de producto
 
 La placa de la etapa 1 aporta evidencia parcial sobre validación, visor y descargas. El primer Raíl cubre AC-02 y los recorridos individuales de AC-01, AC-03, AC-11 y AC-12 sin fijaciones. Para cada criterio se registrarán entrada, versiones, resultado esperado y obtenido, evidencia, limitaciones y estado.
