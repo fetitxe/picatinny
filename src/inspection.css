@@ -1,0 +1,47 @@
+#inspectionTools {
+  color:var(--alpha-mineral);
+  background:var(--alpha-carbon);
+  border-top: 1px solid #ffffff24;
+  padding: 11px 20px 13px;
+  font-size: 13px;
+  container-type: inline-size;
+}
+.inspect-row, #cutOptions, #viewAdjust, .view-value { display:flex; align-items:center; gap:10px }
+.inspect-row { justify-content:space-between; flex-wrap:wrap }
+#inspectionTools .tabs button { display:flex; gap:7px; padding:7px 12px; min-height:34px }
+#inspectionTools button svg { width:16px; height:16px }
+#inspectionTools button:enabled:hover { color:white; filter:brightness(1.2) }
+#inspectionTools button[aria-pressed=false]:enabled:hover { background:#444d42 }
+#inspectionTools :focus-visible { outline:2px solid #f5be83; outline-offset:1px }
+#inspectionTools #cutAxes button { width:34px; padding-inline:0 }
+#flipCut { min-height:36px; border:1px solid #68726a; padding:0 10px; font-size:12px; gap:6px; white-space:nowrap }
+#viewAdjust { gap:16px; margin-top:10px }
+#viewRange { flex:1; min-width:50px; height:32px; accent-color:#b8d28d }
+.view-value { background:var(--alpha-dark-surface); border:1px solid #68726a; border-radius:6px; gap:5px; padding-right:8px; color:var(--alpha-dark-muted); font-size:12px }
+#viewValue { width:84px; border:none; padding:6px; height:34px; color:white; background:none; cursor:text; font-size:14px; text-align:right; font-variant-numeric:tabular-nums }
+.view-value:has([aria-invalid=true]) { border-color:#ef9c87 }
+#viewHint { color:var(--alpha-dark-muted); font-size:12px; margin-top:6px }
+#viewHint[data-state=sectionView]::before { content:''; display:inline-block; width:10px; height:10px; margin-right:6px; border-radius:2px; background:#ffc178 }
+#viewHint[data-state=warning] { color:#ffd2af }
+@container (max-width:640px) {
+  #viewModes { width:100% }
+  #inspectionTools #viewModes button { flex:1; padding-inline:5px }
+  #cutOptions { width:100%; justify-content:space-between }
+}
+@container (max-width:440px) {
+  #inspectionTools #viewModes button svg { display:none }
+  #viewAdjust { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px }
+  #viewMeasure { grid-column:1/-1; font-size:12px }
+  #viewRange { width:100%; height:38px }
+  #viewValue { font-size:16px; width:92px }
+  #inspectionTools #viewModes button { padding-inline:2px }
+  #inspectionTools #cutAxes button { width:30px }
+}
+@media (max-width:620px) {
+  #inspectionTools { padding:10px 12px 12px }
+}
+@media (max-width:365px) {
+  #inspectionTools { padding-inline:8px }
+  #inspectionTools #viewModes button, #flipCut { font-size:11px }
+  #flipCut { padding-inline:6px }
+}

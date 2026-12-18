@@ -2,12 +2,14 @@ import { catalogLabels } from './catalog-strings.js';
 import { strings } from './strings.js';
 import { fixingLabels } from './fixing-strings.js';
 import { assemblyLabels } from './assembly-strings.js';
+import { inspectionLabels } from './inspection-strings.js';
 export const labels = {
   es: {
     ...strings.es,
     ...fixingLabels.es,
     ...assemblyLabels.es,
     ...catalogLabels.es,
+    ...inspectionLabels.es,
     privacy:'Privacidad, código y licencias', localWork:'Tu proyecto se queda en el navegador',
     localDetails:'El cálculo y las descargas se realizan en tu dispositivo. Guarda el JSON para continuar otro día. La página solo recuerda el idioma cuando tu navegador lo permite. Los enlaces a GitHub y Ko-fi se abren al pulsarlos.',
     trackingOn:'Umami · Métricas habilitadas', trackingOff:'Umami · Métricas desactivadas',
@@ -59,6 +61,7 @@ export const labels = {
     ...fixingLabels.en,
     ...assemblyLabels.en,
     ...catalogLabels.en,
+    ...inspectionLabels.en,
     privacy:'Privacy, source and licences', localWork:'Your project stays in your browser',
     localDetails:'Your device computes the geometry and prepares the downloads. Save the JSON file to resume later. The page only remembers your language when browser storage is available. GitHub and Ko-fi links open when clicked.',
     trackingOn:'Umami · Metrics enabled', trackingOff:'Umami · Metrics disabled',

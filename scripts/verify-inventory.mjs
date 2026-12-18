@@ -65,6 +65,12 @@ async function inspect(page) {
   const visible = ()=>page.locator('#parts [id^="toggle-"][aria-pressed="true"]')
     .evaluateAll(rows=>rows.map(r=>r.id.slice(7)));
   const canvas = page.locator('#viewport canvas');
+  // Scroll and hover can paint the edge of the sticky toolbar on the first row.
+  async function capture(path) {
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.mouse.move(1,1);
+    return canvas.screenshot({path});
+  }
   const results = [];
   for (const n of [3,4,5,3]) {
     const dir = resolve(out,String(n));
@@ -82,18 +88,18 @@ async function inspect(page) {
     };
     await check('download',plan.scope);
     for (const id of all) await check('stl-'+id,'part:'+id);
-    const full = await canvas.screenshot({path:resolve(dir,'all.png')});
+    const full = await capture(resolve(dir,'all.png'));
     await page.click('#isolate-sample_center');
     assert.deepEqual(await visible(),['sample_center']);
     assert.equal(await page.getAttribute('#select-sample_center','aria-pressed'),'true');
-    assert(!full.equals(await canvas.screenshot()));
+    assert(!full.equals(await capture()));
     await page.click('#showAll');
     await page.click('#toggle-clamp_a');
     assert.deepEqual(await visible(),all.filter(p=>p!=='clamp_a'));
     if (n>3) {
       await page.click('#isolateClamp');
       assert.deepEqual(await visible(),group);
-      assert(!full.equals(await canvas.screenshot({path:resolve(dir,'clamp.png')})));
+      assert(!full.equals(await capture(resolve(dir,'clamp.png'))));
       // Top view. Pick the interior of the middle tetrahedron, below its diagonal.
       const {width,height} = await canvas.boundingBox();
       await canvas.click({position:{x:width*.47,y:height*.60}});
@@ -103,7 +109,7 @@ async function inspect(page) {
     await check('download',plan.scope);
     await page.click('#showAll');
     assert.deepEqual(await visible(),all);
-    assert(full.equals(await canvas.screenshot()));
+    assert(full.equals(await capture(resolve(dir,'restored.png'))));
     results.push({parts:n,scope:plan.scope,geometries});
   }
   assert.equal(results.at(-1).geometries,results[0].geometries);

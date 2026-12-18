@@ -3,6 +3,7 @@ import { createViewer } from './viewer.js';
 import { exportInventory } from './exports.js';
 import { checkModel, selectParts } from './inventory.js';
 import { partsPanel } from './parts-panel.js';
+import { inspectionTools } from './inspection.js';
 import { labels } from './rail-strings.js';
 import { blank, editBody, limits } from './rail.js';
 import { changeSupport } from './fixings.js';
@@ -41,6 +42,7 @@ el('ends').innerHTML = sides.map(k =>
 el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(measure).join('');
 const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
 const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
+const inspection = inspectionTools({viewer:()=>viewer,t,format:n=>fmt(n,4),showAll:parts.showAll});
 const changeRail = (rail,edited=true,delay=0)=>update({...design,rail},edited,delay);
 const fixings = fixingEditor({ project:()=>design,current:()=>design.rail,update:changeRail,t,fmt,displayed,
   resetExample:example=>{
@@ -227,6 +229,7 @@ function paint() {
   const stats = result.model?.stats;
   const count = result.model?.parts.length;
   parts.present(ok);
+  inspection.present(ok,result.model);
   const extent = axis=>stats ? mm(Math.round((stats.max[axis]-stats.min[axis])*1e4)/1e4) : '—';
   const rail = !design.clamp && resolution.spec;
   el('total').textContent = rail ? mm(rail.total) : extent(0);
@@ -244,8 +247,13 @@ function paint() {
   el('volume').textContent = stats ? fmt(stats.volume,1)+' mm³':'—';
   el('topology').textContent = stats ? [t('closed'),count===1?t('one'):count+' '+t('solids'),stats.vertices+' '+t('vertices'),
     stats.triangles+' '+t('triangles').toLowerCase(),'Euler = '+stats.euler].join(' · ') : '';
-  el('timing').textContent = ok ? [t('revision')+' '+result.id,t('time')+' '+fmt(result.elapsedMs,2)+' ms',
+  showTiming();
+}
+function showTiming() {
+  const ok = result.status==='ready' && !unavailable;
+  const text = ok ? [t('revision')+' '+result.id,t('time')+' '+fmt(result.elapsedMs,2)+' ms',
     t('compute')+' '+fmt(result.computeMs,2)+' ms',viewer.memory()+' '+t('geometries')].join(' · ') : '';
+  if (el('timing').textContent!==text) el('timing').textContent = text;
 }
 
 function translate() {
@@ -265,7 +273,16 @@ function translate() {
 }
 
 function loseViewer() { unavailable = true; paint(); }
-try { viewer = createViewer(el('viewport'),el('axes'),{ onRotate:pressed,onLost:loseViewer,onPick:parts.pick }); }
+function restoreViewer() {
+  unavailable = false;
+  try {
+    if (result.model) parts.setModel(result.model);
+  } catch { unavailable = true; }
+  paint();
+}
+try { viewer = createViewer(el('viewport'),el('axes'),{ onRotate:pressed,onLost:loseViewer,onPick:parts.pick,
+  onRestore:restoreViewer,onMount:inspection.mount,
+  onVisibility:state=>{ inspection.visibility(state); showTiming(); } }); }
 catch { unavailable = true; }
 const runner = createRunner(
   () => new Worker(new URL('./geometry.worker.js',import.meta.url),{type:'module'}),

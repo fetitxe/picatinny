@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { shiftY } from './inspection.js';
+import { sectionMesh,sectionState } from './section.js';
 
 const directions = { iso: [44, -68, 51], top: [0, 0, 1], front: [0, -1, 0], end: [1, 0, 0] };
 const basis = [[1,0,0], [0,1,0], [0,0,1]];
 
-export function createViewer(container, axes, { onRotate, onLost, onPick }) {
+export function createViewer(container, axes, { onRotate, onLost, onPick, onRestore, onVisibility, onMount }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
+  renderer.localClippingEnabled = true;
   canvas.tabIndex = 0;
   canvas.setAttribute('role','img');
   container.append(canvas);
@@ -36,7 +39,15 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
   const material = new THREE.MeshStandardMaterial({ color: 0xc3cab7, roughness: 0.72, flatShading: true,
     polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
   const outline = new THREE.LineBasicMaterial({ color: 0x384332, transparent: true, opacity: .74 });
+  const plane = new THREE.Plane();
+  const clipped = [plane];
+  const cutOutline = outline.clone();
+  cutOutline.clippingPlanes = clipped;
+  const rim = new THREE.LineBasicMaterial({color:0x6a3919});
+  const cap = new THREE.MeshBasicMaterial({color:0xffc178,side:THREE.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
   const bodies = [];
+  let view = {mode:'mounted'}, hidden = [], selected = null;
   let visible = false, preset = 'iso', applying = false;
   const axisGroups = [...axes.querySelectorAll('g')];
   const direction = new THREE.Vector3();
@@ -106,6 +117,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
     render();
   }
   function key(event) {
+    if (event.key==='Escape') { onMount?.(); return; }
     if (!['+','=','-','Home'].includes(event.key)) return;
     event.preventDefault();
     if (event.key === 'Home') { frame(); onRotate(preset); return; }
@@ -114,8 +126,40 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
     camera.updateProjectionMatrix();
     render();
   }
+  function removeCap(body) {
+    if (!body.cap) return;
+    body.remove(body.cap);
+    body.cap.children[0].geometry.dispose();
+    body.cap.geometry.dispose();
+    body.cap.material.dispose();
+    body.cap = null;
+  }
+  function updateCut(body,state) {
+    const cut = state==='cut';
+    body.material.clippingPlanes = cut?clipped:null;
+    body.children[0].material = cut?cutOutline:outline;
+    if (!cut) return removeCap(body);
+    const key = [view.axis,view.position,view.keep].join('/');
+    if (body.cap?.key!==key) {
+      removeCap(body);
+      const {vertices,faces,lines} = sectionMesh(body.geometry.attributes.position.array,
+        body.geometry.index.array,view);
+      const surface = new THREE.BufferGeometry();
+      surface.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+      surface.setIndex(faces);
+      const border = new THREE.BufferGeometry();
+      border.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
+      body.cap = new THREE.Mesh(surface,cap.clone());
+      body.cap.name = body.name;
+      body.cap.key = key;
+      body.cap.add(new THREE.LineSegments(border,rim));
+      body.add(body.cap);
+    }
+    body.cap.material.color.setHex(body.name===selected?0xf6994b:0xffc178);
+  }
   function clear() {
     for (const body of bodies) {
+      removeCap(body);
       scene.remove(body);
       body.geometry.dispose();
       body.children[0].geometry.dispose();
@@ -124,23 +168,35 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
     bodies.length = 0;
     visible = false;
   }
-  function display(hidden = [],selected = null) {
+  function display(nextHidden = [],nextSelected = null) {
+    hidden = nextHidden;
+    selected = nextSelected;
     const box = new THREE.Box3();
     for (const body of bodies) {
-      body.visible = !hidden.includes(body.name);
+      const shown = !hidden.includes(body.name);
+      const state = shown ? sectionState(body.stats,view) : 'empty';
+      body.visible = state!=='empty';
+      updateCut(body,state);
       body.material.emissive.setHex(body.name===selected ? 0x433623 : 0);
-      if (body.visible) box.union(body.geometry.boundingBox);
+      body.position.set(0,shiftY(body.entry,view),0);
+      // Keep framing stable while sweeping the plane past a part boundary.
+      if (shown) box.union(body.geometry.boundingBox.clone().translate(body.position));
     }
-    visible = !box.isEmpty();
-    if (visible) {
+    visible = bodies.some(b=>b.visible);
+    if (!box.isEmpty()) {
       const offset = box.getCenter(new THREE.Vector3()).negate();
       size = box.getSize(new THREE.Vector3()).toArray();
-      for (const body of bodies) body.position.copy(offset);
+      for (const body of bodies) body.position.add(offset);
+      if (view.mode==='sectionView') {
+        plane.normal.set(...basis[view.axis]).multiplyScalar(view.keep);
+        plane.constant = -view.keep*(Math.fround(view.position)+offset.getComponent(view.axis));
+      }
       grid.position.z = -size[2]/2-.05;
       grid.scale.setScalar(Math.max(1,Math.max(...size)/80));
       fit();
     }
     render();
+    onVisibility?.(visible?'visible':box.isEmpty()?'hiddenParts':'emptyCut');
   }
   const ray = new THREE.Raycaster();
   let start;
@@ -152,10 +208,13 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
     start = null;
     const rect = canvas.getBoundingClientRect();
     ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
-    const hit = ray.intersectObjects(bodies.filter(b=>b.visible),false)[0];
+    const targets = bodies.filter(b=>b.visible).flatMap(b=>b.cap?[b,b.cap]:[b]);
+    const hit = ray.intersectObjects(targets,false).find(({object,point})=>
+      !object.material.clippingPlanes || plane.distanceToPoint(point)>=-1e-6);
     if (hit) onPick(hit.object.name);
   }
   function lost(event) { event.preventDefault(); onLost(); }
+  function restored() { onRestore?.(); }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   orbit.addEventListener('change', change);
@@ -163,10 +222,12 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
   canvas.addEventListener('pointerdown',down);
   canvas.addEventListener('pointerup',pick);
   canvas.addEventListener('webglcontextlost', lost);
+  canvas.addEventListener('webglcontextrestored', restored);
   frame();
   return {
     setModel(model,hidden,selected,entries) {
       clear();
+      view = {mode:'mounted'};
       const parts = model?.parts || (model ? [model] : []);
       for (const [index,part] of parts.entries()) {
         const geometry = new THREE.BufferGeometry();
@@ -175,6 +236,8 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
         geometry.computeBoundingBox();
         const body = new THREE.Mesh(geometry, material.clone());
         body.name = part.part;
+        body.entry = entries?.[index];
+        body.stats = part.stats;
         if (entries) body.material.color.setHex(entries[index].color);
         body.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), outline));
         bodies.push(body);
@@ -183,7 +246,11 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
       display(hidden,selected);
     },
     display,
-    setEdges(visible) { outline.visible = visible; render(); },
+    inspect(next) {
+      view = next;
+      display(hidden,selected);
+    },
+    setEdges(visible) { outline.visible = cutOutline.visible = visible; render(); },
     setLabel(label) { canvas.setAttribute('aria-label', label); },
     frame(next) { frame(next); return preset; },
     memory() { return renderer.info.memory.geometries; },
@@ -193,12 +260,16 @@ export function createViewer(container, axes, { onRotate, onLost, onPick }) {
       canvas.removeEventListener('pointerdown',down);
       canvas.removeEventListener('pointerup',pick);
       canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', restored);
       orbit.removeEventListener('change', change);
       orbit.dispose();
       clear();
       grid.dispose();
       material.dispose();
       outline.dispose();
+      cutOutline.dispose();
+      rim.dispose();
+      cap.dispose();
       renderer.dispose();
       canvas.remove();
     },

@@ -6,7 +6,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**En desarrollo · P1.0 · 0.7.0.** El visor y las descargas comparten un [inventario de piezas](docs/ETAPA-P1-0.md). Se mantienen las geometrías de P0 y los proyectos v1 a v4. Los conjuntos sintéticos se usan exclusivamente en las pruebas.
+**En desarrollo · P1.2 · 0.8.0.** El visor incorpora [vista explosionada y sección por un plano](docs/ETAPA-P1-2.md) a partir del [inventario de piezas](docs/ETAPA-P1-0.md). Se mantienen las geometrías de P0 y los proyectos v1 a v4.
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](https://fetitxe.github.io/picatinny/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
@@ -29,7 +29,15 @@ En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.
 
 ## Probar la Mordaza y el conjunto
 
-Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** recupera la vista montada. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
+Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** hace visibles todas las piezas y mantiene el modo de inspección. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
+
+### Inspeccionar el interior en la versión local
+
+1. Carga el [ejemplo v4](public/example-project.json). Pulsa **Explosionada** y ajusta la distancia de cada mitad de la Mordaza. El Raíl queda fijo.
+2. Pulsa **Sección** y elige **Planta**. Con **Z** y **Conservar −Z**, escribe **3,6** mm y aísla la mitad A. El ámbar señala el material que corta el plano. Se ven la entrada lateral de la tuerca y el taladro. Sube a **10** mm para comparar el pasante con el alojamiento ciego.
+3. Pulsa **Montada** o usa **Esc** desde el visor o los controles de inspección para recuperar todas las piezas centradas. Las descargas conservan la geometría completa y su posición nominal.
+
+## Guardar y verificar
 
 **Guardar JSON** conserva la configuración y los conflictos representables. Los proyectos nuevos usan [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
@@ -52,6 +60,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Aceptación de P0](docs/ETAPA-6.md) · resultados AC-01 a AC-14, inspección de tráfico y verificación del sitio.
 - [Inventario y continuidad de P1.0](docs/ETAPA-P1-0.md) · pruebas P1-A, límites y reproducción con `npm run verify:inventory` después de compilar.
 - [Viabilidad de STEP en P1.1](docs/ETAPA-P1-1.md) · cuatro muestras analíticas y dos lectores externos. El ensayo se mantiene fuera del editor y de la distribución web.
+- [Inspección 3D de P1.2](docs/ETAPA-P1-2.md) · prueba P1-C, controles y resultados de `npm run verify:inspection`.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias

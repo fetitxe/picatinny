@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./src/editor.css">
   <link rel="stylesheet" href="./src/fixings.css">
   <link rel="stylesheet" href="./src/assembly.css">
+  <link rel="stylesheet" href="./src/inspection.css">
 </head>
 <body>
   <header>
@@ -171,6 +172,38 @@
               <label><input type="checkbox" id="edges" checked><span data-text="edges"></span></label>
             </div>
           </div>
+          <div id="inspectionTools">
+            <div class="inspect-row">
+              <div class="tabs" id="viewModes" role="group">
+                <button id="mounted" data-mode="mounted" aria-pressed="true" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>
+                  <span data-text="mounted"></span>
+                </button>
+                <button id="exploded" data-mode="exploded" aria-pressed="false" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+                  <span data-text="exploded"></span>
+                </button>
+                <button id="sectionView" data-mode="sectionView" aria-pressed="false" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM12 2v20M12 10l5-5m-5 11 8-8m-5 11 5-5"/></svg>
+                  <span data-text="sectionView"></span>
+                </button>
+              </div>
+              <div id="cutOptions" hidden>
+                <div class="tabs" id="cutAxes" role="group">
+                  <button data-axis="0" aria-pressed="false">X</button>
+                  <button data-axis="1" aria-pressed="false">Y</button>
+                  <button data-axis="2" aria-pressed="true">Z</button>
+                </div>
+                <button id="flipCut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5H4m5 11-5-5h16"/></svg><span></span></button>
+              </div>
+            </div>
+            <div id="viewAdjust" hidden>
+              <label for="viewRange" id="viewMeasure"></label>
+              <input type="range" id="viewRange" aria-describedby="viewHint">
+              <label class="view-value"><input id="viewValue" inputmode="decimal" autocomplete="off" aria-describedby="viewHint"><span>mm</span></label>
+            </div>
+            <p id="viewHint" role="status" hidden></p>
+          </div>
           <dl class="stats">
             <div><dt data-text="total"></dt><dd id="total"></dd></div>
             <div><dt id="widthTitle"></dt><dd id="baseWidth"></dd></div>
@@ -207,6 +240,8 @@
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
         <h3 data-text="parts"></h3><p data-text="partsGuide"></p>
+        <h3 data-text="inspectModes"></h3><p data-text="inspectGuide"></p>
+        <p data-text="sectionGuide"></p>
         <h3 data-text="attachments"></h3><p data-text="fixGuide"></p>
         <p data-text="manualGuide"></p>
         <p data-text="reserveGuide"></p>

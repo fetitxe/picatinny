@@ -20,6 +20,14 @@ To keep edits, correct each conflict manually. Regenerating a group replaces its
 
 The advanced correction applies to the full through-hole diameter or slot width. It starts at zero. The profile, M4 closure, seating geometry and inserts are protected. The exterior finish is automatic. No setting compensates for an unmeasured printer or material.
 
+## Inspect the inside of a part in the local P1.2 build
+
+1. With the [v4 example](../public/example-project.json) open, choose **Exploded**. Adjust the distance per Clamp half. The Rail stays fixed.
+2. Choose **Section**, then **Top**. Keep **−Z** and enter **3.6** mm. Isolate half A. Amber shows the material at the plane. Follow the side channel to the through hole. At **10** mm compare the open hole with the blind pocket. Click the **Keep** button to reverse the cut.
+3. Use the slider, arrow keys or a project coordinate in millimetres. **Show and center all** keeps the inspection mode. Choose **Assembled** or press **Esc** in the viewer or inspection controls to restore all parts and exit inspection.
+
+The inspection modes are alternatives. A new model revision opens assembled. Changing the view preserves edits and downloads always use complete parts in their original positions.
+
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. A complete assembly yields the Rail and both Clamp halves.

@@ -59,7 +59,8 @@ export function partsPanel({viewer,download,t}) {
     add('stl',()=>download('part:'+id)).textContent = 'STL ↓';
     return line;
   }
-  el('showAll').onclick = ()=>{ hidden = []; selected = null; display(true); };
+  function showAll() { hidden = []; selected = null; display(true); }
+  el('showAll').onclick = showAll;
   el('isolateClamp').onclick = ()=>{
     selected = null;
     hidden = entries.filter(p=>p.owner!=='clamp').map(p=>p.id);
@@ -67,7 +68,7 @@ export function partsPanel({viewer,download,t}) {
   };
   el('clampZip').onclick = ()=>download('clamp');
   return {
-    pick,
+    pick,showAll,
     sync(plan,reset) {
       entries = plan.parts;
       const next = entries.map(p=>p.id);
