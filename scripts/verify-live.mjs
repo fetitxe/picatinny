@@ -41,8 +41,10 @@ try {
     await ready();
     assert.equal(page.url(),url+suffix);
     assert.equal(await page.locator('#viewport canvas').count(),1);
+    assert.equal(await page.textContent('[data-text=diagram]'),'Esquema sin escala');
     assert.equal(await page.getAttribute('[data-text=support]','href'),'https://ko-fi.com/fetitxe');
     await page.selectOption('#lang','en');
+    assert.equal(await page.textContent('[data-text=diagram]'),'Diagram not to scale');
     const state = await page.textContent('#analyticsState');
     await page.locator('summary[data-text=guide]').click();
     const download = async selector=>{

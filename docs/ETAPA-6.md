@@ -27,6 +27,8 @@ Las referencias cortas de pruebas corresponden a los archivos de [tests](../test
 
 ## Archivos y alcance dimensional
 
+Como control separado se repitió la [placa sintética](ETAPA-1.md) con 800 casos válidos y 200 rechazos previstos después del calentamiento. Los dos STL de control dieron 3 648 mm³ y 2 448 mm² en la relectura independiente. Se excluyen del recuento de producto de la tabla.
+
 Las cantidades incluyen las repeticiones de las descargas de los tres navegadores. La última columna corresponde al control adicional de autointersecciones sobre modelos generados por Node.
 
 | Muestra | STL releídos | ZIP releídos | STL en Blender |
@@ -49,6 +51,14 @@ La alternancia ES/EN conservó ejes, vista, STL, ZIP, JSON y borrador conflictiv
 
 Estos ensayos no prueban recepción real en Umami. Sin identificador propio configurado, la versión pública funciona con las métricas desactivadas.
 
+## Comprobación en GitHub Pages
+
+En la primera publicación de la [revisión 62319ee](https://github.com/fetitxe/picatinny/commit/62319ee4742f52ba02b10f0ec37c3cb499f7b297) se completaron la [validación en Linux](https://github.com/fetitxe/picatinny/actions/runs/50346316075) y el [despliegue manual](https://github.com/fetitxe/picatinny/actions/runs/50346359816). En Chrome se abrió el [sitio](https://fetitxe.github.io/picatinny/) en dos contextos limpios, con y sin la exclusión por URL. En cada uno se observaron respuestas HTTP 200 para la página, la marca, el CSS, el JavaScript, el worker y el módulo WASM con tipo application/wasm. Se descargó y volvió a abrir el proyecto v4 de la guía.
+
+El ZIP generado en ambos contextos coincidió byte a byte con la muestra local de Chrome. Su SHA-256 fue `c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665`. La interfaz indicó métricas desactivadas y no se observaron intentos de envío. GitHub confirmó el patrocinio habilitado y el enlace de Ko-fi del proyecto. El enlace directo también figura en la página y el README.
+
+Se comprobó además en la vista pública del [repositorio](https://github.com/fetitxe/picatinny) que aparecen el botón Sponsor y la sección Sponsor this project, con destino [ko-fi.com/fetitxe](https://ko-fi.com/fetitxe). La comprobación de la web puede repetirse después de cada compilación pública. Las mediciones y los eventos interceptados se conservan únicamente como evidencias locales de pruebas.
+
 ## Reproducción
 
 Con Node 24, Chrome, Edge y los requisitos de Python y Blender descritos en la [etapa 5](ETAPA-5.md), ejecutar desde la raíz en PowerShell. WebKit es el motor de prueba de Playwright.
@@ -56,6 +66,8 @@ Con Node 24, Chrome, Edge y los requisitos de Python y Blender descritos en la [
 ```powershell
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
+npm run verify:plate
+python scripts/check_stl.py
 npm run verify:rail
 npm run verify:fixings
 npm run verify:assembly
