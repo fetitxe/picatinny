@@ -37,6 +37,10 @@ if __name__ == "__main__":
         root = Path("artifacts/p1-6/controls")
         files = sorted(root.glob("*.stl"))
         count = 2
+    elif "tripart" in sys.argv:
+        root = Path("artifacts/p1-8")
+        files = sorted((root / "chrome").glob("*.stl"))
+        count = 17
     elif "tube" in sys.argv:
         root = Path("artifacts/p1-7")
         files = sorted((root / "chrome").glob("*.stl"))
@@ -60,7 +64,18 @@ if __name__ == "__main__":
         found = crossings(*read(path))
         if found:
             failed[str(path.relative_to(root))] = len(found)
-    if any(option in sys.argv for option in ("auxiliary", "lugs", "faces", "tube")):
+    if "tripart" in sys.argv:
+        for prefix in ("solo_", "mixed_", "mounted_", "picatinny_"):
+            clamp = [p for p in files if p.stem.startswith(prefix+"clamp_")]
+            if len(clamp) != 3:
+                raise ValueError(prefix)
+            for i, path in enumerate(clamp):
+                tree = BVHTree.FromPolygons(*read(path), all_triangles=True, epsilon=0.00001)
+                for other in clamp[:i]:
+                    target = BVHTree.FromPolygons(*read(other), all_triangles=True, epsilon=0.00001)
+                    if tree.overlap(target):
+                        failed[path.name + " / " + other.name] = "intersection"
+    if any(option in sys.argv for option in ("auxiliary", "lugs", "faces", "tube", "tripart")):
         trees = {p.stem: BVHTree.FromPolygons(*read(p), all_triangles=True, epsilon=0.00001)
                  for p in files if p.stem.startswith("picatinny_")}
         for name, tree in trees.items():

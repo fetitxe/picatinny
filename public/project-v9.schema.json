@@ -1,0 +1,57 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Picatinny · Mordaza tripartida continua · v9",
+  "description":"UTF-8, hasta 65536 bytes. La división de la bipartida se conserva en la definición. Las referencias pendientes indican la cara de origen de cada posición manual.",
+  "type":"object","additionalProperties":false,
+  "required":["product","schema","reference","rules","catalog","unit","definition","tripart"],
+  "properties":{
+    "product":{"const":"alpha-tactical.picatinny"},
+    "schema":{"const":9},
+    "reference":{"const":"mil-std-1913-1995-cn1-1999"},
+    "rules":{"const":"tripart-1"},
+    "catalog":{"const":"civil-7"},
+    "unit":{"const":"mm"},
+    "definition":{
+      "type":"object",
+      "oneOf":[
+        {"$ref":"assembly-v3.schema.json"},
+        {"$ref":"project-v4.schema.json"},
+        {"$ref":"project-v5.schema.json"},
+        {"$ref":"project-v6.schema.json"},
+        {"$ref":"project-v7.schema.json"},
+        {"$ref":"project-v8.schema.json"}
+      ],
+      "anyOf":[
+        {"$ref":"#/$defs/withClamp"},
+        {"required":["definition"],"properties":{"definition":{"$ref":"#/$defs/withClamp"}}}
+      ]
+    },
+    "tripart":{
+      "type":"object","additionalProperties":false,"required":["active","pending"],
+      "properties":{
+        "active":{"type":"boolean"},
+        "pending":{
+          "type":"array","maxItems":48,"uniqueItems":true,
+          "items":{
+            "type":"object","additionalProperties":false,"required":["kind","id","side"],
+            "properties":{
+              "kind":{"enum":["tape","magnet","pinlock"]},
+              "id":{"$ref":"project-v4.schema.json#/$defs/item/properties/id"},
+              "side":{"enum":[-1,0,1]}
+            }
+          }
+        }
+      },
+      "anyOf":[{"properties":{"active":{"const":true}}},{"properties":{"pending":{"type":"array","minItems":1}}}]
+    }
+  },
+  "$defs":{
+    "withClamp":{
+      "type":"object",
+      "anyOf":[
+        {"required":["clamp"],"properties":{"clamp":{}}},
+        {"required":["support"],"properties":{"support":{"type":"object","required":["clamp"],"properties":{"clamp":{}}}}}
+      ]
+    }
+  }
+}

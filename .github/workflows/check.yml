@@ -28,3 +28,4 @@ jobs:
       - run: npm run verify:lugs
       - run: npm run verify:faces
       - run: npm run verify:tube
+      - run: npm run verify:tripart

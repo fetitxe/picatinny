@@ -75,14 +75,21 @@ export async function readLibrary(file) {
   return parseLibrary(text);
 }
 
+// Unwrap only the documented layers, after the corresponding reader has
+// validated the file. A tube can in turn contain pockets, lugs and stops.
+export function features(project) {
+  const support = project.schema===9 ? project.definition : project;
+  return {base:support.definition??support,tube:support.tube};
+}
+
 export function supportType(project) {
-  const definition = project.definition ?? project;
+  const {base:definition} = features(project);
   const {rail,clamp} = definition.support ?? definition;
   return clamp ? (rail?'assembly':'clamp') : 'rail';
 }
 
 export function matchesEntry({project,title,tags},term,scope) {
-  const type = scope==='aux' && (project.definition??project).auxiliaries ? 'aux' : supportType(project);
+  const type = scope==='aux' && features(project).base.auxiliaries ? 'aux' : supportType(project);
   const query = lower(term.trim());
   return (!scope || scope===type) && [title,...tags].some(text=>lower(text).includes(query));
 }

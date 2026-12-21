@@ -1,6 +1,6 @@
 import { examples } from './generated/examples.js';
 import { parseDesign, serializeDesign } from './project.js';
-import { libraryLimits, matchesEntry, putEntry, readLibrary, serializeLibrary, supportType } from './library.js';
+import { libraryLimits, matchesEntry, putEntry, readLibrary, serializeLibrary, supportType, features } from './library.js';
 
 const el = id=>document.getElementById(id);
 function node(type,text,css) {
@@ -59,10 +59,10 @@ export function libraryDialog({t,download,open,current,onShow}) {
   function entryCard(entry) {
     const {title,tags,project,id} = entry;
     const card = node('article'), info = node('div'), actions = node('div',null,'lib-row-actions');
-    const base = project.definition??project;
+    const {base,tube} = features(project);
     const label = t(supportType(project))+(base.active?' · '+t('lugs'):'')+(base.faces?' · '+t('faceOptions'):'')+
-      (project.tube?.enabled?' · '+t('tubeEnabled'):'')+(project.tube?.band?' · '+t('tubeBand'):'')+
-      (base.auxiliaries?' · '+t('aux'):'');
+      (tube?.enabled?' · '+t('tubeEnabled'):'')+(tube?.band?' · '+t('tubeBand'):'')+
+      (project.tripart?.active?' · '+t('tripartite'):'')+(base.auxiliaries?' · '+t('aux'):'');
     card.dataset.id = id;
     info.append(node('p',label+' · v'+project.schema,'eyebrow'),node('h3',title));
     if (tags.length) {

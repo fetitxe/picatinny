@@ -1,15 +1,16 @@
-import { closure as c, resolveDesign, crossSections } from './assembly.js';
+import { closure as c, resolveDesign, crossSections, clampSections } from './assembly.js';
+import { shoulder,faceSide } from './tripart.js';
 import { toMM, topWidth } from './reference.js';
 import { generateRail } from './rail-geometry.js';
 import { stop, stopSection } from './auxiliary.js';
 import { inspectMesh } from './mesh.js';
 import { modelStats } from './exports.js';
-import { checkModel, meshBudget } from './inventory.js';
+import { checkModel, meshBudget, bodiesFor } from './inventory.js';
 import { loss, channels, cuttersFor } from './cuts.js';
 import { bridgeSpec, tubeSection } from './tube.js';
 
 function halfSurface(spec,side) {
-  return {...spec,cuts:spec.cuts.filter(p=>Math.sign(p.y-spec.seam)===side),
+  return {...spec,cuts:spec.cuts.filter(p=>faceSide(spec,p.y)===side),
     corners:spec.corners.filter(p=>p.side===side)};
 }
 
@@ -51,14 +52,23 @@ const above = integrals(bore).area-below.area;
 
 export function controlHalf(spec,index,x) {
   const side = index===0?-1:1;
-  const edge = spec.split+side*c.gap/2;
+  const stepped = spec.tripart?.active;
+  const edge = stepped ? side*shoulder.lower : spec.split+side*c.gap/2;
   const span = spec.width/2;
   // Below the datum the cavity wall follows |Y| = topWidth/2 + relief − Z.
   const removed = above*(c.seat-side*edge) + below.area*(c.seat-toMM(topWidth)/2-c.relief)
     + below.moment + integrals(pockets[index]).area*(span-c.seat);
-  const gross = integrals(crossSections(spec)[index]).area*spec.length;
-  return {min:[x-spec.length/2,side<0?-span:edge,spec.bottom],
-    max:[x+spec.length/2,side<0?edge:span,spec.top],volume:gross-removed-loss(halfSurface(spec,side))};
+  const inner = stepped ? side*shoulder.upper : edge;
+  const gross = integrals(stepped?clampSections(spec)[2*index]:crossSections(spec)[index]).area*spec.length;
+  return {min:[x-spec.length/2,side<0?-span:inner,spec.bottom],
+    max:[x+spec.length/2,side<0?inner:span,spec.top],volume:gross-removed-loss(halfSurface(spec,side))};
+}
+
+function controlCenter(spec,x) {
+  const {foot,neck,ledge} = shoulder;
+  const gross = 2*spec.length*(foot*ledge+neck*(spec.top-ledge));
+  return {min:[x-spec.length/2,-foot,0],max:[x+spec.length/2,foot,spec.top],
+    volume:gross-2*foot*above-loss(halfSurface(spec,0))};
 }
 
 export function controlStop(x) {
@@ -116,27 +126,35 @@ function withSolids({Manifold},x,generate) {
 
 function clampParts(wasm,spec,x,rail,charge) {
   return withSolids(wasm,x,({Manifold,own,alongX,alongY,separate})=>{
+    const stepped = spec.tripart?.active;
     const end = spec.width/2+1;
     const through = alongY(bore,-end,end);
     const seats = [alongY(pockets[0],-end,-c.seat),alongY(pockets[1],c.seat,end)];
-    const halves = crossSections(spec).map((section,i)=>{
+    const entries = bodiesFor(spec);
+    const bodies = clampSections(spec).map((section,i)=>{
+      const {side} = entries[i];
       const body = alongX(section,x-spec.length/2,x+spec.length/2);
-      const tools = cuttersFor(Manifold,own,halfSurface(spec,i?1:-1),spec.top,x);
-      return own(Manifold.difference([body,through,seats[i],...tools]));
+      const tools = cuttersFor(Manifold,own,halfSurface(spec,side),spec.top,x);
+      if (side) tools.unshift(seats[side<0?0:1]);
+      return own(Manifold.difference([body,through,...tools]));
     });
-    const meshes = halves.map((half,i)=>verifySolid(half,i?'clamp_b':'clamp_a',controlHalf(spec,i,x),
-      1+channels(halfSurface(spec,i?1:-1)),charge));
-    separate(halves[0],halves[1]);
+    const meshes = bodies.map((body,i)=>{
+      const {id,side} = entries[i];
+      for (let j=0;j<i;j++) separate(body,bodies[j]);
+      const expected = side ? controlHalf(spec,side<0?0:1,x) : controlCenter(spec,x);
+      return verifySolid(body,id,expected,Math.abs(side)+channels(halfSurface(spec,side)),charge);
+    });
     // Nominal hardware envelopes and direct outside insertion paths. Keep them
     // out of the part inventory and the STL files.
-    const shaft = alongY(circle(c.diameter/2,c.z),-c.seat,c.length-c.seat);
-    const headPath = alongY(circle(c.head/2,c.z),-end,-c.seat);
-    const nutPath = alongY(hexagon(c.nutFlats,c.z),c.seat,end);
-    for (const half of halves) {
-      for (const hardware of [shaft,headPath,nutPath]) separate(half,hardware);
-      if (rail) separate(half,rail);
+    const reach = stepped ? end+c.length+c.headHeight : end;
+    const shaft = alongY(circle(c.diameter/2,c.z),stepped?-reach:-c.seat,c.length-c.seat);
+    const headPath = alongY(circle(c.head/2,c.z),-reach,-c.seat);
+    const nutPath = alongY(hexagon(c.nutFlats,c.z),c.seat,reach);
+    for (const body of bodies) {
+      for (const hardware of [shaft,headPath,nutPath]) separate(body,hardware);
+      if (rail) separate(body,rail);
     }
-    if (rail) for (const envelope of [through,headPath,nutPath]) separate(rail,envelope);
+    if (rail) for (const envelope of [through,headPath,nutPath,...(stepped?[shaft]:[])]) separate(rail,envelope);
     return meshes;
   });
 }

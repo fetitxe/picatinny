@@ -12,6 +12,7 @@
 #clampFields .input:has(#clampLength) { min-width:0 }
 #clampFields label:first-child { grid-column:1/-1 }
 #splitFields { align-items:end }
+.point button[id$="-assign"] { width:100%; margin-top:8px; padding:7px; color:#644019; background:#fff0d9; border:1px solid #d5ac71; font-size:13px }
 #resetSplit, .parts button { background:#eef1e8; color:#45582f; font-size:12.5px; padding:8px 10px; min-height:32px; border-radius:6px }
 #resetSplit { height:39px }
 #splitDiagram { display:block; margin-top:12px; background:#f2f4ef; border-radius:9px; width:100%; max-height:190px }

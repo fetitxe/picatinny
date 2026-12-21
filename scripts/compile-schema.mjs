@@ -22,6 +22,11 @@ for (const version of [1,2,3,4]) {
   await generate('validateFaces.js',standaloneCode(ajv,ajv.compile({$defs,...properties.faces})));
   const tube = await load('project-v8.schema.json');
   await generate('validateTube.js',standaloneCode(ajv,ajv.compile(tube.properties.tube)));
+  const tripart = await load('project-v9.schema.json');
+  // The reader rejects duplicate (group, id) pairs even across different
+  // sides. Avoid Ajv's CommonJS-only helper for uniqueItems on objects.
+  delete tripart.properties.tripart.properties.pending.uniqueItems;
+  await generate('validateTripart.js',standaloneCode(ajv,ajv.compile(tripart.properties.tripart)));
 }
 
 // Embed only the four published examples. Opening a copy needs no file request.

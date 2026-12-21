@@ -6,7 +6,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**En desarrollo local · P1.7 · 0.13.0.** El Raíl permite un [asiento cóncavo y una abrazadera desmontable para tubo](docs/ETAPA-P1-7.md). La cara inferior del Raíl y la superior de cada mitad de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación ARRI para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
+**En desarrollo local · P1.8 · 0.14.0.** La [Mordaza tripartida continua](docs/ETAPA-P1-8.md) añade un cuerpo central y dos laterales. La bipartida sigue siendo la opción inicial. El Raíl permite un [asiento cóncavo y una abrazadera desmontable para tubo](docs/ETAPA-P1-7.md). La cara inferior del Raíl y las caras superiores de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación ARRI para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](https://fetitxe.github.io/picatinny/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
@@ -30,6 +30,15 @@ En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.
 ## Probar la Mordaza y el conjunto
 
 Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** hace visibles todas las piezas y mantiene el modo de inspección. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
+
+### Probar la Mordaza tripartida en la versión local
+
+1. En **Mordaza → División transversal**, selecciona **Tripartida** y acepta la copia v9. La división de la bipartida queda guardada. El esquema identifica A en −Y, C en el centro y B en +Y.
+2. En **Explosionada** se separan los laterales y C sigue centrado. Vuelve a **Montada** y activa **Sección → X** en la posición que indique el montaje. Con seis ranuras y las medidas iniciales, introduce −5,0038 mm. En **Perfil** se ve el canal abierto bajo C. La cabeza entra por A y la tuerca se sustituye por B tras retirar el tornillo.
+3. En **Cara superior de la Mordaza**, añade un imán y establece una sola posición. Si un apoyo personalizado pierde su cara, pulsa el diagnóstico y revisa la pieza de destino. Puedes asignarlo, modificar Y o regenerar todo ese grupo. Si atraviesa una junta, primero coloca el apoyo en una sola pieza.
+4. Comprueba los tres STL del ZIP de la Mordaza. Añadir el Raíl inicial produce cuatro archivos en el conjunto. Si necesitas el estado exacto anterior a todos tus cambios, usa **Volver al original** mientras la copia siga abierta.
+
+El [estudio de la sección y el acceso](docs/P1-8-ESTUDIO.md) explica los márgenes y las limitaciones de estas comprobaciones digitales.
 
 ### Probar la base curva en la versión local
 
@@ -82,7 +91,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 ## Guardar y verificar
 
-**Guardar JSON** conserva la configuración y los conflictos representables. Los ajustes de tubo usan [v8](public/project-v8.schema.json) aunque desactives la curva. **Quitar ajustes de tubo** pide confirmación y recupera el formato de los demás elementos. Sin esos ajustes, los alojamientos de cara usan [v7](public/project-v7.schema.json), también en la biblioteca. Al quitar el último, el formato vuelve al correspondiente al resto del proyecto. Las orejetas activas o guardadas usan [v6](public/project-v6.schema.json), los topes sin orejetas [v5](public/project-v5.schema.json) y los soportes nuevos sin esas opciones [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** conserva la configuración y los conflictos representables. La tripartida y las asignaciones pendientes usan [v9](public/project-v9.schema.json). Al volver a la bipartida sin asignaciones pendientes se recupera la versión de las opciones restantes. Los ajustes de tubo usan [v8](public/project-v8.schema.json) aunque desactives la curva. **Quitar ajustes de tubo** pide confirmación y recupera el formato de los demás elementos. Sin esos ajustes, los alojamientos de cara usan [v7](public/project-v7.schema.json), también en la biblioteca. Al quitar el último, el formato vuelve al correspondiente al resto del proyecto. Las orejetas activas o guardadas usan [v6](public/project-v6.schema.json), los topes sin orejetas [v5](public/project-v5.schema.json) y los soportes nuevos sin esas opciones [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -109,6 +118,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Orejetas y superficies útiles de P1.5](docs/ETAPA-P1-5.md) · prueba P1-F, control del contorno, JSON v6 y resultados de `npm run verify:lugs`.
 - [Alojamientos de cara de P1.6](docs/ETAPA-P1-6.md) · prueba P1-G, preparación de mecanizado, JSON v7 y resultados de `npm run verify:faces`.
 - [Superficie cilíndrica y abrazadera de P1.7](docs/ETAPA-P1-7.md) · prueba P1-H, sección, contraparte, JSON v8 y resultados de `npm run verify:tube`.
+- [Mordaza tripartida continua de P1.8](docs/ETAPA-P1-8.md) · prueba P1-I, cierre, cambio de cara, JSON v9 y resultados de `npm run verify:tripart`.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias

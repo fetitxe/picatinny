@@ -2,6 +2,7 @@ import { toMM, SCALE } from './reference.js';
 import { padMargin } from './lugs.js';
 import { faceMargins, facePositions } from './face-layout.js';
 import { isFace, faceFloor } from './face-catalog.js';
+import { clearPending, faceSide, lipConflict } from './tripart.js';
 import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
@@ -50,7 +51,7 @@ function distance(spec,a,b) {
 }
 function fits(spec,p,others) {
   const {edge,profile} = margins(spec,p);
-  return !short(edge) && !short(profile) && !obstructs(spec,p) &&
+  return !short(edge) && !short(profile) && !obstructs(spec,p) && !lipConflict(spec,p,faceFloor) &&
     !tubeConflict(spec.tube,reserve(spec,p)) && others.every(q=>!short(distance(spec,p,q)));
 }
 
@@ -201,6 +202,29 @@ export function changeSupport(previous,next) {
   return { ...next,blocks };
 }
 
+// A change of architecture is not a request to re-place existing groups.
+// Side A/B keep their correspondence. A central face is a different target.
+export function switchLayout(draft,active) {
+  if (!!draft.tripart?.active===active) return draft;
+  const {tripart,...rest} = draft;
+  const pending = [];
+  const before = {tripart,seam:toMM(ticks(draft.split))};
+  const after = {...before,tripart:{active}};
+  for (const block of draft.blocks??[]) {
+    const {kind} = block;
+    if (block.mode!=='manual' || !isFace(kind)) continue;
+    for (const {id,y} of block.items) {
+      if (tripart?.pending.some(p=>p.kind===kind && p.id===id)) continue;
+      const pos = toMM(ticks(y));
+      const side = faceSide(before,pos);
+      // On the old split itself there was no valid face to begin with.
+      if (active && !side) continue;
+      if (!side || side!==faceSide(after,pos)) pending.push({kind,id,side});
+    }
+  }
+  return active || pending.length ? {...rest,tripart:{active,pending}} : rest;
+}
+
 export function addBlock(draft,kind) {
   if (!isFace(kind) && (isClamp(draft) || !classicKinds.includes(kind))) draft = currentSupport(draft);
   const blocks = draft.blocks || [];
@@ -210,7 +234,7 @@ export function addBlock(draft,kind) {
 export function removeBlock(draft,kind) {
   const {blocks,...rail} = draft;
   const rest = blocks.filter(b=>b.kind!==kind);
-  return rest.length ? {...rail,blocks:rest} : rail;
+  return clearPending(rest.length ? {...rail,blocks:rest} : rail,kind);
 }
 export function changeGeneral(draft,kind,changes) {
   const block = { ...draft.blocks.find(b=>b.kind===kind),...changes };
@@ -220,7 +244,16 @@ export function changeGeneral(draft,kind,changes) {
 export function changeItem(draft,kind,id,changes) {
   const block = draft.blocks.find(b=>b.kind===kind);
   const items = block.items.map(i=>i.id===id?{...i,...changes}:i);
-  return replace(draft,{ ...block,mode:'manual',items });
+  let next = replace(draft,{ ...block,mode:'manual',items });
+  if ('y' in changes) {
+    const pos = ticks(changes.y), spec = surface(next);
+    const old = next.tripart?.pending.find(p=>p.kind===kind && p.id===id);
+    if (old && spec && pos!==null && old.side!==0 && faceSide(spec,toMM(pos))===old.side) {
+      const cut = readCuts(next.blocks.find(b=>b.kind===kind),spec).find(p=>p.id===id);
+      if (cut && !short(faceMargins(spec,cut).profile)) next = clearPending(next,kind,id);
+    }
+  }
+  return next;
 }
 export function appendItem(draft,kind) {
   const block = draft.blocks.find(b=>b.kind===kind);
@@ -245,7 +278,7 @@ export function regeneration(draft,kind,excluded) {
     return { error:'checkInputs' };
   const clean = generate({...spec,excluded},block,others);
   if (!clean.items.length) return { error:'noSpace' };
-  return { candidate:replace(draft,clean) };
+  return { candidate:clearPending(replace(draft,clean),kind) };
 }
 
 export function resolveProject(draft) {
@@ -283,6 +316,9 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
     for (const [index,p] of cuts.entries()) {
       const {kind,id} = p;
       const element = {kind,id,field:kind+'-'+id+'-x'};
+      if (draft.tripart?.pending.some(r=>r.kind===kind && r.id===id))
+        errors.push({...element,field:kind+'-'+id+'-assign',code:'pendingFace'});
+      if (lipConflict(spec,p,faceFloor)) errors.push({...element,field:kind+'-'+id+'-y',code:'lipConflict'});
       const {edge,profile,pad} = margins(spec,p);
       const blocked = tubeConflict(spec.tube,reserve(spec,p));
       if (blocked) errors.push({...element,field:kind+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});

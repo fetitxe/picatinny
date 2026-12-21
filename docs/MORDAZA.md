@@ -1,6 +1,6 @@
 # Mordaza y conjunto · Picatinny 0.4.0
 
-Este documento describe la etapa 4. La [etapa 5](CATALOGO.md) añade las fijaciones del objeto, el acabado, el ajuste opcional y el formato v4.
+Este documento describe la bipartida de la etapa 4. La [tripartida continua de P1.8](ETAPA-P1-8.md) comparte las referencias de tornillería con controles propios de acceso, secciones y cambios de cara. La [etapa 5](CATALOGO.md) añade las fijaciones del objeto, el acabado, el ajuste opcional y el formato v4.
 
 ## Primer recorrido
 

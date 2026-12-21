@@ -254,7 +254,7 @@ try {
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:9}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:10}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
   report.tests.push('v8 library, filtering and unknown version');

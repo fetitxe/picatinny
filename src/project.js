@@ -3,6 +3,8 @@ import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
 import validateCurrent from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
+import validateTripart from './generated/validateTripart.js';
+import { consistentTargets } from './tripart.js';
 import validateFaces from './generated/validateFaces.js';
 import { hasFaces, isFace } from './face-catalog.js';
 import { hasFinish, currentSupport } from './operations.js';
@@ -23,6 +25,7 @@ const latest = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
 const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
 const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
 const withTube = { ...header,schema:8,rules:'tube-1',catalog:'civil-6' };
+const withTripart = { ...header,schema:9,rules:'tripart-1',catalog:'civil-7' };
 const withFaces = { ...header,schema:7,rules:'faces-1',catalog:'civil-5' };
 
 export const newDesign = ()=>({rail:currentSupport(blank())});
@@ -80,7 +83,7 @@ function printable(data) {
   const encoder = new TextEncoder();
   const text = JSON.stringify(data,null,2)+'\n';
   if (encoder.encode(text).length<=byteLimit) return text;
-  if (data.schema!==7 && data.schema!==8) return null;
+  if (![7,8,9].includes(data.schema)) return null;
   const compact = JSON.stringify(data)+'\n';
   return encoder.encode(compact).length<=byteLimit ? compact : null;
 }
@@ -213,6 +216,12 @@ function readTube(file) {
 }
 
 function designFile(design) {
+  if (design.clamp && Object.hasOwn(design.clamp,'tripart')) {
+    const {tripart,...clamp} = design.clamp;
+    if (!validateTripart(tripart) || !consistentTargets(clamp,tripart)) return null;
+    const definition = designFile({...design,clamp});
+    return definition ? {...withTripart,definition,tripart} : null;
+  }
   if (design.rail && Object.hasOwn(design.rail,'tube')) {
     const {tube,...rail} = design.rail;
     if (!tube) return null;
@@ -260,6 +269,15 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===9) {
+    const {definition,tripart,...meta} = file;
+    if (['reference','rules','catalog'].some(k=>meta[k]!==withTripart[k])) throw new Error('version');
+    if (Object.keys(meta).length!==Object.keys(withTripart).length || meta.unit!=='mm' ||
+        ![3,4,5,6,7,8].includes(definition?.schema) || !validateTripart(tripart)) throw new Error('invalidFile');
+    const body = parseDesign(JSON.stringify(definition));
+    if (!body.clamp || !consistentTargets(body.clamp,tripart)) throw new Error('invalidFile');
+    return {...body,clamp:{...body.clamp,tripart}};
+  }
   if (file.schema===8) return readTube(file);
   if (file.schema===7) return readFaces(file);
   if (file.schema===6) {

@@ -7,8 +7,9 @@ import { inspectionTools } from './inspection.js';
 import { libraryDialog } from './library-dialog.js';
 import { labels } from './rail-strings.js';
 import { blank, editBody, limits } from './rail.js';
-import { changeSupport } from './fixings.js';
-import { defaultClamp, resolveDesign, splitLimit, crossSections } from './assembly.js';
+import { changeSupport,switchLayout } from './fixings.js';
+import { defaultClamp, resolveDesign, splitLimit, clampSections } from './assembly.js';
+import { bodiesFor } from './inventory.js';
 import { fixingEditor } from './fixing-editor.js';
 import { toMM, section } from './reference.js';
 import { currentSupport, hasFinish } from './operations.js';
@@ -116,28 +117,49 @@ for (const key of clampKeys) {
   field.onblur = ()=>{ field.value = displayed(field.value); };
 }
 el('resetSplit').onclick = ()=>changeClamp(changeSupport(design.clamp,{...design.clamp,split:'0'}));
+el('bipartite').onchange = ()=>changeClamp(switchLayout(design.clamp,false));
+el('tripartite').onchange = ()=>{
+  if (resolution.errors.some(issue=>issue.field==='split')) {
+    el('bipartite').checked = true;
+    el('split').focus();
+    return;
+  }
+  if (!design.clamp.tripart && !startCopy('tripart')) {
+    el('bipartite').checked = true;
+    el('bipartite').focus();
+    return;
+  }
+  changeClamp(switchLayout(design.clamp,true));
+};
 function presentClamp() {
+  const active = !!design.clamp.tripart?.active;
+  el('tripartite').checked = active;
+  el('bipartite').checked = !active;
+  el('splitFields').hidden = active;
+  el('boltHint').textContent = t(active?'tripartBolt':'boltHint');
   for (const key of clampKeys) {
     const field = el(key);
     field.removeAttribute('aria-invalid');
     field.setAttribute('aria-label',t(key));
     if (document.activeElement!==field) field.value = displayed(design.clamp[key]);
   }
-  el('splitHint').textContent = t('splitHint').replace('{min}',fmt(-splitLimit)).replace('{max}',fmt(splitLimit));
+  el('splitHint').textContent = active ? t('tripartHint').replace('{split}',displayed(design.clamp.split)) :
+    t('splitHint').replace('{min}',fmt(-splitLimit)).replace('{max}',fmt(splitLimit));
   const svg = el('splitDiagram');
   svg.replaceChildren();
-  svg.setAttribute('aria-label',t('splitDiagram'));
+  svg.setAttribute('aria-label',t(active?'tripartDiagram':'splitDiagram'));
   const c = resolution.clamp;
   objectFixings.render({spec:c?.cuts?c:null,errors:resolution.errors.filter(e=>e.component==='clamp')});
   if (!c) return;
   const scale = Math.min(290/c.width,126/c.height);
   const X = y=>160+y*scale, Y = z=>79+((c.top+c.bottom)/2-z)*scale;
-  const colors = ['#d9aa79','#9abcca'];
-  svg.innerHTML = crossSections(c).map((points,i)=>
-    '<polygon stroke="#475345" stroke-width="1" fill="'+colors[i]+'" points="'+
+  const entries = bodiesFor(c);
+  svg.innerHTML = clampSections(c).map((points,i)=>
+    '<polygon stroke="#475345" stroke-width="1" fill="#'+entries[i].color.toString(16)+'" points="'+
     points.map(([y,z])=>X(y)+','+Y(z)).join(' ')+'"/>'+
-    '<text x="'+X((i?1:-1)*c.width*.36)+'" y="'+(Y(c.top)+14)+'">'+(i?'B':'A')+'</text>').join('')+
-    '<path d="M160 4V154" stroke="#516448" stroke-dasharray="3 3"/>';
+    '<text x="'+X(entries[i].side*c.width*.36)+'" y="'+(Y(c.top)+14)+'">'+
+    (entries[i].side<0?'A':entries[i].side?'B':'C')+'</text>').join('')+
+    (active?'':'<path d="M160 4V154" stroke="#516448" stroke-dasharray="3 3"/>');
 }
 el('stopOptions').innerHTML = sides.map(side=>{
   const id = 'stop_'+side;
@@ -145,6 +167,7 @@ el('stopOptions').innerHTML = sides.map(side=>{
     '_info"></button><p class="hint" id="'+id+'_info"></p></section>';
 }).join('');
 function startCopy(key) {
+  if (design.clamp?.tripart) return true;
   if (!confirm(t(key+(original?'CopyConfirm':'Confirm')))) return false;
   if (!original) original = {design,dirty,context};
   return true;

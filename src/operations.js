@@ -34,7 +34,8 @@ export function surface(draft) {
   if (!dims.every(n=>n>0)) return;
   const [length,width,thickness] = dims.map(toMM);
   return {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
-    seam:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
+    ...(draft.tripart?{tripart:draft.tripart}:{}),
+    seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
 }
 
 export function footprint(block,angle,delta=0,upper=false) {

@@ -146,8 +146,12 @@
             <div class="pair" id="clampFields"></div>
             <p class="hint" data-text="clampHint"></p>
           </fieldset>
-          <fieldset>
-            <legend data-text="division"></legend>
+          <fieldset id="architecture">
+            <legend data-text="architecture"></legend>
+            <div class="segments">
+              <label><input id="bipartite" type="radio" name="architecture" checked><span data-text="bipartite"></span></label>
+              <label><input id="tripartite" type="radio" name="architecture"><span data-text="tripartite"></span></label>
+            </div>
             <div class="pair" id="splitFields"></div>
             <p class="hint" id="splitHint"></p>
             <svg id="splitDiagram" viewBox="0 0 320 158" role="img"></svg>
@@ -155,7 +159,7 @@
           <fieldset id="closure">
             <legend data-text="closure"></legend>
             <p class="hardware" data-text="bolt"></p>
-            <p class="hint" data-text="boltHint"></p>
+            <p class="hint" id="boltHint"></p>
             <p class="hint" data-text="weaver"></p>
           </fieldset>
           <fieldset id="obj-fixings" class="fixings">
@@ -298,6 +302,7 @@
         <p data-text="tubeLimits"></p><p data-text="tubeHint"></p>
         <h3 data-text="tubeBand"></h3><p data-text="tubeFit"></p><p data-text="tubeFile"></p>
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
+        <h3 data-text="tripartite"></h3><p data-text="tripartGuide"></p><p data-text="tripartFile"></p>
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
         <h3 data-text="slidingStop"></h3><p data-text="stopInstructions"></p>
@@ -328,6 +333,7 @@
         <a href="./project-v6.schema.json" data-text="schemaLugs" download></a>
         <a href="./project-v7.schema.json" data-text="schemaFaces" download></a>
         <a href="./project-v8.schema.json" data-text="schemaTube" download></a>
+        <a href="./project-v9.schema.json" data-text="schemaTripart" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>

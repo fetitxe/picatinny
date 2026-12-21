@@ -12,6 +12,12 @@ const clampBodies = [
   {id:'clamp_a',owner:'clamp',role:'half',side:-1,label:'clamp_a',header:'civil clamp A',color:0xd9aa79},
   {id:'clamp_b',owner:'clamp',role:'half',side:1,label:'clamp_b',header:'civil clamp B',color:0x9abcca},
 ];
+const tripartBodies = [
+  {id:'clamp_left',owner:'clamp',role:'jaw',side:-1,label:'clamp_left',header:'civil clamp left',color:0xd9aa79},
+  {id:'clamp_center',owner:'clamp',role:'center',side:0,label:'clamp_center',header:'civil clamp center',color:0xa8bc82},
+  {id:'clamp_right',owner:'clamp',role:'jaw',side:1,label:'clamp_right',header:'civil clamp right',color:0x9abcca},
+];
+export const bodiesFor = clamp=>clamp.tripart?.active ? tripartBodies : clampBodies;
 
 export function createInventory(entries) {
   if (!Array.isArray(entries) || !entries.length || entries.length>limits.parts) throw new Error('archive');
@@ -41,7 +47,7 @@ export function projectInventory(design,mountX=0) {
   if (rail) entries.push(railBody);
   if (rail?.tube?.band) entries.push({id:'tube_bridge',owner:'rail',role:'bridge',side:0,
     label:'tubeBridge',header:'civil tube saddle',color:0x79a9a0,origin:[toMM(ticks(rail.tube.x)??0),0,0]});
-  if (clamp) for (const body of clampBodies) entries.push({...body,origin:[mountX,0,0]});
+  if (clamp) for (const body of bodiesFor(clamp)) entries.push({...body,origin:[mountX,0,0]});
   for (const {id,side,x} of requestedStops(design)) {
     entries.push({id,owner:'aux',role:'stop',side:side==='left'?-1:1,label:id,
       header:'civil stop '+side,color:side==='left'?0xe08e55:0xd77969,origin:[x,0,0]});

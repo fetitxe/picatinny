@@ -6,6 +6,8 @@ import { coreHalf } from './lugs.js';
 import { faceKinds, isFace, hasFaces } from './face-catalog.js';
 import { floorRemaining } from './face-layout.js';
 import { bridgeLength } from './tube.js';
+import { clearPending,faceSide,shoulder } from './tripart.js';
+import { bodiesFor } from './inventory.js';
 
 import { adjustment, footprint, currentSupport, hasFinish, reserve, closureBand } from './operations.js';
 const node = (tag,parent,text,cls) => {
@@ -29,7 +31,7 @@ function drawMap(spec,errors,t,el) {
   svg.replaceChildren();
   if (!spec) return;
   const faces = spec.cuts.some(p=>p.face);
-  const legend = (faces ? t('faceMap')+(spec.onClamp?' '+t('seamMap'):'') : t(spec.onClamp?'objectMap':'mapHint'))+
+  const legend = (faces ? t('faceMap')+(spec.onClamp?' '+t(spec.tripart?.active?'tripartMap':'seamMap'):'') : t(spec.onClamp?'objectMap':'mapHint'))+
     (spec.tube?' '+t('tubeMap'):'');
   svg.setAttribute('aria-label',legend);
   el('layout').querySelector('.hint').textContent = legend;
@@ -58,9 +60,12 @@ function drawMap(spec,errors,t,el) {
     if (band) shape('rect',{x:X(x-bridgeLength/2),y:Y(span),width:bridgeLength*scale,height:2*span*scale},'tubeBand reserve');
   }
   shape('path',{d:'M8 '+Y(0)+'H312 M160 4V152'},'datum');
-  if (spec.onClamp && faces)
-    shape('rect',{x:X(-length/2),y:Y(spec.seam+spec.halfGap),width:length*scale,
-      height:2*spec.halfGap*scale},'seam');
+  if (spec.onClamp && faces) {
+    const gaps = spec.tripart?.active ? [[-shoulder.neck,shoulder.gap],[shoulder.upper,shoulder.gap]] :
+      [[spec.seam+spec.halfGap,2*spec.halfGap]];
+    for (const [y,gap] of gaps)
+      shape('rect',{x:X(-length/2),y:Y(y),width:length*scale,height:gap*scale},'seam');
+  }
   for (const c of cuts) {
     const bad = errors.some(e=>e.kind===c.kind && e.id===c.id || e.other===c.kind && e.otherId===c.id);
     const cls = bad?'bad':c.kind;
@@ -199,6 +204,12 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
       });
       const fields = node('div',row,undefined,'pair');
       const set = changes=>changeItem(current(),kind,item.id,changes);
+      if (prefix && isFace(kind)) {
+        button(row,anchor+'-assign','',()=>{
+          change(clearPending(current(),kind,item.id));
+          el(anchor+'-y').focus();
+        }).hidden = true;
+      }
       for (const key of ['x','y']) number(fields,anchor+'-'+key,key.toUpperCase(),v=>set({[key]:v}));
       if (rotates(kind)) select(fields,anchor+'-angle',t('angle'),[0,90],angle=>change(set({angle})));
       row.classList.toggle('removed',item.removed);
@@ -309,6 +320,15 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
       for (const prop of ['metric','count','angle','span','gap','travel']) if (prop in b) set(k+'-'+prop,b[prop]);
       for (const item of b.items) for (const axis of rotates(k)?['x','y','angle']:['x','y'])
         set(k+'-'+item.id+'-'+axis,item[axis]);
+      if (prefix && isFace(k)) for (const {id} of b.items) {
+        const assign = el(k+'-'+id+'-assign');
+        assign.removeAttribute('aria-invalid');
+        const cut = spec?.cuts.find(p=>p.kind===k && p.id===id);
+        const dest = cut && bodiesFor(spec).find(p=>p.side===faceSide(spec,cut.y));
+        assign.hidden = !errors.some(e=>e.kind===k && e.id===id && e.code==='pendingFace');
+        assign.disabled = !dest || errors.some(e=>e.kind===k && e.id===id && e.code==='faceSeam');
+        assign.textContent = t('assignFace')+' '+t(dest?.label??'upperFace');
+      }
       el(k+'-regenerate').removeAttribute('aria-invalid');
     }
     drawMap(blocks.length || spec?.base.pads || spec?.tube?.band ? spec : null,errors,t,el);
@@ -316,13 +336,14 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
   if (resetExample) el('sample').onclick = ()=>resetExample(addBlock(addBlock({...blank(),base:'expanded',width:'50'},'amps'),'ties'));
   return {
     render, clear:()=>report(), reset:()=>{open.clear(); showAdvanced(false); report();},
-    focus({kind,id,field}) {
+    focus({kind,id,field,code}) {
       if (id) {
         open.add(kind);
         showPoints(kind);
       }
       if (field===prefix+'adjustment') showAdvanced(true);
-      if (document.getElementById(field).disabled && id) el(kind+'-'+id+'-toggle').focus();
+      if (document.getElementById(field).disabled && id)
+        el(kind+'-'+id+(code==='pendingFace'?'-y':'-toggle')).focus();
       else document.getElementById(field).focus();
     },
   };

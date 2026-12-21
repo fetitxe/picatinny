@@ -11,7 +11,8 @@ const auxiliary = process.argv.includes('auxiliary');
 const lugs = process.argv.includes('lugs');
 const faces = process.argv.includes('faces');
 const tube = process.argv.includes('tube');
-const dir = tube ? 'artifacts/p1-7/' : faces ? 'artifacts/p1-6/' : lugs ? 'artifacts/p1-5/' : auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/'
+const tripart = process.argv.includes('tripart');
+const dir = tripart ? 'artifacts/p1-8/' : tube ? 'artifacts/p1-7/' : faces ? 'artifacts/p1-6/' : lugs ? 'artifacts/p1-5/' : auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/'
   : assembly ? 'artifacts/stage4/' : fixings ? 'artifacts/stage3/' : 'artifacts/stage2/';
 const engine = await readFile('artifacts/stage2/tmp/kiri-engine.js');
 const sha256 = createHash('sha256').update(engine).digest('hex');
@@ -31,7 +32,10 @@ try {
   const diagnostics = [];
   page.on('console',msg=>diagnostics.push(msg.text().slice(0,240)));
   const results = [];
-  const samples = tube ? [['seat',[60.0456,21.209,15.082772]],['rod',[60.0456,21.209,17.3218]],
+  const samples = tripart ? [['picatinny_clamp_left_mm',[24,11.4,18]],['picatinny_clamp_center_mm',[24,15,12.6]],
+    ['picatinny_clamp_right_mm',[24,11.4,18]],['mixed_clamp_left',[46,17.4,18]],
+    ['mixed_clamp_center',[46,15,12.6]],['mixed_clamp_right',[46,17.4,18]]]
+    : tube ? [['seat',[60.0456,21.209,15.082772]],['rod',[60.0456,21.209,17.3218]],
     ['wide',[60.0456,21.209,14.725883]],['paired',[60.0456,56,15.082772]],['bridge',[20,56,6.760972]],
     ['mixed',[120.0912,104,19.082772]],['picatinny_tube_bridge_mm',[20,56,6.760972]]]
     : faces ? [['tape',[60.0456,21.209,12.3218]],['combo',[60.0456,21.209,13.5218]],

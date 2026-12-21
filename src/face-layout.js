@@ -1,5 +1,6 @@
 import { minFeature } from './reference.js';
 import { coreHalf } from './lugs.js';
+import { steppedMargin, upperLanes } from './tripart.js';
 
 // Until the top clears the profile cavity, some of the specified clamp height
 // is already empty. Restrict blind cuts to the continuous roof above Z = 0.
@@ -29,8 +30,8 @@ export function faceMargins(spec,p) {
     }
     pad = Math.min(pad,best);
   }
-  // The upper face of the clamp consists of two distinct surfaces.
-  const profile = spec.onClamp ? Math.abs(p.y-spec.seam)-spec.halfGap-p.dy : Infinity;
+  const profile = spec.tripart?.active ? steppedMargin(p) :
+    spec.onClamp ? Math.abs(p.y-spec.seam)-spec.halfGap-p.dy : Infinity;
   return {edge:Math.min(x,y,pad),pad,profile};
 }
 
@@ -41,7 +42,7 @@ export function* facePositions(spec,shape,count,obstacles) {
   const {dx,dy} = shape;
   const room = length/2-dx-minFeature;
   if (room< -1e-9) return;
-  const lanes = spec.onClamp
+  const lanes = spec.tripart?.active ? upperLanes(base) : spec.onClamp
     ? [[spec.seam+spec.halfGap,base.max],[base.min,spec.seam-spec.halfGap]]
     : [base.pads?[-coreHalf,coreHalf]:[base.min,base.max]];
   const rows = lanes.filter(([a,b])=>b-a>=2*(dy+minFeature)-1e-9)

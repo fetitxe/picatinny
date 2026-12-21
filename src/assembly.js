@@ -4,6 +4,7 @@ import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
 import { surface, splitGap, clampBottom, headPocket } from './operations.js';
 import { m4, resolveStops, blocksStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
+import { checkTripart, steppedSections } from './tripart.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
 export const closure = Object.freeze({
@@ -32,6 +33,11 @@ export function crossSections({width,top:roof,bottom,split}) {
   });
 }
 
+export function clampSections(spec) {
+  const halves = crossSections(spec);
+  return spec.tripart?.active ? steppedSections(spec,halves) : halves;
+}
+
 // With a single centered shaft there is no pitch constraint on another slot.
 // Test the section below the top plane, including radial travel in the bore.
 export function slotCheck(width,depth,shape='flat') {
@@ -49,7 +55,8 @@ export function slotCheck(width,depth,shape='flat') {
 
 export function checkClosure(spec) {
   const seat = c.seat;
-  return c.length-c.thread<=2*seat && c.length>=2*seat+c.nutThickness &&
+  return (!spec.tripart?.active || checkTripart(spec,c)) &&
+    c.length-c.thread<=2*seat && c.length>=2*seat+c.nutThickness &&
     c.length-seat<=spec.width/2 && seat+c.headHeight<=spec.width/2 &&
     c.headPocket>c.head && c.nutPocket>c.nutFlats && c.nutPocket<c.nutCornersMin &&
     seat>outside+c.relief && spec.bottom>-toMM(section.clearance) &&
@@ -62,6 +69,10 @@ export function checkClosure(spec) {
 function readClamp(input,errors) {
   const values = {};
   for (const [field,[min,max]] of Object.entries(bounds)) {
+    if (field==='split' && input.tripart?.active) {
+      values.split = 0;
+      continue;
+    }
     const n = ticks(input[field]);
     if (n===null) errors.push({field,code:'decimal'});
     else if (n<Math.round(min*SCALE) || n>Math.round(max*SCALE))
@@ -71,6 +82,7 @@ function readClamp(input,errors) {
   if (Object.keys(values).length!==4) return;
   const {clampLength:length,clampWidth:width,clampHeight:height,split} = values;
   const result = {length,width,height,split,bottom:c.bottom,top:height+c.bottom};
+  if (input.tripart) result.tripart = input.tripart;
   if (!checkClosure(result)) errors.push({field:'clampWidth',code:'closureConflict'});
   return result;
 }
@@ -81,6 +93,10 @@ function blocksMount(cut,x,clamp) {
   const dx = Math.abs(cut.x-x)-clamp.length/2, dy = Math.abs(cut.y)-clamp.width/2;
   // A vertical band outside the clamp may still cross a nut's service path.
   if (cut.headHeight===undefined) {
+    if (clamp.tripart?.active) {
+      const radius = cut.y<0 ? c.head/2 : c.nutFlats/Math.sqrt(3);
+      if (Math.abs(cut.x-x)-cut.dx-radius<minFeature-1e-9) return true;
+    }
     if (clamp.cuts?.some(p=>blocksApproach(p,cut,x))) return true;
   } else if (cut.headHeight-toMM(section.clearance)<=clamp.bottom-minFeature) return false;
   if (!cut.head) return Math.max(dx-cut.dx,dy-cut.dy)<minFeature-1e-9;
