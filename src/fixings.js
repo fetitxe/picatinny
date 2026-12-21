@@ -2,6 +2,7 @@ import { toMM, SCALE } from './reference.js';
 import { padMargin } from './lugs.js';
 import { faceMargins, facePositions } from './face-layout.js';
 import { isFace, faceFloor } from './face-catalog.js';
+import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
 
@@ -49,12 +50,23 @@ function distance(spec,a,b) {
 }
 function fits(spec,p,others) {
   const {edge,profile} = margins(spec,p);
-  return !short(edge) && !short(profile) && !obstructs(spec,p) && others.every(q=>!short(distance(spec,p,q)));
+  return !short(edge) && !short(profile) && !obstructs(spec,p) &&
+    !tubeConflict(spec.tube,reserve(spec,p)) && others.every(q=>!short(distance(spec,p,q)));
 }
 
 // Try balanced pairs first, then points on a finer grid and next to obstacles.
 // This bounded search may fail even when a manual layout exists.
 function* candidates(spec,shape,count,obstacles) {
+  if (spec.tube) {
+    const {base,length,tube:{r,band,span,x}} = spec;
+    const offset = bridgeLength/2+shape.dx+2*minFeature;
+    for (const pos of [0,...(band?[x-offset,x+offset]:[]),
+      ...Array.from({length:count},(_,i)=>length*((i+.5)/count-.5))])
+      for (const inner of band?[r,span]:[r]) for (const sign of [-1,1]) {
+        const edge = sign<0 ? -base.min : base.max;
+        if (edge-inner>=2*(shape.dy+minFeature)-1e-9) yield [pos,sign*(inner+edge)/2];
+      }
+  }
   if (shape.face) {
     yield* facePositions(spec,shape,count,obstacles);
     return;
@@ -173,7 +185,7 @@ export function changeSupport(previous,next) {
   if (!spec) return next;
   const old = surface(previous);
   const sameOutline = old && old.length===spec.length && old.base.min===spec.base.min &&
-    old.base.max===spec.base.max && old.base.thickness===spec.base.thickness &&
+    old.base.max===spec.base.max && (old.tube?.min??old.base.thickness)===(spec.tube?.min??spec.base.thickness) &&
     JSON.stringify(old.base.pads)===JSON.stringify(spec.base.pads);
   if (sameOutline && old.seam===spec.seam) return next;
   // Moving the split alone never changes the usable P0 bands. Keep their
@@ -272,6 +284,8 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
       const {kind,id} = p;
       const element = {kind,id,field:kind+'-'+id+'-x'};
       const {edge,profile,pad} = margins(spec,p);
+      const blocked = tubeConflict(spec.tube,reserve(spec,p));
+      if (blocked) errors.push({...element,field:kind+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
       if (short(pad)) errors.push({...element,code:p.face?'faceGap':'lugFootprint'});
       else if (short(edge)) {
@@ -289,6 +303,7 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
     }
   }
   if (spec) {
+    if (spec.tube?.band) cuts.push(...tubeHoles(spec.tube));
     spec.corners = corners(spec,hasFinish(draft));
     if (spec.corners.length < corners({...spec,cuts:[]},hasFinish(draft)).length)
       warnings.push({field:'adjustment',code:'cornerSkipped'});

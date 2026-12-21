@@ -1,5 +1,6 @@
 import { section, toMM, SCALE, ticks, minFeature } from './reference.js';
 import { lugBase } from './lugs.js';
+import { tubeDimensions } from './tube.js';
 export { ticks, minFeature };
 
 export const limits = Object.freeze({ count: 64, end: 100, thickness: 50, rise: 50, growth: 100 });
@@ -95,5 +96,6 @@ export function resolveRail(input) {
     total: toMM(plan.length+ticks(left.length)+ticks(right.length)),
     base: lugs ? {...lugs,thickness:toMM(thickness)} : { min: toMM(-neck/2-negative), max: toMM(neck/2+positive),
       width: toMM(neck+negative+positive), thickness: toMM(thickness) } };
-  return { errors, plan, spec };
+  if (input.tube) tubeDimensions(input.tube,spec,errors);
+  return errors.length ? {errors,plan} : { errors, plan, spec };
 }

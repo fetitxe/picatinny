@@ -20,6 +20,9 @@
 .fixings .faces button:enabled:hover { background:#d6e5ed }
 .fixings svg :is(.tape,.magnet,.pinlock) { fill:#c4e7f7; stroke:#175379; stroke-width:.9 }
 .fixings svg .pinlock.reserve { fill:#eaf5fa; fill-opacity:.65 }
+.fixings svg .control-tube { fill:#73a89633; stroke:#487161; stroke-dasharray:4 2 }
+.fixings svg .tubeBand { stroke:#a46418; stroke-width:1.2 }
+.fixings svg .tubeBand:not(.reserve) { fill:#fae3c2 }
 .fixings svg .seam { fill:#fff; stroke:#fff; stroke-width:.5 }
 .fix-group .heading { flex-wrap:wrap; gap:4px }
 .fix-group { padding-top:14px; border-top:1px solid var(--alpha-line); margin-top:15px }

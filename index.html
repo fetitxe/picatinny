@@ -93,6 +93,22 @@
           <label class="check" hidden id="sideOption"><input type="checkbox" id="independent"><span data-text="independent"></span></label>
           <div class="pair" id="baseFields"></div>
           <p class="hint" id="baseHint" data-text="baseHint"></p>
+          <div class="tube-option">
+            <label class="check"><input type="checkbox" id="tubeEnabled"><span data-text="tubeEnabled"></span></label>
+            <div id="tubeSettings" hidden>
+              <div class="pair" id="tubeFields"></div>
+              <p class="hint" data-text="tubeLimits"></p>
+              <p class="hint" data-text="tubeHint"></p>
+              <svg id="tubeSection" role="img"></svg>
+              <p id="tubeDetail" class="hint"></p>
+              <label class="check"><input type="checkbox" id="tubeBand"><span data-text="tubeBand"></span></label>
+              <p class="hint" id="tubeWidth"></p>
+              <div class="pair" id="tubePosition"><button type="button" id="tubeCenter" data-text="tubeCenter"></button></div>
+              <p class="hint" id="tubeBolts"></p>
+              <p class="hint" id="tubeFit" data-text="tubeFit"></p>
+              <button type="button" id="tubeClear" data-text="tubeClear"></button>
+            </div>
+          </div>
           <div id="lugSettings" class="fixings" hidden>
             <p class="hint" data-text="lugHint"></p>
             <div id="lugRows"></div>
@@ -249,6 +265,10 @@
             <button id="showAll" data-text="showAll"></button>
           </div>
           <div id="parts"></div>
+          <div id="railActions" hidden>
+            <button id="isolateRail" data-text="isolateRail"></button>
+            <button id="railZip" data-text="railZip"></button>
+          </div>
           <div id="partActions">
             <button id="isolateClamp" data-text="isolateClamp"></button>
             <button id="clampZip" data-text="clampZip"></button>
@@ -274,6 +294,9 @@
         <h3 data-text="base"></h3><p data-text="baseGuide"></p>
         <h3 data-text="lugs"></h3><p data-text="lugGuide"></p>
         <p data-text="lugFileGuide"></p>
+        <h3 data-text="tubeEnabled"></h3><p data-text="tubeGuide"></p>
+        <p data-text="tubeLimits"></p><p data-text="tubeHint"></p>
+        <h3 data-text="tubeBand"></h3><p data-text="tubeFit"></p><p data-text="tubeFile"></p>
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
@@ -304,6 +327,7 @@
         <a href="./project-v5.schema.json" data-text="schemaAux" download></a>
         <a href="./project-v6.schema.json" data-text="schemaLugs" download></a>
         <a href="./project-v7.schema.json" data-text="schemaFaces" download></a>
+        <a href="./project-v8.schema.json" data-text="schemaTube" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>

@@ -20,6 +20,8 @@ for (const version of [1,2,3,4]) {
   ajv.addSchema(await load('project-v4.schema.json'),'project-v4.schema.json');
   const {$defs,properties} = await load('project-v7.schema.json');
   await generate('validateFaces.js',standaloneCode(ajv,ajv.compile({$defs,...properties.faces})));
+  const tube = await load('project-v8.schema.json');
+  await generate('validateTube.js',standaloneCode(ajv,ajv.compile(tube.properties.tube)));
 }
 
 // Embed only the four published examples. Opening a copy needs no file request.

@@ -6,6 +6,7 @@ import { inspectMesh } from './mesh.js';
 import { modelStats } from './exports.js';
 import { checkModel, meshBudget } from './inventory.js';
 import { loss, channels, cuttersFor } from './cuts.js';
+import { bridgeSpec, tubeSection } from './tube.js';
 
 function halfSurface(spec,side) {
   return {...spec,cuts:spec.cuts.filter(p=>Math.sign(p.y-spec.seam)===side),
@@ -159,18 +160,49 @@ function stopPart(wasm,{id,side,x},spec,rail,charge) {
   });
 }
 
+function tubePart(wasm,spec,rail,charge) {
+  const t = spec.tube;
+  return withSolids(wasm,0,({Manifold,own,alongX,separate})=>{
+    // Inscribed control cylinder. The exact radial limits of both seats
+    // are checked separately in the section tests on the exported mesh.
+    const path = circle(t.r,t.z);
+    const tube = alongX(path,-spec.total-1,spec.total+1);
+    separate(rail,tube);
+    if (!t.band) return;
+    const b = bridgeSpec(t), a = t.x-b.length/2, end = a+b.length;
+    const blank = alongX(tubeSection(t,-t.span,t.span,true),a,end);
+    const solid = own(Manifold.difference([blank,...cuttersFor(Manifold,own,b,b.top)]));
+    separate(rail,solid);
+    separate(tube,solid);
+    // Hardware is installed before the removable Clamp and stops.
+    const deck = t.z+t.r+t.min;
+    for (const {x,y} of b.cuts) {
+      const vertical = (radius,lo,hi)=>own(own(Manifold.cylinder(hi-lo,radius,radius,64)).translate([x,y,lo]));
+      const shaft = vertical(c.diameter/2,b.bottom-c.nutThickness,deck);
+      const head = vertical(c.head/2,deck,50);
+      const nut = vertical(c.nutFlats/Math.sqrt(3),b.bottom-c.nutThickness-10,b.bottom);
+      for (const envelope of [shaft,head,nut])
+        for (const target of [rail,solid,tube]) separate(target,envelope);
+    }
+    return verifySolid(solid,'tube_bridge',{min:[a,-t.span,b.bottom],max:[end,t.span,b.top],
+      volume:(b.base.width*b.base.thickness-t.segment)*b.length-loss(b)},2,charge);
+  });
+}
+
 export function generateDesign(wasm,design) {
   const {errors,clamp,mount,inventory,auxiliaries,spec} = resolveDesign(design);
   if (errors.length) throw new Error('dimensions');
   const charge = meshBudget();
-  let halves = [], extras = [];
+  let halves = [], extras = [], bridge;
   const parts = [];
   if (design.rail) {
     const rail = generateRail(wasm,design.rail,solid=>{
+      if (spec.tube) bridge = tubePart(wasm,spec,solid,charge);
       if (clamp) halves = clampParts(wasm,clamp,mount.x,solid,charge);
       extras = auxiliaries.map(p=>stopPart(wasm,p,spec,solid,charge));
     },charge);
     parts.push(rail);
+    if (bridge) parts.push(bridge);
   } else halves = clampParts(wasm,clamp,0,null,charge);
   parts.push(...halves,...extras);
   checkModel(inventory,{parts});

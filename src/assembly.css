@@ -36,9 +36,9 @@
 .part-row button:first-child::before { content:''; width:12px; height:12px; flex:none; border-radius:3px; background:var(--part-color); box-shadow:inset 0 0 0 1px #0001 }
 .part-row button:nth-child(2)[aria-pressed=false] { background:#f6eee7; color:#7a4224 }
 .part-row:has(button:nth-child(2)[aria-pressed=false]) button:first-child { opacity:.62 }
-.part-row button:last-child, #clampZip, #auxZip { background:#e5e9dd }
-#partActions, #auxActions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:7px; padding-top:7px; border-top:1px solid #e1e6dd }
-#partActions:not([hidden])+#auxActions { margin-top:7px }
+.part-row button:last-child, #railZip, #clampZip, #auxZip { background:#e5e9dd }
+#railActions, #partActions, #auxActions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:7px; padding-top:7px; border-top:1px solid #e1e6dd }
+#railActions:not([hidden]) ~ :is(#partActions,#auxActions), #partActions:not([hidden])+#auxActions { margin-top:7px }
 #mountInfo:empty { display:none }
 #mountKey::before, #stopKey::before { content:''; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; background:#446c81 }
 #stopKey::before { background:#db834e }
@@ -55,7 +55,7 @@
   .part-row { grid-template-columns:minmax(0,1fr) auto auto auto; gap:4px }
   .parts button { font-size:12px; padding:7px }
   .part-row button:first-child { font-size:12.5px; gap:5px; padding-inline:4px }
-  #partActions, #auxActions { justify-content:space-between }
+  #railActions, #partActions, #auxActions { justify-content:space-between }
   .controls { flex-wrap:wrap; gap:5px 12px }
   .intro h1 { font-size:34px }
 }

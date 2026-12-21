@@ -4,6 +4,7 @@ import { loss, channels, cuttersFor } from './cuts.js';
 import { coreHalf } from './lugs.js';
 import { inspectMesh } from './mesh.js';
 import { meshBudget } from './inventory.js';
+import { tubeSection } from './tube.js';
 
 const outside = toMM(section.outside), neck = toMM(section.neck), top = toMM(topWidth);
 const clearance = toMM(section.clearance), depth = toMM(section.depth), groove = toMM(section.groove);
@@ -24,7 +25,7 @@ export function control(spec) {
     max: [length/2+right.length, Math.max(outside/2,base.max), Math.max(left.rise,right.rise)],
     volume: total*crossArea - centers.length*groove*removedArea
       + area*base.thickness + top*(left.rise*left.length + right.rise*right.length)
-      - loss(spec),
+      - (spec.tube?.segment??0)*length - loss(spec),
   };
 }
 
@@ -67,8 +68,12 @@ export function generateRail({ Manifold }, input, inspectAssembly,charge=meshBud
     const extrusion = own(Manifold.extrude([profile.map(([y,z]) => [y,z])],total));
     const body = own(extrusion.transform([0,1,0,0, 0,0,1,0, 1,0,0,0, -length/2-left.length,0,0,1]));
     const bottom = -clearance-base.thickness;
-    const pieces = [body, box([length,base.pads?neck:base.width,base.thickness],
-      [-length/2,base.pads?-coreHalf:base.min,bottom])];
+    const pieces = [body];
+    if (spec.tube) {
+      const baseShape = own(Manifold.extrude([tubeSection(spec.tube,base.min,base.max)],length));
+      pieces.push(own(baseShape.transform([0,1,0,0, 0,0,1,0, 1,0,0,0, -length/2,0,0,1])));
+    } else pieces.push(box([length,base.pads?neck:base.width,base.thickness],
+      [-length/2,base.pads?-coreHalf:base.min,bottom]));
     for (const p of base.pads??[]) {
       pieces.push(box([p.length,p.reach,base.thickness],
         [p.x-p.length/2,p.side<0?-coreHalf-p.reach:coreHalf,bottom]));

@@ -40,6 +40,19 @@ legend { float: left; width: 100%; margin-bottom: 10px; font-size: 15px }
 #lugRows section { border-top:1px solid var(--alpha-line); padding-top:10px; margin-top:12px }
 #lugRows .heading { margin:0 0 8px; flex-wrap:wrap; gap:5px }
 #lugRows .check { font-weight:650; margin:0; padding:4px 0 }
+.tube-option > .check, #tubeSettings .check { font-weight:650; margin:12px 0 0; padding:4px 0 }
+#tubeSettings { margin-top:6px; background:#f3f6f1; padding:12px; border-radius:9px }
+#tubeSection:not([hidden]) { margin-top:10px; height:148px; width:100%; background:#fff; border-radius:7px; display:block }
+#tubeSection [class] { stroke-width:1; vector-effect:non-scaling-stroke; stroke:#637056; fill:#c3cab7 }
+#tubeSection .bridge { fill:#94c2ba; stroke:#39665e }
+#tubeSection .axis { stroke:#739287; stroke-dasharray:3 3 }
+#tubeSection .control { fill:#cce2f024; stroke:#286088; stroke-dasharray:4 3 }
+#tubeSection .bolt { stroke:#965b17; stroke-width:2; stroke-dasharray:4 2 }
+#tubePosition { margin-top:10px; align-items:end }
+#tubeCenter { background:#e2e8d8; color:#40522b; border-radius:7px; height:39px; font-size:13px }
+#tubeClear { margin-top:10px; font-size:12px; color:#884638; background:none; padding:5px 0 }
+#tubeDetail, #tubeBolts { color:#284c43; font-weight:600 }
+#tubeSettings .hint:empty { display:none }
 #lugRows .heading > span { font-size:12px; color:var(--alpha-muted) }
 #lugRows .lug-dims { grid-template-columns:minmax(65px,.8fr) repeat(2,minmax(0,1fr)); gap:6px }
 #lugRows .input input { padding:0 6px }

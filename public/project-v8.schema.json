@@ -1,0 +1,42 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Picatinny · Asiento de tubo · v8",
+  "description":"UTF-8, hasta 65536 bytes. El eje del tubo es paralelo a X. El centro de la abrazadera se mide desde el centro del cuerpo del Raíl.",
+  "type":"object","additionalProperties":false,
+  "required":["product","schema","reference","rules","catalog","unit","definition","tube"],
+  "properties":{
+    "product":{"const":"alpha-tactical.picatinny"},
+    "schema":{"const":8},
+    "reference":{"const":"mil-std-1913-1995-cn1-1999"},
+    "rules":{"const":"tube-1"},
+    "catalog":{"const":"civil-6"},
+    "unit":{"const":"mm"},
+    "definition":{
+      "type":"object",
+      "oneOf":[
+        {"$ref":"rail-v1.schema.json"},
+        {"$ref":"rail-v2.schema.json"},
+        {"$ref":"assembly-v3.schema.json"},
+        {"$ref":"project-v4.schema.json"},
+        {"$ref":"project-v5.schema.json"},
+        {"$ref":"project-v6.schema.json"},
+        {"$ref":"project-v7.schema.json"}
+      ],
+      "anyOf":[
+        {"required":["rail"],"properties":{"rail":{}}},
+        {"required":["support"],"properties":{"support":{"type":"object","required":["rail"],"properties":{"rail":{}}}}}
+      ]
+    },
+    "tube":{
+      "type":"object","additionalProperties":false,
+      "required":["enabled","diameter","chord","band","x"],
+      "properties":{
+        "enabled":{"type":"boolean"},
+        "diameter":{"$ref":"project-v4.schema.json#/$defs/mm"},
+        "chord":{"$ref":"project-v4.schema.json#/$defs/mm"},
+        "band":{"type":"boolean"},
+        "x":{"$ref":"project-v4.schema.json#/$defs/mm"}
+      }
+    }
+  }
+}

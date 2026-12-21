@@ -2,6 +2,7 @@ const el = id=>document.getElementById(id);
 export function partsPanel({viewer,download,t}) {
   let entries = [],ids = [],selected = null,hidden = [],enabled = false;
   const groups = [
+    {owner:'rail',bar:'railActions',isolate:'isolateRail',zip:'railZip'},
     {owner:'clamp',bar:'partActions',isolate:'isolateClamp',zip:'clampZip'},
     {owner:'aux',bar:'auxActions',isolate:'isolateAux',zip:'auxZip'},
   ];

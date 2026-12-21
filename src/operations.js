@@ -93,7 +93,8 @@ export function dimensions(block,spec) {
     const {depth} = footprint(block,0,spec.delta);
     const min = depth+(kind==='nuts'?2:minFeature);
     if (depth && spec.base.thickness<min-1e-9)
-      issues.push({kind,field:kind+'-metric',code:'seatDepth',min});
+      issues.push({kind,field:kind+'-metric',code:'seatDepth',
+        min:spec.tube?Math.ceil((min-spec.tube.sag-1e-9)*10000)/10000:min});
   }
   return issues;
 }

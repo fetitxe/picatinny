@@ -37,6 +37,10 @@ if __name__ == "__main__":
         root = Path("artifacts/p1-6/controls")
         files = sorted(root.glob("*.stl"))
         count = 2
+    elif "tube" in sys.argv:
+        root = Path("artifacts/p1-7")
+        files = sorted((root / "chrome").glob("*.stl"))
+        count = 12
     elif "lugs" in sys.argv or "faces" in sys.argv:
         root = Path("artifacts/p1-6" if "faces" in sys.argv else "artifacts/p1-5")
         files = sorted((root / "chrome").glob("*.stl"))
@@ -56,11 +60,11 @@ if __name__ == "__main__":
         found = crossings(*read(path))
         if found:
             failed[str(path.relative_to(root))] = len(found)
-    if any(option in sys.argv for option in ("auxiliary", "lugs", "faces")):
+    if any(option in sys.argv for option in ("auxiliary", "lugs", "faces", "tube")):
         trees = {p.stem: BVHTree.FromPolygons(*read(p), all_triangles=True, epsilon=0.00001)
                  for p in files if p.stem.startswith("picatinny_")}
         for name, tree in trees.items():
-            if "_stop_" not in name:
+            if "_stop_" not in name and "_tube_bridge_" not in name:
                 continue
             for other, target in trees.items():
                 if other != name and tree.overlap(target):

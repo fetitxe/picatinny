@@ -19,6 +19,7 @@ import { sides, withStop } from './auxiliary.js';
 import { hasFaces } from './face-catalog.js';
 import { defaultLugs } from './lugs.js';
 import { lugEditor } from './lug-editor.js';
+import { tubeEditor } from './tube-editor.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
@@ -45,6 +46,7 @@ el('ends').innerHTML = sides.map(k =>
   ['Length','Rise'].flatMap(suffix => sides.map(k=>measure(k+suffix))).join('');
 el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(measure).join('');
 const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
+const presentTube = tubeEditor({current:()=>design.rail,update:updateSupport,startCopy,t,fmt,displayed,measure});
 const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
 const inspection = inspectionTools({viewer:()=>viewer,t,format:n=>fmt(n,4),showAll:parts.showAll});
 const library = libraryDialog({t,download,open:openProject,current:()=>design,onShow:()=>{ fileRequest++; }});
@@ -78,6 +80,7 @@ function presentRail() {
   el('sideOption').hidden = minimal || lugged;
   el('baseHint').hidden = lugged;
   lugs.render();
+  presentTube(resolution.spec);
   for (const radio of document.querySelectorAll('[name=base]')) radio.checked = radio.value===draft.base;
   for (const key of sides) {
     el(key).value = draft[key];
@@ -148,7 +151,7 @@ function startCopy(key) {
 }
 for (const side of sides) el('stop_'+side).onclick = ()=>{
   const add = !resolution.auxiliaries.some(p=>p.side===side);
-  if (add && !design.auxiliaries && !design.rail.lugs && !hasFaces(design) && !startCopy('aux')) return;
+  if (add && !design.auxiliaries && !design.rail.lugs && !design.rail.tube && !hasFaces(design) && !startCopy('aux')) return;
   update(withStop(design,side,add));
 };
 function presentStops() {
@@ -183,7 +186,8 @@ for (const button of document.querySelectorAll('[data-context]'))
   button.onclick = ()=>setContext(button.dataset.context);
 el('addRail').onclick = ()=>changeRail(hasFinish(design.clamp)?currentSupport(blank()):blank());
 el('addClamp').onclick = ()=>changeClamp(hasFinish(design.rail)?currentSupport(defaultClamp()):defaultClamp());
-const railRemoval = key=>confirm(t(key)+(design.auxiliaries?' '+t('stopLoseRail'):''));
+const railRemoval = key=>confirm(t(key)+(design.auxiliaries?' '+t('stopLoseRail'):'')+
+  (design.rail?.tube?' '+t('tubeLost'):''));
 el('onlyClamp').onclick = ()=>{
   if (!railRemoval('replaceRail')) return;
   const {rail,...rest} = design;
@@ -282,7 +286,7 @@ function paint() {
   parts.present(ok);
   inspection.present(ok,result.model);
   const extent = axis=>stats ? mm(Math.round((stats.max[axis]-stats.min[axis])*1e4)/1e4) : '—';
-  const rail = !design.clamp && !design.auxiliaries && resolution.spec;
+  const rail = !design.clamp && !design.auxiliaries && !design.rail?.tube?.band && resolution.spec;
   el('total').textContent = rail ? mm(rail.total) : extent(0);
   el('baseWidth').textContent = rail ? mm(rail.base.width) : extent(1);
   el('height').textContent = rail ? mm(toMM(section.clearance)+rail.base.thickness+
@@ -396,7 +400,7 @@ for (const key of sides) el(key).onchange = e=>updateSupport({...design.rail,[ke
 for (const radio of document.querySelectorAll('[name=base]')) radio.onchange = ()=>{
   const base = radio.value;
   const first = base==='lugs' && !design.rail.lugs;
-  if (!lugs.canHide() || (first && !hasFaces(design) && !startCopy('lug'))) {
+  if (!lugs.canHide() || (first && !design.rail.tube && !hasFaces(design) && !startCopy('lug'))) {
     document.querySelector('[name=base][value="'+design.rail.base+'"]').checked = true;
     return;
   }

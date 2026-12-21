@@ -1,4 +1,5 @@
 import { requestedStops } from './auxiliary.js';
+import { ticks, toMM } from './reference.js';
 
 // The resolver supplies physical parts. Hardware envelopes and view state never
 // participate. Positions in the mesh already include the nominal origin (mm).
@@ -38,6 +39,8 @@ export function projectInventory(design,mountX=0) {
   const {rail,clamp} = design;
   const entries = [];
   if (rail) entries.push(railBody);
+  if (rail?.tube?.band) entries.push({id:'tube_bridge',owner:'rail',role:'bridge',side:0,
+    label:'tubeBridge',header:'civil tube saddle',color:0x79a9a0,origin:[toMM(ticks(rail.tube.x)??0),0,0]});
   if (clamp) for (const body of clampBodies) entries.push({...body,origin:[mountX,0,0]});
   for (const {id,side,x} of requestedStops(design)) {
     entries.push({id,owner:'aux',role:'stop',side:side==='left'?-1:1,label:id,

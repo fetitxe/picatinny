@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { shiftX, shiftY } from './inspection.js';
+import { shiftX, shiftY, shiftZ } from './inspection.js';
 import { sectionMesh,sectionState } from './section.js';
 
 const directions = { iso: [44, -68, 51], top: [0, 0, 1], bottom: [0, 0, -1], front: [0, -1, 0], end: [1, 0, 0] };
@@ -178,7 +178,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
       body.visible = state!=='empty';
       updateCut(body,state);
       body.material.emissive.setHex(body.name===selected ? 0x433623 : 0);
-      body.position.set(shiftX(body.entry,view),shiftY(body.entry,view),0);
+      body.position.set(shiftX(body.entry,view),shiftY(body.entry,view),shiftZ(body.entry,view));
       // Keep framing stable while sweeping the plane past a part boundary.
       if (shown) box.union(body.geometry.boundingBox.clone().translate(body.position));
     }

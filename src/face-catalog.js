@@ -49,7 +49,8 @@ export function faceIssues(block,spec) {
     const {openings} = faceShape(block,block.angle,spec.onClamp);
     const remaining = floorRemaining(spec,openings);
     if (remaining<faceFloor-1e-9) issues.push({kind,field:spec.onClamp?'clampHeight':'thickness',
-      code:spec.onClamp?'faceRoof':'faceBase',min:spec.base.thickness-remaining+faceFloor});
+      code:spec.onClamp?'faceRoof':'faceBase',
+      min:Math.ceil((spec.base.thickness-remaining+faceFloor-(spec.tube?.sag??0)-1e-9)*10000)/10000});
   }
   return issues;
 }

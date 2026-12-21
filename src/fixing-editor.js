@@ -5,6 +5,7 @@ import { blank } from './rail.js';
 import { coreHalf } from './lugs.js';
 import { faceKinds, isFace, hasFaces } from './face-catalog.js';
 import { floorRemaining } from './face-layout.js';
+import { bridgeLength } from './tube.js';
 
 import { adjustment, footprint, currentSupport, hasFinish, reserve, closureBand } from './operations.js';
 const node = (tag,parent,text,cls) => {
@@ -28,11 +29,12 @@ function drawMap(spec,errors,t,el) {
   svg.replaceChildren();
   if (!spec) return;
   const faces = spec.cuts.some(p=>p.face);
-  const legend = faces ? t('faceMap')+(spec.onClamp?' '+t('seamMap'):'') : t(spec.onClamp?'objectMap':'mapHint');
+  const legend = (faces ? t('faceMap')+(spec.onClamp?' '+t('seamMap'):'') : t(spec.onClamp?'objectMap':'mapHint'))+
+    (spec.tube?' '+t('tubeMap'):'');
   svg.setAttribute('aria-label',legend);
   el('layout').querySelector('.hint').textContent = legend;
   const {base,length,cuts,band:protectedY} = spec;
-  const high = Math.max(protectedY,base.max), low = Math.min(-protectedY,base.min);
+  const high = Math.max(protectedY,base.max,spec.tube?.r??0), low = Math.min(-protectedY,base.min,-(spec.tube?.r??0));
   const scale = Math.min(290/length,136/(high-low));
   const X = n=>160+n*scale, Y = n=>78+((high+low)/2-n)*scale;
   const shape = (tag,attrs,cls)=>{
@@ -50,6 +52,11 @@ function drawMap(spec,errors,t,el) {
   } else shape('rect',{x:X(-length/2),y:Y(base.max),width:length*scale,height:base.width*scale},'base');
   shape('rect',{x:X(-length/2),y:Y(protectedY),width:length*scale,height:2*protectedY*scale},'strip');
   if (spec.onClamp) shape('rect',{x:X(-closureBand),y:Y(base.max),width:2*closureBand*scale,height:base.width*scale},'strip');
+  if (spec.tube) {
+    const {x,r,span,band} = spec.tube;
+    shape('rect',{x:X(-length/2),y:Y(r),width:length*scale,height:2*r*scale},'control-tube');
+    if (band) shape('rect',{x:X(x-bridgeLength/2),y:Y(span),width:bridgeLength*scale,height:2*span*scale},'tubeBand reserve');
+  }
   shape('path',{d:'M8 '+Y(0)+'H312 M160 4V152'},'datum');
   if (spec.onClamp && faces)
     shape('rect',{x:X(-length/2),y:Y(spec.seam+spec.halfGap),width:length*scale,
@@ -73,7 +80,8 @@ function drawMap(spec,errors,t,el) {
       }
       continue;
     }
-    if (c.head) shape('circle',{cx:X(c.x),cy:Y(c.y),r:c.head*scale},'reserve '+cls);
+    if (c.kind==='tubeBand') rect({...c,dx:6,dy:6},'reserve '+cls);
+    else if (c.head) shape('circle',{cx:X(c.x),cy:Y(c.y),r:c.head*scale},'reserve '+cls);
     else if (c.radius) rect(reserve(spec,c),'reserve '+cls);
     const mark = c.travel ? rect({...c,dx:c.radius+(c.angle?0:c.travel/2),dy:c.radius+(c.angle?c.travel/2:0)},cls,c.radius)
       : c.radius ? shape('circle',{cx:X(c.x),cy:Y(c.y),r:c.radius*scale},cls) : rect(c,cls);
@@ -248,7 +256,7 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
         const exists = blocks.some(b=>b.kind===k);
         const choice = button(el(isFace(k)?'faceOptions':'options'),'new-'+k,(exists?'✓ ':'+ ')+t(k),()=>{
           if (isFace(k)) {
-            if (!hasFaces(project()) && !startCopy('face')) return;
+            if (!project().rail?.tube && !hasFaces(project()) && !startCopy('face')) return;
           } else if (!modern && (prefix || !classicKinds.includes(k)) && !confirm(upgradeQuestion())) return;
           change(addBlock(current(),k));
           el(k+(isBand(k)||isFace(k)?'-count':'-metric')).focus();
@@ -303,7 +311,7 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
         set(k+'-'+item.id+'-'+axis,item[axis]);
       el(k+'-regenerate').removeAttribute('aria-invalid');
     }
-    drawMap(blocks.length || spec?.base.pads ? spec : null,errors,t,el);
+    drawMap(blocks.length || spec?.base.pads || spec?.tube?.band ? spec : null,errors,t,el);
   }
   if (resetExample) el('sample').onclick = ()=>resetExample(addBlock(addBlock({...blank(),base:'expanded',width:'50'},'amps'),'ties'));
   return {

@@ -7,6 +7,10 @@ export function shiftY(entry,view) {
   return view.mode==='exploded' && entry?.owner==='clamp' ? entry.side*view.distance : 0;
 }
 
+export function shiftZ(entry,view) {
+  return view.mode==='exploded' && entry?.role==='bridge' ? -view.distance : 0;
+}
+
 const round = value=>Math.round(value*10000)/10000;
 export function bounds(stats,axis) {
   return [round(stats.min[axis]),round(stats.max[axis])];

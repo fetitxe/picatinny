@@ -20,6 +20,15 @@ To keep edits, correct each conflict manually. Regenerating a group replaces its
 
 The advanced correction applies to the full through-hole diameter or slot width. It starts at zero. The profile, M4 closure, seating geometry and inserts are protected. The exterior finish is automatic. No setting compensates for an unmeasured printer or material.
 
+## Fit a cylindrical seat in the local build
+
+1. On the initial Rail select **Lower base → Tube seat** and accept the v8 copy. The starting tube diameter is 25 mm and the chord is 15.6718 mm. The thickness at the centre remains 3 mm. At the edges of the arc it reaches 5.761 mm. Choose **Profile** to inspect the seat.
+2. Choose **Removable tube clamp**. Select **Expanded** and set the width to 56 mm or more for this tube. Place the bridge using X relative to the body centre. **Centre** resets X to zero.
+3. Choose **Section**, axis X and position 0 mm to see both seats and the bolt passages. **Exploded** moves the bridge down along Z. The Rail ZIP includes two STL files. The Clamp remains available as a separate component.
+4. Try a diameter of 15 mm. The initial chord no longer fits. Enter 12 mm to recover. Lugs cause a conflict that stays editable. Disable the tube clamp and seat or restore the expanded base.
+
+The dashed circle represents a reference cylinder. Tube and hardware are excluded from downloads. Check M4 length, thread engagement, access and contact on real parts. See the [P1-H checks](ETAPA-P1-7.md) in Spanish.
+
 ## Try face pockets in the local build
 
 1. On the initial six-slot Rail, choose **Adhesive tape** and accept the v7 copy. Select **View from below**. The recess starts at 30 × 12.4 × 0.3 mm. You can edit the length and choose 0° or 90°.
@@ -62,8 +71,8 @@ Download your collection before leaving or reloading the page. Only the language
 
 ## Download and verify
 
-- Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a Clamp yields five files. Hardware is excluded.
-- JSON carries the editable project and its format and rule versions. It does not carry the mesh or camera. Face pockets use [schema v7](../public/project-v7.schema.json), also in the library. Removing the last pocket restores the format for the remaining features. Lug settings use [v6](../public/project-v6.schema.json), stops alone use [v5](../public/project-v5.schema.json) and plain new supports use [v4](../public/project-v4.schema.json). Older examples are available for [v1](../public/example-rail.json), [v2](../public/example-fixings.json) and [v3](../public/example-assembly.json).
+- Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a Clamp yields five files, or six with the tube bridge. Hardware is excluded.
+- JSON carries the editable project and its format and rule versions. It does not carry the mesh or camera. Tube settings use [v8](../public/project-v8.schema.json), including when the seat is off. **Remove tube settings** restores the format of the remaining features after confirmation. Without tube settings, face pockets use [schema v7](../public/project-v7.schema.json), also in the library. Removing the last pocket restores the format for the remaining features. Lug settings use [v6](../public/project-v6.schema.json), stops alone use [v5](../public/project-v5.schema.json) and plain new supports use [v4](../public/project-v4.schema.json). Older examples are available for [v1](../public/example-rail.json), [v2](../public/example-fixings.json) and [v3](../public/example-assembly.json).
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

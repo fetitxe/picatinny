@@ -76,12 +76,13 @@ export async function readLibrary(file) {
 }
 
 export function supportType(project) {
-  const {rail,clamp} = project.support ?? project;
+  const definition = project.definition ?? project;
+  const {rail,clamp} = definition.support ?? definition;
   return clamp ? (rail?'assembly':'clamp') : 'rail';
 }
 
 export function matchesEntry({project,title,tags},term,scope) {
-  const type = scope==='aux' && project.auxiliaries ? 'aux' : supportType(project);
+  const type = scope==='aux' && (project.definition??project).auxiliaries ? 'aux' : supportType(project);
   const query = lower(term.trim());
   return (!scope || scope===type) && [title,...tags].some(text=>lower(text).includes(query));
 }

@@ -6,7 +6,7 @@ import { checkModel, projectInventory, selectParts, stlSize } from './inventory.
 export const inventory = design=>projectInventory(design).parts.map(p=>p.id);
 
 export function exportFile(design,model,scope) {
-  if ((design.auxiliaries || design.rail?.lugs || design.rail?.blocks || design.clamp?.blocks) &&
+  if ((design.auxiliaries || design.rail?.tube || design.rail?.lugs || design.rail?.blocks || design.clamp?.blocks) &&
       resolveDesign(design).errors.length) throw new Error('dimensions');
   return exportInventory(projectInventory(design),model,scope);
 }

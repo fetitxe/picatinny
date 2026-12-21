@@ -27,3 +27,4 @@ jobs:
       - run: npm run verify:auxiliary
       - run: npm run verify:lugs
       - run: npm run verify:faces
+      - run: npm run verify:tube

@@ -2,6 +2,7 @@ import validate from './generated/validate1.js';
 import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
 import validateCurrent from './generated/validate4.js';
+import validateTube from './generated/validateTube.js';
 import validateFaces from './generated/validateFaces.js';
 import { hasFaces, isFace } from './face-catalog.js';
 import { hasFinish, currentSupport } from './operations.js';
@@ -21,6 +22,7 @@ const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
 const latest = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
 const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
 const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
+const withTube = { ...header,schema:8,rules:'tube-1',catalog:'civil-6' };
 const withFaces = { ...header,schema:7,rules:'faces-1',catalog:'civil-5' };
 
 export const newDesign = ()=>({rail:currentSupport(blank())});
@@ -78,7 +80,7 @@ function printable(data) {
   const encoder = new TextEncoder();
   const text = JSON.stringify(data,null,2)+'\n';
   if (encoder.encode(text).length<=byteLimit) return text;
-  if (data.schema!==7) return null;
+  if (data.schema!==7 && data.schema!==8) return null;
   const compact = JSON.stringify(data)+'\n';
   return encoder.encode(compact).length<=byteLimit ? compact : null;
 }
@@ -195,7 +197,29 @@ function readFaces(file) {
   return design;
 }
 
+function tubeDefinition(tube) {
+  const clean = {...tube,diameter:decimal(tube.diameter),chord:decimal(tube.chord),x:decimal(tube.x)};
+  return validateTube(clean) ? clean : null;
+}
+
+function readTube(file) {
+  const {definition,tube,...meta} = file;
+  if (['reference','rules','catalog'].some(k=>meta[k]!==withTube[k])) throw new Error('version');
+  if (Object.keys(meta).length!==Object.keys(withTube).length || meta.unit!=='mm' ||
+      ![1,2,3,4,5,6,7].includes(definition?.schema) || !validateTube(tube)) throw new Error('invalidFile');
+  const body = parseDesign(JSON.stringify(definition));
+  if (!body.rail) throw new Error('invalidFile');
+  return {...body,rail:{...body.rail,tube:tubeDefinition(tube)}};
+}
+
 function designFile(design) {
+  if (design.rail && Object.hasOwn(design.rail,'tube')) {
+    const {tube,...rail} = design.rail;
+    if (!tube) return null;
+    const clean = tubeDefinition(tube);
+    const definition = designFile({...design,rail});
+    return clean && definition ? {...withTube,definition,tube:clean} : null;
+  }
   if (hasFaces(design)) return faceFile(design);
   if (design.rail && Object.hasOwn(design.rail,'lugs')) {
     const {rail,auxiliaries,...rest} = design;
@@ -236,6 +260,7 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===8) return readTube(file);
   if (file.schema===7) return readFaces(file);
   if (file.schema===6) {
     if (['reference','rules','catalog'].some(k=>file[k]!==withLugs[k])) throw new Error('version');
