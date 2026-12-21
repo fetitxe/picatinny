@@ -1,13 +1,13 @@
 import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
-import { surface, splitGap, clampBottom } from './operations.js';
+import { surface, splitGap, clampBottom, headPocket } from './operations.js';
 import { m4, resolveStops, blocksStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
 export const closure = Object.freeze({
-  ...m4, headPocket:7.4, nutPocket:7.2,
+  ...m4, headPocket, nutPocket:7.2,
   seat:12.7, gap:splitGap, bottom:clampBottom, relief:.3,
 });
 const c = closure;
@@ -81,7 +81,7 @@ function blocksMount(cut,x,clamp) {
   const dx = Math.abs(cut.x-x)-clamp.length/2, dy = Math.abs(cut.y)-clamp.width/2;
   // A vertical band outside the clamp may still cross a nut's service path.
   if (cut.headHeight===undefined) {
-    if (clamp.cuts?.some(p=>p.flats && blocksExit(p,cut,x))) return true;
+    if (clamp.cuts?.some(p=>blocksApproach(p,cut,x))) return true;
   } else if (cut.headHeight-toMM(section.clearance)<=clamp.bottom-minFeature) return false;
   if (!cut.head) return Math.max(dx-cut.dx,dy-cut.dy)<minFeature-1e-9;
   return Math.hypot(Math.max(dx,0),Math.max(dy,0))<cut.head+minFeature-1e-9;
@@ -91,6 +91,14 @@ function blocksExit(p,band,x) {
   return Math.sign(p.y)===Math.sign(band.y) &&
     Math.abs(x+p.x-band.x)-p.dx-band.dx<minFeature-1e-9 &&
     Math.abs(band.y)+band.dy>Math.abs(p.y)-p.dy-minFeature;
+}
+
+// Straps on the Rail need a clear vertical passage, including above the two
+// upper faces. Other rail hardware stays below the clamp when admitted.
+function blocksApproach(p,band,x) {
+  if (p.flats) return blocksExit(p,band,x);
+  return p.face && Math.abs(x+p.x-band.x)-p.dx-band.dx<minFeature-1e-9 &&
+    Math.abs(p.y-band.y)-p.dy-band.dy<minFeature-1e-9;
 }
 
 function positions(rail,clamp) {
@@ -118,7 +126,7 @@ export function regenerateDesignBlock(design,part,kind) {
   if (!mounts.length) return {error:'mountBlocked'};
   for (const {x} of mounts) {
     const proposal = regeneration(draft,kind,cut=>part==='rail' ? blocked(cut) || blocksMount(cut,x,clamp) :
-      cut.flats && spec.cuts.some(p=>p.headHeight===undefined && blocksExit(cut,p,x)));
+      spec.cuts.some(p=>p.headHeight===undefined && blocksApproach(cut,p,x)));
     if (proposal.error!=='noSpace') return proposal;
   }
   return {error:'noSpace'};
@@ -132,7 +140,7 @@ export function resolveDesign(design) {
     resolved.clamp = readClamp(clamp,resolved.errors);
     const obj = resolveBlocks(clamp,resolved.clamp ? surface(clamp) : null);
     for (const key of ['errors','warnings']) resolved[key].push(...obj[key].map(issue=>
-      ({...issue,component:'clamp',field:'obj-'+issue.field})));
+      ({...issue,component:'clamp',field:issue.field==='clampHeight'?issue.field:'obj-'+issue.field})));
     if (resolved.clamp && obj.spec) Object.assign(resolved.clamp,obj.spec);
     if (resolved.spec && resolved.clamp) {
       resolved.mount = locate(resolved.spec,resolved.clamp);

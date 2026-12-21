@@ -1,11 +1,12 @@
 import { toMM, SCALE } from './reference.js';
 import { padMargin } from './lugs.js';
 import { faceMargins, facePositions } from './face-layout.js';
+import { isFace, faceFloor } from './face-catalog.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
 
 import { adjustment, corners, currentSupport, isClamp, footprint, dimensions, hasFinish,
-  protectedY, closureBand, reserve, short, surface } from './operations.js';
+  protectedY, closureBand, closureZ, headPocket, reserve, short, surface } from './operations.js';
 export { protectedY };
 
 const round = value => String(Math.sign(value)*Math.round(Math.abs(value)*SCALE+1e-8)/SCALE);
@@ -17,7 +18,7 @@ function readCuts(block,spec) {
   return active(block).flatMap(item=>{
     const x = ticks(item.x), y = ticks(item.y);
     if (x===null || y===null) return [];
-    return [{ kind:block.kind,id:item.id,x:toMM(x),y:toMM(y),...footprint(block,item.angle,spec?.delta) }];
+    return [{ kind:block.kind,id:item.id,x:toMM(x),y:toMM(y),...footprint(block,item.angle,spec?.delta,spec?.onClamp) }];
   });
 }
 
@@ -39,7 +40,9 @@ export function separation(a,b) {
 }
 
 function obstructs(spec,p) {
-  return spec.onClamp && short(Math.abs(p.x)-p.dx-closureBand);
+  if (!spec.onClamp || !short(Math.abs(p.x)-p.dx-closureBand)) return false;
+  // The head seat is the highest cut of the shared transverse closure.
+  return !p.face || p.openings.some(t=>spec.roof-t.depth<closureZ+headPocket/2+faceFloor-1e-9);
 }
 function distance(spec,a,b) {
   return separation(reserve(spec,a),reserve(spec,b));
@@ -129,7 +132,7 @@ function* candidates(spec,shape,count,obstacles) {
 }
 
 function place(spec,block,reserved,count) {
-  const shape = {kind:block.kind,...footprint(block,block.angle,spec.delta)};
+  const shape = {kind:block.kind,...footprint(block,block.angle,spec.delta,spec.onClamp)};
   const items = [], used = [...reserved], fallback = [];
   const positions = block.kind==='amps' ? pattern(block.angle) : candidates(spec,shape,count,reserved);
   function tryPoint(x,y,preferInterior) {
@@ -175,7 +178,7 @@ export function changeSupport(previous,next) {
   if (sameOutline && old.seam===spec.seam) return next;
   // Moving the split alone never changes the usable P0 bands. Keep their
   // existing anchors as obstacles even when they were placed automatically.
-  const keep = b=>b.mode==='manual' || (sameOutline && !footprint(b,b.angle,spec.delta).face);
+  const keep = b=>b.mode==='manual' || (sameOutline && !isFace(b.kind));
   const fixed = next.blocks.filter(keep);
   const blocks = next.blocks.map(b=>{
     if (keep(b)) return b;
@@ -187,7 +190,7 @@ export function changeSupport(previous,next) {
 }
 
 export function addBlock(draft,kind) {
-  if (isClamp(draft) || !classicKinds.includes(kind)) draft = currentSupport(draft);
+  if (!isFace(kind) && (isClamp(draft) || !classicKinds.includes(kind))) draft = currentSupport(draft);
   const blocks = draft.blocks || [];
   if (blocks.some(b=>b.kind===kind)) throw new Error('invalidFile');
   return { ...draft,blocks:[...blocks,generate(surface(draft),createBlock(kind),blocks)] };
@@ -252,7 +255,8 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
         errors.push({kind,id:item.id,field:kind+'-'+item.id+'-'+axis,code:'decimal'});
     }
     if (block.mode==='auto' && !items.length && !limits.length && spec)
-      errors.push({...group,code:'noSpace'});
+      errors.push({...group,code:isFace(kind)?'faceSpace':'noSpace'});
+    if (kind==='pinlock') warnings.push({...group,code:block.mode==='manual'?'customReceiver':'machineReceiver'});
     if (block.mode==='manual') {
       if (active(block).length!==requested(block))
         errors.push({...group,code:'inventory',min:active(block).length,max:requested(block)});
@@ -269,12 +273,12 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
       const element = {kind,id,field:kind+'-'+id+'-x'};
       const {edge,profile,pad} = margins(spec,p);
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
-      if (short(pad)) errors.push({...element,code:'lugFootprint'});
+      if (short(pad)) errors.push({...element,code:p.face?'faceGap':'lugFootprint'});
       else if (short(edge)) {
         const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';
         errors.push({...element,field:kind+'-'+id+'-'+axis,code:'edgeConflict'});
       }
-      if (short(profile)) errors.push({...element,field:kind+'-'+id+'-y',code:'profileConflict'});
+      if (short(profile)) errors.push({...element,field:kind+'-'+id+'-y',code:p.face?'faceSeam':'profileConflict'});
       if (!short(Math.min(edge,profile)) && Math.min(edge,profile)<.25)
         warnings.push({...element,code:'nearEdge'});
       for (let j=0;j<index;j++) {

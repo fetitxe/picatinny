@@ -2,6 +2,8 @@ import validate from './generated/validate1.js';
 import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
 import validateCurrent from './generated/validate4.js';
+import validateFaces from './generated/validateFaces.js';
+import { hasFaces, isFace } from './face-catalog.js';
 import { hasFinish, currentSupport } from './operations.js';
 import { defaultClamp } from './assembly.js';
 import { validRequests } from './auxiliary.js';
@@ -19,6 +21,7 @@ const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
 const latest = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
 const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
 const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
+const withFaces = { ...header,schema:7,rules:'faces-1',catalog:'civil-5' };
 
 export const newDesign = ()=>({rail:currentSupport(blank())});
 export const duplicateDesign = design=>structuredClone(design);
@@ -55,6 +58,7 @@ function decimal(value) {
 function canonical(blocks) {
   return blocks.map(b=>({...b,
     ...(isBand(b.kind)?{span:decimal(b.span),gap:decimal(b.gap)}:{}),
+    ...(b.kind==='tape'?{span:decimal(b.span)}:{}),
     ...(b.kind==='slots'?{travel:decimal(b.travel)}:{}),
     items:b.items.map(i=>({...i,x:decimal(i.x),y:decimal(i.y)})),
   }));
@@ -71,8 +75,12 @@ function definition({blocks,...rail}) {
 // Use the reader's UTF-8 limit for both save eligibility and the actual bytes.
 function printable(data) {
   if (!data) return null;
+  const encoder = new TextEncoder();
   const text = JSON.stringify(data,null,2)+'\n';
-  return new TextEncoder().encode(text).length<=byteLimit ? text : null;
+  if (encoder.encode(text).length<=byteLimit) return text;
+  if (data.schema!==7) return null;
+  const compact = JSON.stringify(data)+'\n';
+  return encoder.encode(compact).length<=byteLimit ? compact : null;
 }
 export const canSerialize = draft => printable(definition(draft))!==null;
 
@@ -143,7 +151,52 @@ function lugDefinition(lugs,reading=false) {
   return result;
 }
 
+// Store only the added groups, including their original indices. Order matters
+// when recalculating automatic layouts. The underlying v1–v4 rules stay intact.
+function faceFile(design) {
+  const body = {...design}, faces = {};
+  for (const part of ['rail','clamp']) {
+    if (!body[part]?.blocks?.some(b=>isFace(b.kind))) continue;
+    const {blocks,...rest} = body[part];
+    const kept = blocks.filter(b=>!isFace(b.kind));
+    body[part] = kept.length ? {...rest,blocks:kept} : rest;
+    const groups = blocks.flatMap((b,index)=>isFace(b.kind)?[{index,...b}]:[]);
+    if (groups.some(g=>!Array.isArray(g.items)) || !consistent(groups)) return null;
+    faces[part] = canonical(groups);
+  }
+  if (!validateFaces(faces)) return null;
+  const file = designFile(body);
+  if (!file) return null;
+  const {support=file,active,lugs,auxiliaries} = file;
+  return {...withFaces,support,...(lugs?{active,lugs}:{}),...(auxiliaries?{auxiliaries}:{}),faces};
+}
+
+function readFaces(file) {
+  if (['reference','rules','catalog'].some(k=>file[k]!==withFaces[k])) throw new Error('version');
+  const {support,active,lugs,auxiliaries,faces,...meta} = file;
+  if (Object.keys(meta).length!==Object.keys(withFaces).length || meta.unit!=='mm' ||
+      ![1,2,3,4].includes(support?.schema) || !validateFaces(faces) ||
+      (active===undefined)!==(lugs===undefined)) throw new Error('invalidFile');
+  const aux = auxiliaries===undefined?{}:{auxiliaries};
+  const original = lugs!==undefined ? {...withLugs,support,lugs,active,...aux} :
+    auxiliaries!==undefined ? {...withAux,support,...aux} : support;
+  const design = parseDesign(JSON.stringify(original));
+  for (const [part,groups] of Object.entries(faces)) {
+    if (!design[part] || !consistent(groups)) throw new Error('invalidFile');
+    const blocks = design[part].blocks??[];
+    let previous = -1;
+    for (const {index,...b} of canonical(groups)) {
+      if (index<=previous || index>blocks.length) throw new Error('invalidFile');
+      blocks.splice(index,0,b);
+      previous = index;
+    }
+    design[part].blocks = blocks;
+  }
+  return design;
+}
+
 function designFile(design) {
+  if (hasFaces(design)) return faceFile(design);
   if (design.rail && Object.hasOwn(design.rail,'lugs')) {
     const {rail,auxiliaries,...rest} = design;
     const {lugs,base,...body} = rail;
@@ -183,6 +236,7 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===7) return readFaces(file);
   if (file.schema===6) {
     if (['reference','rules','catalog'].some(k=>file[k]!==withLugs[k])) throw new Error('version');
     const {support,active,lugs,auxiliaries,...meta} = file;

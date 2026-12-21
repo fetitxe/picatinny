@@ -12,7 +12,7 @@ export const maxCount = 8, maxItems = 16;
 export const classicKinds = ['amps','holes','ties'];
 export const kinds = [...classicKinds,'slots','countersink','counterbore','nuts','inserts','straps'];
 export const isBand = kind=>kind==='ties'||kind==='straps';
-export const rotates = kind=>isBand(kind)||kind==='slots';
+export const rotates = kind=>isBand(kind)||kind==='slots'||kind==='tape';
 
 // ISO 10642 envelope, ISO 4032 envelope and CNC Kitchen short series.
 // Catalog values and editor allowances have separate provenance (docs/CATALOGO.md).
@@ -25,6 +25,9 @@ export const seats = Object.freeze({
 export function createBlock(kind) {
   const block = { kind, mode:'auto', items:[] };
   switch (kind) {
+    case 'tape': return {...block,count:1,angle:0,span:'30'};
+    case 'magnet': return {...block,count:2};
+    case 'pinlock': return {...block,count:1};
     case 'amps': return { ...block, metric:'M4', angle:0 };
     case 'holes': return { ...block, metric:'M4', count:2 };
     case 'ties': return { ...block, count:2, angle:0, span:'5.2', gap:'1.8' };

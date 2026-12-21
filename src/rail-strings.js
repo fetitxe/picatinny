@@ -6,6 +6,7 @@ import { inspectionLabels } from './inspection-strings.js';
 import { auxiliaryLabels } from './auxiliary-strings.js';
 import { lugLabels } from './lug-strings.js';
 import { libraryLabels } from './library-strings.js';
+import { faceLabels } from './face-strings.js';
 export const labels = {
   es: {
     ...strings.es,
@@ -15,6 +16,7 @@ export const labels = {
     ...inspectionLabels.es,
     ...auxiliaryLabels.es,
     ...lugLabels.es,
+    ...faceLabels.es,
     ...libraryLabels.es,
     privacy:'Privacidad, código y licencias', localWork:'Tu proyecto se queda en el navegador',
     localDetails:'El cálculo y las descargas se realizan en tu dispositivo. Guarda el JSON para continuar otro día. La página solo recuerda el idioma cuando tu navegador lo permite. Los enlaces a GitHub y Ko-fi se abren al pulsarlos.',
@@ -70,6 +72,7 @@ export const labels = {
     ...inspectionLabels.en,
     ...auxiliaryLabels.en,
     ...lugLabels.en,
+    ...faceLabels.en,
     ...libraryLabels.en,
     privacy:'Privacy, source and licences', localWork:'Your project stays in your browser',
     localDetails:'Your device computes the geometry and prepares the downloads. Save the JSON file to resume later. The page only remembers your language when browser storage is available. GitHub and Ko-fi links open when clicked.',

@@ -104,6 +104,12 @@
           <div class="add-options" id="options"></div>
           <p class="hint" data-text="fixHint"></p>
           <button type="button" class="sample" id="sample" data-text="sample"></button>
+          <div class="heading face-title">
+            <h3 data-text="lowerFace"></h3>
+            <button type="button" id="viewBottom" data-view="bottom" data-text="viewBottom" aria-pressed="false"></button>
+          </div>
+          <div class="add-options faces" id="faceOptions"></div>
+          <p class="hint" data-text="faceHint"></p>
           <div id="layout" hidden>
             <svg id="map" role="img" viewBox="0 0 320 156"></svg>
             <p class="hint" data-text="mapHint"></p>
@@ -140,6 +146,12 @@
             <legend data-text="objectFixings"></legend>
             <div class="add-options" id="obj-options"></div>
             <p class="hint" data-text="objectHint"></p>
+            <div class="heading face-title">
+              <h3 data-text="upperFace"></h3>
+              <button type="button" id="viewUpper" data-text="viewUpper"></button>
+            </div>
+            <div class="add-options faces" id="obj-faceOptions"></div>
+            <p class="hint" data-text="faceHint"></p>
             <div id="obj-layout" hidden>
               <svg id="obj-map" role="img" viewBox="0 0 320 156"></svg>
               <p class="hint" data-text="objectMap"></p>
@@ -275,6 +287,9 @@
         <p data-text="reserveGuide"></p>
         <h3 data-text="seats"></h3><p data-text="seatGuide"></p>
         <p data-text="nutHint"></p><p data-text="insertHint"></p>
+        <h3 data-text="faceOptions"></h3>
+        <p data-text="tapeHint"></p><p data-text="magnetHint"></p><p data-text="pinlockHint"></p>
+        <p data-text="machineReceiver"></p>
         <h3 data-text="advanced"></h3><p data-text="adjustHint"></p>
         <p data-text="finishHint"></p>
         <a href="https://rammount.com/products/RAM-B-347U" target="_blank" rel="noopener noreferrer">RAM Mounts · RAM-B-347U</a>
@@ -288,6 +303,7 @@
         <a href="./project-v4.schema.json" data-text="schemaProject" download></a>
         <a href="./project-v5.schema.json" data-text="schemaAux" download></a>
         <a href="./project-v6.schema.json" data-text="schemaLugs" download></a>
+        <a href="./project-v7.schema.json" data-text="schemaFaces" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>

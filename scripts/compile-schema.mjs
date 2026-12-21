@@ -12,6 +12,16 @@ for (const version of [1,2,3,4]) {
   await generate('validate'+version+'.js',standaloneCode(ajv,ajv.compile(schema)));
 }
 
+// Validate the new groups alone. The envelope delegates support, stops and
+// lugs to their existing readers, avoiding a second copy of every validator.
+{
+  const load = async name=>JSON.parse(await readFile(new URL('../public/'+name,import.meta.url)));
+  const ajv = new Ajv2020({code:{source:true,esm:true},strict:true});
+  ajv.addSchema(await load('project-v4.schema.json'),'project-v4.schema.json');
+  const {$defs,properties} = await load('project-v7.schema.json');
+  await generate('validateFaces.js',standaloneCode(ajv,ajv.compile({$defs,...properties.faces})));
+}
+
 // Embed only the four published examples. Opening a copy needs no file request.
 const examples = {};
 for (const name of ['rail','fixings','assembly','project']) {

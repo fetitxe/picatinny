@@ -1,12 +1,15 @@
 import { section, toMM } from './reference.js';
 import { ticks, minFeature, resolveRail } from './rail.js';
 import { isBand, screws, seats, strap } from './fixing-catalog.js';
+import { faceShape, faceIssues, isFace } from './face-catalog.js';
 
 export const protectedY = toMM(section.outside)/2;
 export const clampBand = protectedY+.3;
 export const closureBand = 7.2/Math.sqrt(3);
 export const splitGap = .6;
 export const clampBottom = -5.4;
+export const closureZ = .75;
+export const headPocket = 7.4;
 export const bevel = .3;
 export const currentSupport = draft=>({...draft,adjustment:draft.adjustment??null});
 export const isClamp = d=>'clampLength' in d;
@@ -34,8 +37,9 @@ export function surface(draft) {
     seam:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
 }
 
-export function footprint(block,angle,delta=0) {
+export function footprint(block,angle,delta=0,upper=false) {
   const {kind,metric} = block;
+  if (isFace(kind)) return faceShape(block,angle,upper);
   if (isBand(kind)) {
     const span = toMM(ticks(block.span)), gap = toMM(ticks(block.gap));
     const [dx,dy] = angle===0 ? [span/2,gap/2] : [gap/2,span/2];
@@ -70,6 +74,7 @@ export function footprint(block,angle,delta=0) {
 
 export function dimensions(block,spec) {
   const {kind} = block;
+  if (isFace(kind)) return faceIssues(block,spec);
   const issues = [];
   if (isBand(kind)) {
     const min = kind==='ties' ? [strap.width,strap.thickness] : [0,0];

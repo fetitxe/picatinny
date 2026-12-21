@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { shiftX, shiftY } from './inspection.js';
 import { sectionMesh,sectionState } from './section.js';
 
-const directions = { iso: [44, -68, 51], top: [0, 0, 1], front: [0, -1, 0], end: [1, 0, 0] };
+const directions = { iso: [44, -68, 51], top: [0, 0, 1], bottom: [0, 0, -1], front: [0, -1, 0], end: [1, 0, 0] };
 const basis = [[1,0,0], [0,1,0], [0,0,1]];
 
 export function createViewer(container, axes, { onRotate, onLost, onPick, onRestore, onVisibility, onMount }) {
@@ -99,7 +99,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
     orbit.target.set(0,0,0);
     camera.zoom = 1;
     camera.position.set(...directions[next]).normalize().multiplyScalar(1200);
-    if (next === 'top') camera.position.y = -.002;
+    if (next==='top' || next==='bottom') camera.position.y = -.002;
     // Keep Z as the orbit pole. OrbitControls offsets an exact pole by its epsilon.
     orbit.update();
     applying = false;

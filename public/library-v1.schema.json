@@ -31,7 +31,8 @@
               {"$ref": "assembly-v3.schema.json"},
               {"$ref": "project-v4.schema.json"},
               {"$ref": "project-v5.schema.json"},
-              {"$ref": "project-v6.schema.json"}
+              {"$ref": "project-v6.schema.json"},
+              {"$ref": "project-v7.schema.json"}
             ]
           }
         }

@@ -20,6 +20,15 @@ To keep edits, correct each conflict manually. Regenerating a group replaces its
 
 The advanced correction applies to the full through-hole diameter or slot width. It starts at zero. The profile, M4 closure, seating geometry and inserts are protected. The exterior finish is automatic. No setting compensates for an unmeasured printer or material.
 
+## Try face pockets in the local build
+
+1. On the initial six-slot Rail, choose **Adhesive tape** and accept the v7 copy. Select **View from below**. The recess starts at 30 × 12.4 × 0.3 mm. You can edit the length and choose 0° or 90°.
+2. Add **Disc magnet**. The initial base is too thin for the two Ø10.3 × 3.2 mm pockets. Set its thickness to 4.2 mm to leave a 1 mm floor.
+3. Start a fresh Rail, expand the base to 26 mm wide and set a thickness of 17 mm. Add **ARRI ⅜″ preparation**. Look from below for four holes, four radial slots and the Ø7.9375 × 16 mm pilot. The editor reserves a Ø22 mm contact area. **The STL is unthreaded.** Machine and measure the interface before use.
+4. For a Clamp alone, set length to 46 mm, width to 48 mm and height to 27 mm. Leave the split centred. Choose two ARRI preparations, then **View from above**. Each half gets one preparation and a separate STL.
+
+The plan keeps +Y up. The underside view shows +Y down. Positions use local coordinates. Each footprint must stay on continuous material, clear of the seam and the service paths. Moving a preparation makes the layout custom. Regenerate just that group to return to automatic placement. See the [dimensional notes](FIJACIONES-DE-CARA.md) and [P1-G checks](ETAPA-P1-6.md) in Spanish. Adhesion, retention and physical fit remain untested.
+
 ## Add mounting lugs in the local build
 
 1. Choose **Rail → Lower base → Lugs** on the initial six-slot Rail. Accept the v6 copy. Each side starts with two uncut 18 × 16 mm lugs. The lugs share the core thickness and export as part of the Rail.
@@ -54,7 +63,7 @@ Download your collection before leaving or reloading the page. Only the language
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a Clamp yields five files. Hardware is excluded.
-- JSON carries the editable project and its format and rule versions. It does not carry the mesh or camera. New supports use [schema v4](../public/project-v4.schema.json). Projects with stops use [schema v5](../public/project-v5.schema.json). Projects with lug settings use [schema v6](../public/project-v6.schema.json), including those with stops. Older examples are available for [v1](../public/example-rail.json), [v2](../public/example-fixings.json) and [v3](../public/example-assembly.json).
+- JSON carries the editable project and its format and rule versions. It does not carry the mesh or camera. Face pockets use [schema v7](../public/project-v7.schema.json), also in the library. Removing the last pocket restores the format for the remaining features. Lug settings use [v6](../public/project-v6.schema.json), stops alone use [v5](../public/project-v5.schema.json) and plain new supports use [v4](../public/project-v4.schema.json). Older examples are available for [v1](../public/example-rail.json), [v2](../public/example-fixings.json) and [v3](../public/example-assembly.json).
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

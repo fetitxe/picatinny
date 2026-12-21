@@ -48,10 +48,14 @@ export function* facePositions(spec,shape,count,obstacles) {
     .map(([a,b])=>[(a+b)/2,a+dy+minFeature,b-dy-minFeature]);
   const columns = Math.ceil(count/Math.max(1,rows.length));
   if (spec.onClamp) {
+    // A shallow recess can sit directly above the screw if the roof is thick enough.
+    if (columns===1) for (const [y] of rows) yield [0,y];
     const start = spec.closureBand+dx+minFeature+.0001;
     const n = Math.ceil(columns/2);
     for (let i=0;i<n;i++) for (const sign of [-1,1]) for (const [y] of rows)
       yield [sign*(start+(room-start)*(i+.5)/n),y];
+    if (columns>1) for (let i=0;i<columns;i++) for (const [y] of rows)
+      yield [(i-(columns-1)/2)*Math.min(length/columns,2*room/(columns-1)),y];
   } else {
     const pitch = columns>1?Math.min(length/columns,2*room/(columns-1)):0;
     for (let i=0;i<columns;i++) for (const [y] of rows)

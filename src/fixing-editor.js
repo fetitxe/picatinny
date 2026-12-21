@@ -3,6 +3,8 @@ import { addBlock, removeBlock, appendItem, changeGeneral, changeItem } from './
 import { regenerateDesignBlock } from './assembly.js';
 import { blank } from './rail.js';
 import { coreHalf } from './lugs.js';
+import { faceKinds, isFace, hasFaces } from './face-catalog.js';
+import { floorRemaining } from './face-layout.js';
 
 import { adjustment, footprint, currentSupport, hasFinish, reserve, closureBand } from './operations.js';
 const node = (tag,parent,text,cls) => {
@@ -25,7 +27,10 @@ function drawMap(spec,errors,t,el) {
   el('layout').hidden = !spec;
   svg.replaceChildren();
   if (!spec) return;
-  svg.setAttribute('aria-label',t(spec.onClamp?'objectMap':'mapHint'));
+  const faces = spec.cuts.some(p=>p.face);
+  const legend = faces ? t('faceMap')+(spec.onClamp?' '+t('seamMap'):'') : t(spec.onClamp?'objectMap':'mapHint');
+  svg.setAttribute('aria-label',legend);
+  el('layout').querySelector('.hint').textContent = legend;
   const {base,length,cuts,band:protectedY} = spec;
   const high = Math.max(protectedY,base.max), low = Math.min(-protectedY,base.min);
   const scale = Math.min(290/length,136/(high-low));
@@ -46,11 +51,28 @@ function drawMap(spec,errors,t,el) {
   shape('rect',{x:X(-length/2),y:Y(protectedY),width:length*scale,height:2*protectedY*scale},'strip');
   if (spec.onClamp) shape('rect',{x:X(-closureBand),y:Y(base.max),width:2*closureBand*scale,height:base.width*scale},'strip');
   shape('path',{d:'M8 '+Y(0)+'H312 M160 4V152'},'datum');
+  if (spec.onClamp && faces)
+    shape('rect',{x:X(-length/2),y:Y(spec.seam+spec.halfGap),width:length*scale,
+      height:2*spec.halfGap*scale},'seam');
   for (const c of cuts) {
     const bad = errors.some(e=>e.kind===c.kind && e.id===c.id || e.other===c.kind && e.otherId===c.id);
     const cls = bad?'bad':c.kind;
     const rect = (p,name,r=0)=>shape('rect',{x:X(p.x-p.dx),y:Y(p.y+p.dy),rx:r*scale,
       width:2*p.dx*scale,height:2*p.dy*scale},name);
+    if (c.face) {
+      if (c.kind==='pinlock') shape('circle',{cx:X(c.x),cy:Y(c.y),r:c.head*scale},'reserve '+cls);
+      for (const o of c.openings) {
+        const x = c.x+o.x, y = c.y+o.y;
+        const mark = !o.radius ? rect({...o,x,y},cls) : !o.travel
+          ? shape('circle',{cx:X(x),cy:Y(y),r:o.radius*scale},cls)
+          : rect({x,y,dx:o.radius+o.travel/2,dy:o.radius},cls,o.radius);
+        if (o.travel) mark.setAttribute('transform','rotate('+(-o.angle)+' '+X(x)+' '+Y(y)+')');
+        const title = document.createElementNS(svg.namespaceURI,'title');
+        title.textContent = t(c.kind)+' · '+c.id.toUpperCase()+' · '+t(spec.onClamp?'upperFace':'lowerFace');
+        mark.append(title);
+      }
+      continue;
+    }
     if (c.head) shape('circle',{cx:X(c.x),cy:Y(c.y),r:c.head*scale},'reserve '+cls);
     else if (c.radius) rect(reserve(spec,c),'reserve '+cls);
     const mark = c.travel ? rect({...c,dx:c.radius+(c.angle?0:c.travel/2),dy:c.radius+(c.angle?c.travel/2:0)},cls,c.radius)
@@ -61,7 +83,7 @@ function drawMap(spec,errors,t,el) {
   }
 }
 
-export function fixingEditor({ project, current, update, t, fmt, displayed, resetExample, prefix='' }) {
+export function fixingEditor({ startCopy, project, current, update, t, fmt, displayed, resetExample, prefix='' }) {
   const el = id=>document.getElementById(prefix+id);
   const button = (parent,id,...args)=>makeButton(parent,prefix+id,...args);
   const advanced = el('advanced');
@@ -131,7 +153,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       input.onblur = ()=>{ input.value = displayed(input.value); };
       if (unit) node('small',wrap,'mm');
     };
-    if (!isBand(kind)) select(settings,kind+'-metric',t('metric'),Object.keys(screws),metric=>general({metric}));
+    if (!isBand(kind) && !isFace(kind)) select(settings,kind+'-metric',t('metric'),Object.keys(screws),metric=>general({metric}));
     if (kind!=='amps') select(settings,kind+'-count',t('quantity'),
       Array.from({length:maxCount},(_,i)=>i+1),count=>general({count}));
     if (rotates(kind)||kind==='amps') select(settings,kind+'-angle',t('angle'),[0,90],angle=>general({angle}));
@@ -139,7 +161,9 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       number(settings,kind+'-'+key,t(key),value=>changeGeneral(current(),kind,{[key]:value}),true);
     else node('p',root,'','detail').id = prefix+kind+'-sizes';
     if (kind==='slots') number(settings,'slots-travel',t('travel'),value=>changeGeneral(current(),kind,{travel:value}),true);
-    const tip = {amps:'ampsHint',ties:'bandHint',straps:'strapHint',slots:'slotHint',inserts:'insertHint',nuts:'nutHint'};
+    if (kind==='tape') number(settings,'tape-span',t('tapeSpan'),span=>changeGeneral(current(),kind,{span}),true);
+    const tip = {amps:'ampsHint',ties:'bandHint',straps:'strapHint',slots:'slotHint',inserts:'insertHint',nuts:'nutHint',
+      tape:'tapeHint',magnet:'magnetHint',pinlock:'pinlockHint'};
     if (tip[kind]) node('p',root,t(tip[kind]),'hint');
     node('p',root,t('manualHint'),'hint').id = prefix+kind+'-manual';
     const actions = node('div',root,undefined,'fix-actions');
@@ -218,13 +242,16 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       const caret = focused.selectionStart;
       signature = key;
       el('options').replaceChildren();
+      el('faceOptions').replaceChildren();
       el('groups').replaceChildren();
-      for (const k of kinds) {
+      for (const k of [...kinds,...faceKinds]) {
         const exists = blocks.some(b=>b.kind===k);
-        const choice = button(el('options'),'new-'+k,(exists?'✓ ':'+ ')+t(k),()=>{
-          if (!modern && (prefix || !classicKinds.includes(k)) && !confirm(upgradeQuestion())) return;
+        const choice = button(el(isFace(k)?'faceOptions':'options'),'new-'+k,(exists?'✓ ':'+ ')+t(k),()=>{
+          if (isFace(k)) {
+            if (!hasFaces(project()) && !startCopy('face')) return;
+          } else if (!modern && (prefix || !classicKinds.includes(k)) && !confirm(upgradeQuestion())) return;
           change(addBlock(current(),k));
-          el(k+(isBand(k)?'-count':'-metric')).focus();
+          el(k+(isBand(k)||isFace(k)?'-count':'-metric')).focus();
         });
         choice.disabled = exists;
       }
@@ -242,7 +269,21 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       showPoints(k);
       el(k+'-mode').textContent = t(b.mode)+' · '+active(b).length+'/'+requested(b);
       el(k+'-manual').hidden = b.mode==='auto' || (!rotates(k)&&k!=='amps');
-      if (!isBand(k)) {
+      if (isFace(k)) {
+        const shape = footprint(b,b.angle,0,!!prefix);
+        const first = shape.openings[0];
+        const info = [t(prefix?'upperFace':'lowerFace')];
+        if (k==='pinlock') {
+          info.push(b.mode==='manual'?t('customFace'):t('land')+' Ø'+fmt(2*shape.head)+' mm');
+          info.push(t('pilot')+' Ø'+fmt(2*first.radius)+' × '+fmt(first.depth)+' mm');
+        } else if (k==='magnet') info.push('Ø'+fmt(2*first.radius)+' × '+fmt(first.depth)+' mm');
+        if (spec) {
+          const remaining = floorRemaining(spec,shape.openings);
+          info.push(remaining<0 ? t('faceMinimum') :
+            t('floorLabel')+' '+t(prefix?'roofDatum':'baseDatum')+' '+fmt(remaining)+' mm');
+        }
+        el(k+'-sizes').textContent = info.join(' · ');
+      } else if (!isBand(k)) {
         const c = footprint(b,b.angle,adjustment(draft).delta);
         const info = ['Ø '+fmt(2*c.radius)];
         if (c.flats) info.push(t('flats')+' '+fmt(c.flats));

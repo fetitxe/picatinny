@@ -1,6 +1,7 @@
-// Stress the portable size budget without shipping provisional catalogue data.
+// Compare the largest edited P1-F and P1-G inventories without any meshes.
 import assert from 'node:assert/strict';
-import { byteLimit, newDesign, serializeDesign } from '../../src/project.js';
+import { faceKinds } from '../../src/face-catalog.js';
+import { byteLimit, newDesign, parseDesign, serializeDesign } from '../../src/project.js';
 import { defaultClamp } from '../../src/assembly.js';
 import { createBlock, kinds } from '../../src/fixing-catalog.js';
 import { defaultLugs } from '../../src/lugs.js';
@@ -14,19 +15,17 @@ for (const row of Object.values(lugs))
   Object.assign(row,{count:4,span:mm,reach:mm,centers:[mm,mm,mm,mm]});
 const design = {...newDesign(),clamp:{...defaultClamp(),adjustment:null}};
 Object.assign(design.rail,{base:'lugs',lugs});
-for (const part of [design.rail,design.clamp]) part.blocks = kinds.map(k=>edited(createBlock(k)));
-const text = serializeDesign(withStop(withStop(design,'left',true),'right',true));
-const data = JSON.parse(text);
-assert.equal(data.schema,6);
-assert(Buffer.byteLength(text)<=byteLimit);
-// The expanded object is a sizing fixture and intentionally not a valid project.
-const report = [];
-for (let added=0;added<=3;added++) {
-  if (added) for (const part of [data.support.rail,data.support.clamp])
-    part.blocks.push(edited({kind:'synthetic-'+added,count:8,angle:90,span:mm}));
-  const size = spaces=>Buffer.byteLength(JSON.stringify(data,null,spaces)+'\n');
-  report.push({extraGroupsPerPart:added,formatted:size(2),compact:size(0)});
+for (const schema of [6,7]) {
+  const keys = schema===6 ? kinds : [...kinds,...faceKinds];
+  for (const part of [design.rail,design.clamp]) part.blocks = keys.map(k=>edited(createBlock(k)));
+  const full = withStop(withStop(design,'left',true),'right',true);
+  const text = serializeDesign(full);
+  const data = JSON.parse(text);
+  assert.equal(data.schema,schema);
+  assert.deepEqual(parseDesign(text),full);
+  const formatted = Buffer.byteLength(JSON.stringify(data,null,2)+'\n');
+  const bytes = Buffer.byteLength(text);
+  assert(bytes<=byteLimit);
+  if (schema===7) assert(formatted>byteLimit);
+  console.log({schema,groups:keys.length*2,formatted,bytes});
 }
-console.table(report);
-assert(report.at(-1).formatted>byteLimit);
-assert(report.at(-1).compact<=byteLimit);

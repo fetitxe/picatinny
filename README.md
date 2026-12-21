@@ -6,7 +6,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**En desarrollo · P1.5 · 0.11.0.** El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
+**En desarrollo local · P1.6 · 0.12.0.** La cara inferior del Raíl y la superior de cada mitad de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación ARRI para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](https://fetitxe.github.io/picatinny/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
@@ -30,6 +30,15 @@ En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.
 ## Probar la Mordaza y el conjunto
 
 Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** hace visibles todas las piezas y mantiene el modo de inspección. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
+
+### Probar los alojamientos de cara en la versión local
+
+1. En el Raíl inicial de seis ranuras añade **Cinta adhesiva** y acepta la copia v7. Pulsa **Ver desde abajo** para inspeccionar el rebaje de 30 × 12,4 × 0,3 mm. El largo y la orientación se pueden cambiar.
+2. Añade **Imán de disco**. Al espesor inicial de 3 mm le falta fondo. Sube el espesor a 4,2 mm y comprueba los dos alojamientos de Ø10,3 × 3,2 mm. Las dimensiones de la base siempre las eliges tú.
+3. En otro proyecto, elige base ampliada de 26 mm de ancho, espesor de 17 mm y **Preparación ARRI ⅜″**. Pulsa **Ver desde abajo**. Se reserva una cara plana de Ø22 mm para ocho localizadores y un pretaladro central de Ø7,9375 × 16 mm. **El STL sale sin rosca**. Requiere mecanizado y verificación posterior.
+4. Para probarla por arriba, usa una Mordaza sola de 46 × 48 × 27 mm con división centrada. Añade la preparación, elige cantidad 2 y pulsa **Ver desde arriba**. Cada mitad tiene una preparación independiente y su propio STL.
+
+La planta mantiene +Y hacia arriba. Al mirar la pieza desde abajo en el visor, +Y apunta hacia abajo. Para editar, usa los centros locales del componente. Regenerar sustituye solo el reparto del bloque elegido. Consulta las [referencias, reservas y límites físicos](docs/FIJACIONES-DE-CARA.md).
 
 ### Probar las orejetas en la versión local
 
@@ -64,7 +73,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 ## Guardar y verificar
 
-**Guardar JSON** conserva la configuración y los conflictos representables. Los soportes nuevos usan [v4](public/project-v4.schema.json). Con topes se usa [v5](public/project-v5.schema.json). Los proyectos con configuración de orejetas usan [v6](public/project-v6.schema.json) incluso con topes o con las orejetas desactivadas. Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** conserva la configuración y los conflictos representables. Los alojamientos de cara usan [v7](public/project-v7.schema.json), también en la biblioteca. Al quitar el último, el formato vuelve al correspondiente al resto del proyecto. Las orejetas activas o guardadas usan [v6](public/project-v6.schema.json), los topes sin orejetas [v5](public/project-v5.schema.json) y los soportes nuevos sin esas opciones [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -89,6 +98,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Biblioteca portable de P1.3](docs/ETAPA-P1-3.md) · prueba P1-D, formato y resultados de `npm run verify:library`.
 - [Componentes auxiliares de P1.4](docs/ETAPA-P1-4.md) · prueba P1-E, montaje, conflictos y resultados de `npm run verify:auxiliary`.
 - [Orejetas y superficies útiles de P1.5](docs/ETAPA-P1-5.md) · prueba P1-F, control del contorno, JSON v6 y resultados de `npm run verify:lugs`.
+- [Alojamientos de cara de P1.6](docs/ETAPA-P1-6.md) · prueba P1-G, preparación de mecanizado, JSON v7 y resultados de `npm run verify:faces`.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias

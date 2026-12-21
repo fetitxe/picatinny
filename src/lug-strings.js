@@ -15,7 +15,7 @@ export const lugLabels = {
     lugCopyConfirm:'La base con orejetas usa JSON v6. Se conserva el original anterior. Para guardar también la copia actual, cancela y descarga su JSON. ¿Continuar?',
     lugIncomplete:'Completa las medidas de las orejetas antes de ocultarlas.',
     lugGuide:'Elige de una a cuatro orejetas por lado. La salida se mide desde el cuello. El reparto automático centra cada orejeta en su tramo y reduce el paso si hace falta para dejar 0,01 mm entre bordes y en los extremos del cuerpo. Las fijaciones son opcionales. Su reserva completa debe caber sobre material, incluido el acceso de la tuerca hacia el exterior. Revisa la planta en Fijaciones.',
-    lugFileGuide:'El JSON v6 conserva los centros personalizados al desactivar un lado o cambiar de base, también si hay topes. Vuelve a Orejetas para recuperarlos. Restablecer todo elimina esos ajustes de la copia activa.',
+    lugFileGuide:'Los formatos v6 y v7 conservan los centros personalizados al desactivar un lado o cambiar de base, también si hay topes. Vuelve a Orejetas para recuperarlos. Restablecer todo elimina esos ajustes de la copia activa.',
     schemaLugs:'Descargar el esquema JSON v6',
   },
   en:{
@@ -34,7 +34,7 @@ export const lugLabels = {
     lugCopyConfirm:'The lug base uses JSON v6. The previous original stays available. To save the current copy too, cancel and download its JSON. Continue?',
     lugIncomplete:'Complete the lug dimensions before hiding them.',
     lugGuide:'Choose one to four lugs per side. Reach starts at the neck. Automatic spacing centres each lug in its share of the body and reduces pitch if needed to leave 0.01 mm between lugs and at the body ends. Fastenings are optional. The entire reserved area needs material underneath, including side access for the nut. Check the plan under Fastenings.',
-    lugFileGuide:'JSON v6 preserves custom centres when a side is disabled or the base changes, even with stops. Switch back to Lugs to recover them. Reset all clears these settings from the active copy.',
+    lugFileGuide:'Both v6 and v7 preserve custom centres when a side is disabled or the base changes, even with stops. Switch back to Lugs to recover them. Reset all clears these settings from the active copy.',
     schemaLugs:'Download JSON schema v6',
   },
 };

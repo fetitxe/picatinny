@@ -1,12 +1,12 @@
 import { section, toMM, topWidth } from './reference.js';
 import { lengthPlan } from './rail.js';
-import { short } from './operations.js';
+import { short, closureZ } from './operations.js';
 import { screws } from './fixing-catalog.js';
 
 // Nominal hardware shared by the clamp and the removable stops. No hardware STL.
 export const m4 = Object.freeze({
   diameter:4, length:30, thread:20, head:screws.M4.head, headHeight:screws.M4.headHeight,
-  nutFlats:7, nutThickness:3.2, nutCornersMin:7.66, bore:screws.M4.diameter, z:.75,
+  nutFlats:7, nutThickness:3.2, nutCornersMin:7.66, bore:screws.M4.diameter, z:closureZ,
 });
 export const stop = Object.freeze({
   kind:'stop', length:9.8, width:25.4, top:5.6, bottom:-5.4, gap:.3,
