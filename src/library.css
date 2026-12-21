@@ -1,0 +1,89 @@
+#library { color:#41502e }
+#libraryMark { font-size:19px; line-height:1; color:var(--alpha-oxide) }
+#libraryDialog {
+  width:min(820px,94vw); max-width:none; max-height:90dvh; padding:0;
+  color:var(--alpha-carbon); background:var(--alpha-surface);
+  border:0; border-radius:16px; box-shadow:0 12px 48px #10151033;
+  overscroll-behavior:contain;
+}
+#libraryDialog::backdrop { background:var(--alpha-overlay) }
+body:has(#libraryDialog[open]) { overflow:hidden }
+.lib-header, .lib-tools, #librarySources, .lib-row-actions, .lib-tags { display:flex; align-items:center; gap:9px; flex-wrap:wrap }
+.lib-header {
+  justify-content:space-between; padding:15px 24px; color:var(--alpha-mineral); background:var(--alpha-carbon);
+  position:sticky; top:0; z-index:1;
+}
+.lib-header h2 { font-size:23px }
+#closeLibrary { width:35px; height:35px; color:white; background:var(--alpha-dark-surface) }
+#closeLibrary:hover { background:#485442 }
+.lib-body { padding:16px 24px 24px; font-size:14px }
+#librarySources { gap:14px; border-bottom:1px solid var(--alpha-line); margin-bottom:16px }
+#librarySources button { border-radius:0; padding:6px 4px 10px; min-height:40px; border-bottom:3px solid transparent; color:var(--alpha-muted) }
+#librarySources [aria-pressed=true] { border-color:var(--alpha-olive); color:#41522d }
+#entryCount, .lib-tags span { background:#e9ede4; color:#48553c; font-size:12px; border-radius:5px; padding:2px 6px }
+.lib-help, #exampleGrid p:not(.eyebrow) { color:var(--alpha-muted); font-size:13px }
+#exampleGrid, .lib-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; margin-top:14px }
+#exampleGrid article, #entryList article { border:1px solid var(--alpha-line); border-radius:11px; background:white }
+#exampleGrid article { overflow:hidden; display:flex; flex-direction:column }
+#exampleGrid img { display:block; width:100%; height:auto; background:#1e2421 }
+#exampleGrid article>div { padding:13px 15px 15px; display:flex; flex-direction:column; align-items:start; flex:1 }
+#libraryDialog .eyebrow { font-size:10px; margin:0 0 2px }
+#libraryDialog h3 { font-size:17px; margin:0; line-height:1.35; letter-spacing:-.02em; overflow-wrap:anywhere }
+#exampleGrid h3+p { margin:5px 0 12px; flex:1 }
+#libraryDialog button { min-height:36px }
+#libraryDialog button:not(:disabled):hover { filter:brightness(.94) }
+#libraryDialog [data-action] { font-size:13px; padding:6px 11px; background:#eff2eb; color:#45582f }
+#libraryDialog [data-action=openEntry] { background:var(--alpha-olive); color:white }
+#libraryDialog [data-action=removeEntry] { color:#873a33; background:#fbefed }
+.lib-tools button { margin:0; font-size:13px; padding:10px 14px }
+.lib-tools .cta { width:auto; justify-content:center }
+#addEntry { margin-right:auto }
+#collectionHint { margin-top:10px }
+#collectionHint.lib-dirty { color:#824621; font-weight:550 }
+.lib-filters { grid-template-columns:minmax(0,1fr) minmax(160px,30%); margin:18px 0 4px }
+#libraryDialog label { display:grid; gap:5px; min-width:0; font-weight:560; font-size:13px }
+#libraryDialog input:not([hidden]), #libraryDialog select {
+  width:100%; min-width:0; height:40px; padding:6px 10px; color:var(--alpha-carbon);
+  border:1px solid #aeb8a9; border-radius:7px; background:white; font-size:14px; font-weight:400;
+}
+#libraryDialog input { cursor:text }
+#libraryDialog input[aria-invalid=true] { border-color:var(--alpha-oxide) }
+#libraryStatus, #entryError { color:#42572c; font-size:13px; font-weight:550; margin-top:14px; scroll-margin-top:80px }
+#libraryStatus:empty, #entryError:empty { display:none }
+#libraryStatus.lib-error, #entryError { color:var(--alpha-oxide) }
+.lib-empty { padding:32px 16px; text-align:center; border:1px dashed #b6bdb2; border-radius:9px; margin-top:18px }
+#entryList article { display:flex; align-items:center; justify-content:space-between; padding:15px; gap:12px; margin-top:12px }
+#entryList article>div { min-width:0 }
+.lib-row-actions { gap:6px; flex-shrink:0 }
+.lib-tags { gap:5px; margin-top:7px; overflow-wrap:anywhere }
+#entryForm { max-width:540px; margin:8px auto }
+#entryForm label, #entryForm .lib-tools { margin-top:18px }
+#entryHelp { margin-top:7px }
+#libraryDialog button, #entryForm input { scroll-margin-block:82px 12px }
+@media (min-width:841px) and (max-width:1070px) {
+  .intro { flex-wrap:wrap }
+  .actions { margin-left:auto }
+}
+@media (max-width:740px) {
+  #entryList article { display:block }
+  .lib-row-actions { margin-top:12px }
+  .lib-tools { gap:7px }
+  .lib-tools button { flex:auto; padding-inline:9px }
+  #addEntry { flex:1 0 100% }
+  #libraryDialog input:not([hidden]), #libraryDialog select { font-size:16px }
+}
+@media (max-width:620px) {
+  .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .actions button { width:100% }
+  #libraryDialog { width:95vw; max-height:94dvh }
+  .lib-header { padding:10px 15px }
+  .lib-body { padding:12px 14px 18px }
+  #librarySources { gap:10px }
+  #exampleGrid, .lib-filters { grid-template-columns:minmax(0,1fr); gap:10px }
+  #entryList article { padding:12px }
+  .lib-row-actions { display:grid; grid-template-columns:1fr 1fr }
+  #libraryDialog [data-action] { padding-inline:5px; min-height:40px }
+  #exampleGrid [data-action] { width:100% }
+  #libraryDialog h3 { font-size:16px }
+  #libraryDialog .cta, .lib-tools .file { min-height:40px }
+}

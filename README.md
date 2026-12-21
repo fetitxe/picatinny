@@ -6,7 +6,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**En desarrollo · P1.2 · 0.8.0.** El visor incorpora [vista explosionada y sección por un plano](docs/ETAPA-P1-2.md) a partir del [inventario de piezas](docs/ETAPA-P1-0.md). Se mantienen las geometrías de P0 y los proyectos v1 a v4.
+**En desarrollo · P1.3 · 0.9.0.** La [biblioteca portable](docs/ETAPA-P1-3.md) reúne los cuatro ejemplos y una colección personal por archivo. Se mantienen los proyectos v1 a v4, el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](https://fetitxe.github.io/picatinny/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
@@ -37,6 +37,15 @@ Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza �
 2. Pulsa **Sección** y elige **Planta**. Con **Z** y **Conservar −Z**, escribe **3,6** mm y aísla la mitad A. El ámbar señala el material que corta el plano. Se ven la entrada lateral de la tuerca y el taladro. Sube a **10** mm para comparar el pasante con el alojamiento ciego.
 3. Pulsa **Montada** o usa **Esc** desde el visor o los controles de inspección para recuperar todas las piezas centradas. Las descargas conservan la geometría completa y su posición nominal.
 
+## Usar la biblioteca en la versión local
+
+1. Pulsa **Biblioteca → Ejemplos**. Elige **Abrir copia** en una ficha. Puedes probar cambios sin alterar el ejemplo.
+2. En **Biblioteca → Mi colección**, elige **Añadir proyecto actual**. Escribe un título y, si quieres, etiquetas separadas por comas. También puedes añadir un borrador con conflictos si admite **Guardar JSON**.
+3. Busca por título o etiqueta y filtra por componentes. **Duplicar** crea otra ficha independiente. **Editar ficha** cambia el título y las etiquetas. Para conservar cambios de geometría, añade el proyecto editado como una nueva ficha.
+4. **Descargar colección** guarda todas las fichas, incluidas las ocultas por los filtros, en `picatinny_library_v1.json`. Usa **Abrir colección** para recuperarlas. El proyecto que tengas en el editor se conserva.
+
+La colección permanece en memoria hasta salir de la página. Descárgala antes de recargar o cerrar. **Guardar JSON** y **Abrir JSON** siguen dedicados al proyecto individual. Consulta el [esquema de colección v1](public/library-v1.schema.json) y los [límites de lectura](docs/ETAPA-P1-3.md).
+
 ## Guardar y verificar
 
 **Guardar JSON** conserva la configuración y los conflictos representables. Los proyectos nuevos usan [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
@@ -61,6 +70,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Inventario y continuidad de P1.0](docs/ETAPA-P1-0.md) · pruebas P1-A, límites y reproducción con `npm run verify:inventory` después de compilar.
 - [Viabilidad de STEP en P1.1](docs/ETAPA-P1-1.md) · cuatro muestras analíticas y dos lectores externos. El ensayo se mantiene fuera del editor y de la distribución web.
 - [Inspección 3D de P1.2](docs/ETAPA-P1-2.md) · prueba P1-C, controles y resultados de `npm run verify:inspection`.
+- [Biblioteca portable de P1.3](docs/ETAPA-P1-3.md) · prueba P1-D, formato y resultados de `npm run verify:library`.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias

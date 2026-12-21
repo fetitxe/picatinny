@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./src/fixings.css">
   <link rel="stylesheet" href="./src/assembly.css">
   <link rel="stylesheet" href="./src/inspection.css">
+  <link rel="stylesheet" href="./src/library.css">
 </head>
 <body>
   <header>
@@ -28,6 +29,10 @@
     <div class="intro">
       <div><p class="eyebrow" data-text="group"></p><h1 id="projectTitle"></h1></div>
       <div class="actions">
+        <button id="library" class="file" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h4v16H3ZM7 6h4v14H7Zm6-1 4-1 4 15-4 1Z"/></svg>
+          <span data-text="library"></span><span id="libraryMark" hidden></span>
+        </button>
         <button id="load" class="file">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5h6l2 3h10v3M3 19l3-8h16l-3 8Z"/></svg>
           <span data-text="load"></span>
@@ -253,6 +258,8 @@
         <a href="https://www.hellermanntyton.es/productos/bridas-de-dentado-interno/t50r/111-05013" target="_blank" rel="noopener noreferrer">HellermannTyton · T50R</a>
         <h3 data-text="files"></h3><p data-text="fileGuide"></p>
         <p data-text="projectGuide"></p>
+        <h3 data-text="library"></h3><p data-text="libraryGuide"></p>
+        <a href="./library-v1.schema.json" data-text="librarySchema" download></a>
         <a href="./example-project.json" data-text="exampleProject" download></a>
         <a href="./project-v4.schema.json" data-text="schemaProject" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
@@ -293,6 +300,66 @@
     <span>Picatinny · Alpha Tactical</span>
     <a target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/fetitxe" data-text="support"></a>
   </footer>
+  <dialog id="libraryDialog" aria-labelledby="libraryHeading">
+    <div class="lib-header">
+      <h2 id="libraryHeading" data-text="library"></h2>
+      <button id="closeLibrary" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="lib-body">
+      <div id="librarySources" role="group">
+        <button id="examplesTab" aria-pressed="true" data-text="examplesTab"></button>
+        <button id="collectionTab" aria-pressed="false">
+          <span data-text="collectionTab"></span><span id="entryCount"></span>
+        </button>
+      </div>
+      <div id="examplePane">
+        <p class="lib-help" data-text="exampleIntro"></p>
+        <div id="exampleGrid"></div>
+      </div>
+      <div id="collectionPane" hidden>
+        <div class="lib-tools">
+          <button id="addEntry" class="cta" data-text="addEntry"></button>
+          <button id="loadLibrary" class="file" data-text="loadLibrary"></button>
+          <input type="file" hidden id="libraryFile" accept=".json,application/json">
+          <button id="saveLibrary" class="file" data-text="saveLibrary"></button>
+        </div>
+        <p class="lib-help" id="collectionHint"></p>
+        <div class="lib-filters" id="libraryFilters">
+          <label><span data-text="librarySearch"></span>
+            <input id="librarySearch" type="search" autocomplete="off" maxlength="160">
+          </label>
+          <label><span data-text="libraryScope"></span>
+            <select id="libraryScope">
+              <option value="" data-text="libraryAll"></option>
+              <option value="rail" data-text="rail"></option>
+              <option value="clamp" data-text="clamp"></option>
+              <option value="assembly" data-text="assembly"></option>
+            </select>
+          </label>
+        </div>
+        <p id="libraryStatus" role="status"></p>
+        <div id="entryList"></div>
+        <p class="lib-help lib-empty" id="libraryEmpty"></p>
+      </div>
+      <form hidden id="entryForm" autocomplete="off" novalidate>
+        <h3 id="entryHeading"></h3>
+        <label><span data-text="entryTitle"></span>
+          <input id="entryTitle" required aria-describedby="entryHelp">
+        </label>
+        <label><span data-text="entryTags"></span>
+          <input id="entryTags" aria-describedby="entryHelp">
+        </label>
+        <p class="lib-help" id="entryHelp" data-text="entryHelp"></p>
+        <p role="alert" id="entryError"></p>
+        <div class="lib-tools">
+          <button id="applyEntry" type="submit" class="cta"></button>
+          <button id="cancelEntry" type="button" class="file" data-text="cancelEntry"></button>
+        </div>
+      </form>
+    </div>
+  </dialog>
   <script type="module" src="./src/editor.js"></script>
 </body>
 </html>

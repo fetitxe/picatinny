@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Picatinny · Colección de proyectos · v1",
+  "description": "UTF-8, hasta 1 MiB. Identificadores únicos en toda la colección. Se aplican además las comprobaciones del lector de proyectos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product", "schema", "entries"],
+  "properties": {
+    "product": {"const": "alpha-tactical.picatinny.library"},
+    "schema": {"const": 1},
+    "entries": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "tags", "project"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{1,64}$"},
+          "title": {"$ref": "#/$defs/text", "maxLength": 80, "type": "string"},
+          "tags": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 8,
+            "items": {"$ref": "#/$defs/text", "type": "string", "maxLength": 32, "pattern": "^[^,]+$"}
+          },
+          "project": {
+            "oneOf": [
+              {"$ref": "rail-v1.schema.json"},
+              {"$ref": "rail-v2.schema.json"},
+              {"$ref": "assembly-v3.schema.json"},
+              {"$ref": "project-v4.schema.json"}
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\s)(?!.*\\s$)[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\ud800-\\udfff]+$"
+    }
+  }
+}

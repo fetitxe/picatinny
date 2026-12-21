@@ -4,6 +4,7 @@ import { exportInventory } from './exports.js';
 import { checkModel, selectParts } from './inventory.js';
 import { partsPanel } from './parts-panel.js';
 import { inspectionTools } from './inspection.js';
+import { libraryDialog } from './library-dialog.js';
 import { labels } from './rail-strings.js';
 import { blank, editBody, limits } from './rail.js';
 import { changeSupport } from './fixings.js';
@@ -43,6 +44,7 @@ el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(mea
 const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
 const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
 const inspection = inspectionTools({viewer:()=>viewer,t,format:n=>fmt(n,4),showAll:parts.showAll});
+const library = libraryDialog({t,download,open:openProject,current:()=>design,onShow:()=>{ fileRequest++; }});
 const changeRail = (rail,edited=true,delay=0)=>update({...design,rail},edited,delay);
 const fixings = fixingEditor({ project:()=>design,current:()=>design.rail,update:changeRail,t,fmt,displayed,
   resetExample:example=>{
@@ -213,7 +215,7 @@ function showErrors() {
 }
 function fileMessage(code='') {
   notice = code;
-  const good = ['saved','loaded'].includes(code);
+  const good = ['saved','loaded','openedCopy'].includes(code);
   const info = el('fileNotice');
   info.hidden = !code;
   info.classList.toggle('good',good);
@@ -266,6 +268,7 @@ function translate() {
     el(id).setAttribute('aria-label',t(id));
   }
   viewer?.setLabel(t('canvas'));
+  library.translate();
   presentFields();
   showErrors();
   fileMessage(notice);
@@ -407,6 +410,14 @@ el('defaults').onclick = ()=>{
   dirty = true;
   pressed(viewer?.frame('iso'));
 };
+function openProject(candidate,notice='openedCopy') {
+  if ((dirty || original) && !confirm(t(original?'discardCopy':'discard'))) return false;
+  original = null;
+  update(candidate,false);
+  pressed(viewer?.frame('iso'));
+  fileMessage(notice);
+  return true;
+}
 el('load').onclick = ()=>el('file').click();
 el('file').onchange = async e=>{
   const file = e.target.files[0];
@@ -416,11 +427,7 @@ el('file').onchange = async e=>{
   fileMessage();
   try {
     const candidate = await readDesign(file);
-    if (request!==fileRequest || ((dirty || original) && !confirm(t(original?'discardCopy':'discard')))) return;
-    original = null;
-    update(candidate,false);
-    pressed(viewer?.frame('iso'));
-    fileMessage('loaded');
+    if (request===fileRequest) openProject(candidate,'loaded');
   } catch (error) {
     if (request===fileRequest) {
       telemetry.error(projectName(),'import');
@@ -429,7 +436,7 @@ el('file').onchange = async e=>{
   }
 };
 window.addEventListener('beforeunload',event=>{
-  if (dirty || original?.dirty) { event.preventDefault(); event.returnValue = true; }
+  if (dirty || original?.dirty || library.hasChanges()) { event.preventDefault(); event.returnValue = true; }
 });
 window.addEventListener('pagehide',()=>{ clearTimeout(timer); runner.dispose(); viewer?.dispose(); });
 window.addEventListener('pageshow',e=>{ if (e.persisted) window.location.reload(); });

@@ -10,6 +10,8 @@
 
 En P1.2 el [control de inspección](../src/inspection.js) conserva modo, distancia, eje, coordenada y sentido fuera del borrador. El visor desplaza cada mitad según su lado en el inventario o recorta caras y aristas con el plano trasladado al mismo centro de la escena. La [sección](../src/section.js) sigue las aristas de la malla indexada, distingue el material de los huecos por la orientación de los contornos y triangula cada región. Las superficies y contornos temporales se liberan al cambiar de plano, ocultar una pieza o abandonar el corte. La selección descarta los impactos recortados y admite las caras de sección. Una revisión nueva vuelve al montaje. Véase [P1-C](ETAPA-P1-2.md).
 
+En P1.3 el [diálogo de biblioteca](../src/library-dialog.js) separa las fichas personales, sus cambios pendientes y la lectura en curso del proyecto abierto. El [formato de colección](../src/library.js) valida todas las entradas mediante el lector de proyectos y comprueba el tamaño de la salida antes de sustituir la colección. Solo al abrir una copia se resuelve su definición y se solicita la geometría al worker. El [paso de preparación](../scripts/compile-schema.mjs) incorpora las cuatro definiciones públicas al módulo del editor. La galería carga las miniaturas estáticas al abrirse. Los títulos y las etiquetas se muestran como texto y se excluyen de la URL, el almacenamiento y las métricas. Véase [P1-D](ETAPA-P1-3.md).
+
 La placa de ensayo se mantiene fuera de la página publicada. El proyecto no importa módulos de Killflash en ejecución. La generación de tornillería queda fuera de esta versión.
 
 ## Red y privacidad
@@ -29,7 +31,7 @@ No se envían medidas, configuraciones, fragmentos, nombres de archivo, diagnós
 
 ## Operación en GitHub
 
-- [Check Picatinny](../.github/workflows/check.yml) comprueba cambios en main y propuestas de integración. Usa Node 24, instalación bloqueada, pruebas, barridos geométricos, compilación y pruebas de tráfico, inventario e inspección con Chrome. No publica.
+- [Check Picatinny](../.github/workflows/check.yml) comprueba cambios en main y propuestas de integración. Usa Node 24, instalación bloqueada, pruebas, barridos geométricos, compilación y pruebas de tráfico, inventario, inspección y biblioteca con Chrome. No publica.
 - En **Settings → Pages**, usar GitHub Actions. En **Settings → General**, mantener la función de patrocinio vinculada a [FUNDING.yml](../.github/FUNDING.yml).
 - Para habilitar métricas, crear un sitio independiente Picatinny en Umami para `fetitxe.github.io`. Registrar **solo el ID público** en **Settings → Secrets and variables → Actions → Variables**, nombre `PICATINNY_UMAMI_ID`. El flujo lo pasa a Vite como `VITE_PICATINNY_UMAMI_ID` en la compilación de producción. Sin variable, se publican las métricas desactivadas. Para desactivarlas de nuevo, retirar la variable y volver a publicar. No se requieren tokens de Umami.
 - Tras las pruebas de la [etapa 6](ETAPA-6.md), ejecutar manualmente [Publish Picatinny](../.github/workflows/pages.yml) en main. El trabajo de compilación repite las pruebas y empaqueta únicamente `dist/`. El trabajo de despliegue tiene los permisos de Pages e identidad. Una modificación en main por sí sola no cambia la web.

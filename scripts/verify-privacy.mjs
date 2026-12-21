@@ -125,6 +125,18 @@ async function check(mode, base=root, active=false) {
       await page.selectOption('#lang','en');
       assert(await page.isDisabled('#download'));
       assert(draft.equals(await save(page,'#save')));
+      await page.click('#library');
+      await page.click('#collectionTab');
+      await page.click('#addEntry');
+      await page.fill('#entryTitle',marker);
+      await page.fill('#entryTags','private, '+marker);
+      await page.click('#applyEntry');
+      const collection = await save(page,'#saveLibrary');
+      assert(collection.includes(marker));
+      assert.deepEqual(JSON.parse(collection).entries[0].project,JSON.parse(draft));
+      await page.setInputFiles('#libraryFile',{name:marker+'.json',mimeType:'application/json',buffer:collection});
+      await page.locator('#libraryStatus').filter({hasText:'Collection opened'}).waitFor();
+      await page.click('#closeLibrary');
       assert.equal(page.url(),entry);
       if (mode!=='no-storage') assert.deepEqual(await page.evaluate(()=>({...localStorage})),{'picatinny.language':'en'});
       assert.deepEqual(await page.evaluate(async()=>[sessionStorage.length,(await indexedDB.databases()).length,document.cookie]),[0,0,'']);
@@ -138,6 +150,7 @@ async function check(mode, base=root, active=false) {
       assert.equal(outbound,1);
       await page.reload();
       await ready(page);
+      assert.equal(await page.textContent('#entryCount'),'0');
       assert.equal(await page.inputValue('#count'),'6');
       assert.equal(await page.inputValue('#lang'),mode==='no-storage'?'es':'en');
     }
