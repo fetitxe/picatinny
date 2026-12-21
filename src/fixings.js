@@ -1,5 +1,6 @@
 import { toMM, SCALE } from './reference.js';
 import { padMargin } from './lugs.js';
+import { faceMargins, facePositions } from './face-layout.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
 
@@ -21,6 +22,7 @@ function readCuts(block,spec) {
 }
 
 function margins(spec,p) {
+  if (p.face) return faceMargins(spec,p);
   const pad = spec.base.pads ? padMargin(spec.base.pads,p) : Infinity;
   const edge = Math.min(pad,spec.length/2-Math.abs(p.x)-p.dx,
     p.y-p.dy-spec.base.min,spec.base.max-p.y-p.dy);
@@ -50,6 +52,10 @@ function fits(spec,p,others) {
 // Try balanced pairs first, then points on a finer grid and next to obstacles.
 // This bounded search may fail even when a manual layout exists.
 function* candidates(spec,shape,count,obstacles) {
+  if (shape.face) {
+    yield* facePositions(spec,shape,count,obstacles);
+    return;
+  }
   const {base,length} = spec;
   const room = length/2-shape.dx-minFeature;
   if (room<0) return;
@@ -163,12 +169,16 @@ export function changeSupport(previous,next) {
   const spec = surface(next);
   if (!spec) return next;
   const old = surface(previous);
-  if (old && old.length===spec.length && old.base.min===spec.base.min && old.base.max===spec.base.max &&
-      old.base.thickness===spec.base.thickness && JSON.stringify(old.base.pads)===JSON.stringify(spec.base.pads))
-    return next;
-  const fixed = next.blocks.filter(b=>b.mode==='manual');
+  const sameOutline = old && old.length===spec.length && old.base.min===spec.base.min &&
+    old.base.max===spec.base.max && old.base.thickness===spec.base.thickness &&
+    JSON.stringify(old.base.pads)===JSON.stringify(spec.base.pads);
+  if (sameOutline && old.seam===spec.seam) return next;
+  // Moving the split alone never changes the usable P0 bands. Keep their
+  // existing anchors as obstacles even when they were placed automatically.
+  const keep = b=>b.mode==='manual' || (sameOutline && !footprint(b,b.angle,spec.delta).face);
+  const fixed = next.blocks.filter(keep);
   const blocks = next.blocks.map(b=>{
-    if (b.mode==='manual') return b;
+    if (keep(b)) return b;
     const auto = generate(spec,b,fixed);
     fixed.push(auto);
     return auto;

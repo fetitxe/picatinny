@@ -111,7 +111,7 @@ for (const key of clampKeys) {
   field.oninput = ()=>changeClamp(changeSupport(design.clamp,{...design.clamp,[key]:field.value}),true,110);
   field.onblur = ()=>{ field.value = displayed(field.value); };
 }
-el('resetSplit').onclick = ()=>update({...design,clamp:{...design.clamp,split:'0'}});
+el('resetSplit').onclick = ()=>changeClamp(changeSupport(design.clamp,{...design.clamp,split:'0'}));
 function presentClamp() {
   for (const key of clampKeys) {
     const field = el(key);

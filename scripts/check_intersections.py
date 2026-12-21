@@ -33,7 +33,11 @@ if __name__ == "__main__":
     assembly = "assembly" in sys.argv
     catalog = "catalog" in sys.argv
     stage = 5 if catalog else 4 if assembly else 3 if fixings else 2
-    if "lugs" in sys.argv:
+    if "face-controls" in sys.argv:
+        root = Path("artifacts/p1-6/controls")
+        files = sorted(root.glob("*.stl"))
+        count = 2
+    elif "lugs" in sys.argv:
         root = Path("artifacts/p1-5")
         files = sorted((root / "chrome").glob("*.stl"))
         count = 11

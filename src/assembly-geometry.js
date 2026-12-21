@@ -8,7 +8,7 @@ import { checkModel, meshBudget } from './inventory.js';
 import { loss, channels, cuttersFor } from './cuts.js';
 
 function halfSurface(spec,side) {
-  return {...spec,cuts:spec.cuts.filter(p=>Math.sign(p.y)===side),
+  return {...spec,cuts:spec.cuts.filter(p=>Math.sign(p.y-spec.seam)===side),
     corners:spec.corners.filter(p=>p.side===side)};
 }
 

@@ -11,6 +11,9 @@ export const channels = spec=>spec.cuts.reduce((n,p)=>n+(p.blind?0:p.flats?2:1),
 function removed(spec,p) {
   const {radius:r,depth:d,rim,flats:w} = p;
   const thickness = spec.base.thickness;
+  if (p.face) return p.openings.reduce((total,t)=>total+t.depth*(t.radius
+    ? area(t.radius)+2*t.radius*(t.travel??0)
+    : 4*t.dx*t.dy),0);
   if (!r) return 4*p.dx*p.dy*thickness;
   if (p.blind) return area(r)*d;
   if (w) return area(r)*(thickness-d) + d*(w*reach(spec,p)+Math.sqrt(3)*w*w/4);
@@ -48,6 +51,20 @@ export function cuttersFor(Manifold,own,spec,top,origin=0) {
   }
   for (const p of spec.cuts) {
     const {x,y,dx,dy,radius:r,depth:d,rim,flats:w} = p;
+    if (p.face) {
+      for (const t of p.openings) {
+        // The entire opening is expressed in the local support frame.
+        // Rail pockets enter from below, clamp pockets from above.
+        const z = spec.onClamp ? top-t.depth : bottom-1;
+        const path = t.radius ? rounded(t.radius,t.travel) :
+          [[-t.dx,-t.dy],[t.dx,-t.dy],[t.dx,t.dy],[-t.dx,t.dy]];
+        const a = (t.angle??0)*Math.PI/180;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        prism(a ? path.map(([u,v])=>[ca*u-sa*v,sa*u+ca*v]) : path,
+          t.depth+1,x+t.x,y+t.y,z);
+      }
+      continue;
+    }
     if (p.blind) {
       prism(rounded(r),d+1,x,y,top-d);
       continue;

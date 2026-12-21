@@ -1,14 +1,14 @@
 import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
-import { surface } from './operations.js';
+import { surface, splitGap, clampBottom } from './operations.js';
 import { m4, resolveStops, blocksStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
 export const closure = Object.freeze({
   ...m4, headPocket:7.4, nutPocket:7.2,
-  seat:12.7, gap:.6, bottom:-5.4, relief:.3,
+  seat:12.7, gap:splitGap, bottom:clampBottom, relief:.3,
 });
 const c = closure;
 export const splitLimit = (toMM(topWidth)-c.gap)/2-1;

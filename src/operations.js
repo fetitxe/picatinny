@@ -5,6 +5,8 @@ import { isBand, screws, seats, strap } from './fixing-catalog.js';
 export const protectedY = toMM(section.outside)/2;
 export const clampBand = protectedY+.3;
 export const closureBand = 7.2/Math.sqrt(3);
+export const splitGap = .6;
+export const clampBottom = -5.4;
 export const bevel = .3;
 export const currentSupport = draft=>({...draft,adjustment:draft.adjustment??null});
 export const isClamp = d=>'clampLength' in d;
@@ -28,7 +30,8 @@ export function surface(draft) {
   const dims = ['clampLength','clampWidth','clampHeight'].map(key=>ticks(draft[key]));
   if (!dims.every(n=>n>0)) return;
   const [length,width,thickness] = dims.map(toMM);
-  return {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true};
+  return {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
+    seam:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
 }
 
 export function footprint(block,angle,delta=0) {

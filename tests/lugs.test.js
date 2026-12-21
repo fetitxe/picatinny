@@ -224,6 +224,15 @@ test('P1-F v6 round trip, earlier projects, optional stops and strict schema',()
   }
 });
 
+test('P1-G preserve the v6 lugged Rail and five-piece example from 255ff87',()=>{
+  const rail = lugged();
+  const assembly = {rail:changeGeneral(addBlock(rail,'amps'),'amps',{metric:'M3'}),
+    clamp:{...defaultClamp(),adjustment:null}};
+  const design = withStop(withStop(assembly,'right',true),'left',true);
+  assert.equal(hash(roundtrip({rail})),'374e4d92b8a90476094eec6283bf88d3288dc066c4b2c32ea88bf2c5a2393a9c');
+  assert.equal(hash(roundtrip(design)),'bd74a5904331aa5c936301393367bd5ba87e38745dc8728ff7d0bc695a732ad4');
+});
+
 test('P1-F exact historical binary exports for v1–v5 from d77c4e6',()=>{
   const support = {...newDesign(),clamp:{...defaultClamp(),adjustment:null}};
   const stops = withStop(withStop(support,'left',true),'right',true);

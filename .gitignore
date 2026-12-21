@@ -1,6 +1,7 @@
 node_modules/
 dist/
 artifacts/
+__pycache__/
 src/generated/
 *.log
 .env
