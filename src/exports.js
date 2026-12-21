@@ -1,10 +1,12 @@
 import { encodeSTL, writeSTL } from './stl.js';
 import { writeZIP } from './zip.js';
+import { resolveDesign } from './assembly.js';
 import { checkModel, projectInventory, selectParts, stlSize } from './inventory.js';
 
 export const inventory = design=>projectInventory(design).parts.map(p=>p.id);
 
 export function exportFile(design,model,scope) {
+  if (design.auxiliaries && resolveDesign(design).errors.length) throw new Error('dimensions');
   return exportInventory(projectInventory(design),model,scope);
 }
 

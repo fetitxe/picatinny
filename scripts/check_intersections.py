@@ -33,15 +33,29 @@ if __name__ == "__main__":
     assembly = "assembly" in sys.argv
     catalog = "catalog" in sys.argv
     stage = 5 if catalog else 4 if assembly else 3 if fixings else 2
-    root = Path("artifacts/stage"+str(stage))
-    files = sorted((root / "models").glob("*/*.stl" if stage>=4 else "*.stl"))
-    if len(files) != {2:48,3:20,4:72,5:93}[stage]:
+    if "auxiliary" in sys.argv:
+        root = Path("artifacts/p1-4")
+        files = sorted((root / "chrome").glob("picatinny_*.stl"))
+        count = 5
+    else:
+        root = Path("artifacts/stage"+str(stage))
+        files = sorted((root / "models").glob("*/*.stl" if stage>=4 else "*.stl"))
+        count = {2:48,3:20,4:72,5:93}[stage]
+    if len(files) != count:
         raise ValueError("run the corresponding model verification first")
     failed = {}
     for path in files:
         found = crossings(*read(path))
         if found:
             failed[str(path.relative_to(root))] = len(found)
+    if "auxiliary" in sys.argv:
+        trees = {p.stem: BVHTree.FromPolygons(*read(p), all_triangles=True, epsilon=0.00001) for p in files}
+        for name, tree in trees.items():
+            if "_stop_" not in name:
+                continue
+            for other, target in trees.items():
+                if other != name and tree.overlap(target):
+                    failed[name + " / " + other] = "intersection"
     report = dict(blender=bpy.app.version_string, files=len(files), positive_control=True, overlaps=failed)
     print(report)
     (root / "intersections.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

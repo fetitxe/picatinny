@@ -1,3 +1,5 @@
+import { requestedStops } from './auxiliary.js';
+
 // The resolver supplies physical parts. Hardware envelopes and view state never
 // participate. Positions in the mesh already include the nominal origin (mm).
 export const limits = Object.freeze({
@@ -32,11 +34,15 @@ export function createInventory(entries) {
 }
 
 export function projectInventory(design,mountX=0) {
-  if (Object.keys(design).some(k=>k!=='rail' && k!=='clamp')) throw new Error('archive');
+  if (Object.keys(design).some(k=>!['rail','clamp','auxiliaries'].includes(k))) throw new Error('archive');
   const {rail,clamp} = design;
   const entries = [];
   if (rail) entries.push(railBody);
   if (clamp) for (const body of clampBodies) entries.push({...body,origin:[mountX,0,0]});
+  for (const {id,side,x} of requestedStops(design)) {
+    entries.push({id,owner:'aux',role:'stop',side:side==='left'?-1:1,label:id,
+      header:'civil stop '+side,color:side==='left'?0xe08e55:0xd77969,origin:[x,0,0]});
+  }
   return createInventory(entries);
 }
 

@@ -2,15 +2,13 @@ import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
 import { surface } from './operations.js';
-import { screws } from './fixing-catalog.js';
+import { m4, resolveStops, blocksStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
 export const closure = Object.freeze({
-  diameter:4, length:30, thread:20, head:screws.M4.head, headHeight:screws.M4.headHeight,
-  nutFlats:7, nutThickness:3.2, nutCornersMin:7.66,
-  bore:screws.M4.diameter, headPocket:7.4, nutPocket:7.2,
-  z:.75, seat:12.7, gap:.6, bottom:-5.4, relief:.3,
+  ...m4, headPocket:7.4, nutPocket:7.2,
+  seat:12.7, gap:.6, bottom:-5.4, relief:.3,
 });
 const c = closure;
 export const splitLimit = (toMM(topWidth)-c.gap)/2-1;
@@ -112,13 +110,14 @@ export function locate(rail,clamp) {
 export function regenerateDesignBlock(design,part,kind) {
   const draft = design[part];
   const rest = {...draft,blocks:draft.blocks.filter(b=>b.kind!==kind)};
-  const {spec,clamp} = resolveDesign({...design,[part]:rest});
+  const {spec,clamp,auxiliaries} = resolveDesign({...design,[part]:rest});
   if ((design.rail && !spec) || (design.clamp && !clamp?.cuts)) return {error:'checkInputs'};
-  if (!spec || !clamp) return regeneration(draft,kind);
+  const blocked = cut=>part==='rail' && auxiliaries.some(p=>blocksStop(cut,p));
+  if (!spec || !clamp) return regeneration(draft,kind,blocked);
   const mounts = positions(spec,clamp);
   if (!mounts.length) return {error:'mountBlocked'};
   for (const {x} of mounts) {
-    const proposal = regeneration(draft,kind,cut=>part==='rail' ? blocksMount(cut,x,clamp) :
+    const proposal = regeneration(draft,kind,cut=>part==='rail' ? blocked(cut) || blocksMount(cut,x,clamp) :
       cut.flats && spec.cuts.some(p=>p.headHeight===undefined && blocksExit(cut,p,x)));
     if (proposal.error!=='noSpace') return proposal;
   }
@@ -143,6 +142,10 @@ export function resolveDesign(design) {
           {field:'clampLength',code:'noMount'});
       }
     }
+  }
+  resolved.auxiliaries = resolveStops(design,resolved);
+  for (const {id,code} of resolved.auxiliaries) {
+    if (code) resolved.errors.push({component:'aux',field:id,code});
   }
   resolved.inventory = projectInventory(design,resolved.mount?.x);
   return resolved;

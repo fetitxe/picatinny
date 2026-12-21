@@ -1,12 +1,12 @@
 # Picatinny · Alpha Tactical
 
-Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. El catálogo de **Componentes auxiliares** permanece vacío.
+Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. En la versión local, **Componentes auxiliares** permite añadir un tope deslizante por lado.
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
 **Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**En desarrollo · P1.3 · 0.9.0.** La [biblioteca portable](docs/ETAPA-P1-3.md) reúne los cuatro ejemplos y una colección personal por archivo. Se mantienen los proyectos v1 a v4, el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
+**En desarrollo · P1.4 · 0.10.0.** El [tope desmontable](docs/ETAPA-P1-4.md) se integra en la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](https://fetitxe.github.io/picatinny/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
@@ -31,6 +31,14 @@ En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.
 
 Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** hace visibles todas las piezas y mantiene el modo de inspección. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
 
+### Probar los topes en la versión local
+
+1. Con el Raíl inicial de seis ranuras, abre **Componentes auxiliares**. Añade el tope izquierdo y acepta trabajar en una copia v5. El original sigue disponible en la pestaña. Añade el derecho y vuelve a **Raíl** para ver sus posiciones.
+2. Añade la Mordaza. En **Explosionada** los topes se separan longitudinalmente y las mitades de la Mordaza se abren a los lados. Puedes aislar y descargar un tope, los dos juntos o el conjunto de cinco piezas.
+3. Reduce el Raíl a cuatro ranuras. El tope izquierdo interfiere con la Mordaza. Guarda y abre el JSON para comprobar el conflicto. Recupera las seis ranuras o retira ese tope para volver a descargar geometría.
+
+Consulta el [montaje y las limitaciones](docs/ETAPA-P1-4.md). Sigue pendiente el ensayo físico.
+
 ### Inspeccionar el interior en la versión local
 
 1. Carga el [ejemplo v4](public/example-project.json). Pulsa **Explosionada** y ajusta la distancia de cada mitad de la Mordaza. El Raíl queda fijo.
@@ -48,7 +56,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 ## Guardar y verificar
 
-**Guardar JSON** conserva la configuración y los conflictos representables. Los proyectos nuevos usan [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** conserva la configuración y los conflictos representables. Los soportes nuevos usan [v4](public/project-v4.schema.json). Los proyectos con auxiliares usan [v5](public/project-v5.schema.json), que incluye el soporte con sus propias reglas. Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -71,6 +79,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Viabilidad de STEP en P1.1](docs/ETAPA-P1-1.md) · cuatro muestras analíticas y dos lectores externos. El ensayo se mantiene fuera del editor y de la distribución web.
 - [Inspección 3D de P1.2](docs/ETAPA-P1-2.md) · prueba P1-C, controles y resultados de `npm run verify:inspection`.
 - [Biblioteca portable de P1.3](docs/ETAPA-P1-3.md) · prueba P1-D, formato y resultados de `npm run verify:library`.
+- [Componentes auxiliares de P1.4](docs/ETAPA-P1-4.md) · prueba P1-E, montaje, conflictos y resultados de `npm run verify:auxiliary`.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias

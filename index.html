@@ -143,9 +143,18 @@
           </fieldset>
           <button id="removeClamp" class="remove" data-text="removeClamp"></button>
         </div>
-        <div id="auxPanel" class="empty" hidden>
-          <h3 data-text="aux"></h3>
-          <p data-text="auxEmpty"></p>
+        <div id="auxPanel" hidden>
+          <fieldset>
+            <legend data-text="slidingStop"></legend>
+            <p class="hint" data-text="stopHint"></p>
+            <div id="stopOptions"></div>
+          </fieldset>
+          <fieldset>
+            <legend data-text="stopAssembly"></legend>
+            <p class="hardware" data-text="bolt"></p>
+            <p class="hint" data-text="stopInstructions"></p>
+            <p class="hint" data-text="stopSpace"></p>
+          </fieldset>
         </div>
         <div id="warnings" role="status"></div>
         <div id="errors" role="alert"></div>
@@ -226,12 +235,16 @@
             <button id="isolateClamp" data-text="isolateClamp"></button>
             <button id="clampZip" data-text="clampZip"></button>
           </div>
+          <div id="auxActions" hidden>
+            <button id="isolateAux" data-text="isolateAux"></button>
+            <button id="auxZip" data-text="auxZip"></button>
+          </div>
           <p id="mountInfo" class="hint"></p>
         </section>
         <div class="panel distribution" id="railDiagram">
           <div class="heading"><h2 data-text="distribution"></h2><span id="extra"></span></div>
           <svg id="diagram" viewBox="0 0 680 96" aria-hidden="true"></svg>
-          <div class="key"><span data-text="body"></span><span data-text="ends"></span><span id="mountKey" data-text="clamp" hidden></span><span data-text="diagram"></span></div>
+          <div class="key"><span data-text="body"></span><span data-text="ends"></span><span id="mountKey" data-text="clamp" hidden></span><span id="stopKey" data-text="slidingStop" hidden></span><span data-text="diagram"></span></div>
         </div>
       </div>
     </div>
@@ -244,6 +257,8 @@
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
+        <h3 data-text="slidingStop"></h3><p data-text="stopInstructions"></p>
+        <p data-text="stopGuide"></p>
         <h3 data-text="parts"></h3><p data-text="partsGuide"></p>
         <h3 data-text="inspectModes"></h3><p data-text="inspectGuide"></p>
         <p data-text="sectionGuide"></p>
@@ -258,10 +273,12 @@
         <a href="https://www.hellermanntyton.es/productos/bridas-de-dentado-interno/t50r/111-05013" target="_blank" rel="noopener noreferrer">HellermannTyton · T50R</a>
         <h3 data-text="files"></h3><p data-text="fileGuide"></p>
         <p data-text="projectGuide"></p>
+        <p data-text="auxFileGuide"></p>
         <h3 data-text="library"></h3><p data-text="libraryGuide"></p>
         <a href="./library-v1.schema.json" data-text="librarySchema" download></a>
         <a href="./example-project.json" data-text="exampleProject" download></a>
         <a href="./project-v4.schema.json" data-text="schemaProject" download></a>
+        <a href="./project-v5.schema.json" data-text="schemaAux" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>
@@ -336,6 +353,7 @@
               <option value="rail" data-text="rail"></option>
               <option value="clamp" data-text="clamp"></option>
               <option value="assembly" data-text="assembly"></option>
+              <option value="aux" data-text="aux"></option>
             </select>
           </label>
         </div>

@@ -1,6 +1,6 @@
 import { examples } from './generated/examples.js';
 import { parseDesign, serializeDesign } from './project.js';
-import { libraryLimits, matchesEntry, putEntry, readLibrary, serializeLibrary } from './library.js';
+import { libraryLimits, matchesEntry, putEntry, readLibrary, serializeLibrary, supportType } from './library.js';
 
 const el = id=>document.getElementById(id);
 function node(type,text,css) {
@@ -59,9 +59,9 @@ export function libraryDialog({t,download,open,current,onShow}) {
   function entryCard(entry) {
     const {title,tags,project,id} = entry;
     const card = node('article'), info = node('div'), actions = node('div',null,'lib-row-actions');
-    const type = project.clamp ? (project.rail?'assembly':'clamp') : 'rail';
+    const label = t(supportType(project))+(project.auxiliaries?' · '+t('aux'):'');
     card.dataset.id = id;
-    info.append(node('p',t(type)+' · v'+project.schema,'eyebrow'),node('h3',title));
+    info.append(node('p',label+' · v'+project.schema,'eyebrow'),node('h3',title));
     if (tags.length) {
       const list = node('div',null,'lib-tags');
       list.append(...tags.map(tag=>node('span',tag)));

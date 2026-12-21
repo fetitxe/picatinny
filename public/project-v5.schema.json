@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Picatinny · Soporte y componentes auxiliares · v5",
+  "description": "UTF-8, hasta 65536 bytes. El soporte conserva su versión. Los conflictos geométricos se resuelven al abrir el proyecto.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product","schema","reference","rules","catalog","unit","support","auxiliaries"],
+  "properties": {
+    "product": {"const": "alpha-tactical.picatinny"},
+    "schema": {"const": 5},
+    "reference": {"const": "mil-std-1913-1995-cn1-1999"},
+    "rules": {"const": "auxiliaries-1"},
+    "catalog": {"const": "civil-3"},
+    "unit": {"const": "mm"},
+    "support": {
+      "oneOf": [
+        {"$ref": "rail-v1.schema.json"},
+        {"$ref": "rail-v2.schema.json"},
+        {"$ref": "assembly-v3.schema.json"},
+        {"$ref": "project-v4.schema.json"}
+      ]
+    },
+    "auxiliaries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","side"],
+        "properties": {
+          "kind": {"const":"stop"},
+          "side": {"enum":["left","right"]}
+        }
+      }
+    }
+  }
+}

@@ -24,7 +24,7 @@ export const catalogLabels = {
     copyNote:'Editas una copia. El original se conserva en esta pestaña. Guarda el JSON para conservar cada versión.',
     backConfirm:'¿Volver al original y descartar los cambios de la copia?',
     discardCopy:'¿Sustituir la copia y el original en memoria? Se perderán todos los cambios sin guardar.',
-    projectGuide:'Duplicar permite editar una copia y recuperar el original durante esta sesión. Restablecer todo conserva los tipos de componentes y recupera sus valores iniciales. Regenerar solo sustituye un bloque. Los proyectos nuevos se guardan en v4. Abrir una versión anterior conserva la geometría hasta actualizar cada componente.',
+    projectGuide:'Duplicar permite editar una copia y recuperar el original durante esta sesión. Restablecer todo conserva los tipos de componentes y recupera sus valores iniciales. Regenerar solo sustituye un bloque. Los soportes nuevos se guardan en v4. Abrir una versión anterior conserva la geometría hasta actualizar cada componente.',
     exampleProject:'Descargar conjunto con fijaciones en ambas piezas',schemaProject:'Descargar el esquema JSON v4',
   },
   en:{
@@ -52,7 +52,7 @@ export const catalogLabels = {
     copyNote:'Editing a copy. The original stays in this tab. Save the JSON to keep each version.',
     backConfirm:'Return to the original and discard edits to the copy?',
     discardCopy:'Replace both the copy and the original in memory? All unsaved edits will be lost.',
-    projectGuide:'Duplicate creates an editable copy and keeps the original for this session. Reset all keeps the component types and restores defaults. Regenerate only replaces one group. New projects use v4. Opening an earlier version preserves its geometry until you upgrade each component.',
+    projectGuide:'Duplicate creates an editable copy and keeps the original for this session. Reset all keeps the component types and restores defaults. Regenerate only replaces one group. New supports use v4. Opening an earlier version preserves its geometry until you upgrade each component.',
     exampleProject:'Download assembly with fastenings on both components',schemaProject:'Download JSON schema v4',
   },
 };

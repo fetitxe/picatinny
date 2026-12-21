@@ -15,6 +15,7 @@ import { currentSupport, hasFinish } from './operations.js';
 import { serializeDesign, readDesign, canSaveDesign, newDesign, duplicateDesign, restoreDefaults } from './project.js';
 import { drawLayout } from './diagram.js';
 import { metrics } from './metrics.js';
+import { sides, withStop } from './auxiliary.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
@@ -34,7 +35,6 @@ function measure(key) {
   return '<label><span data-text="'+key+'"></span><span class="input"><input id="'+key+
     '" inputmode="decimal"><small>mm</small></span></label>';
 }
-const sides = ['left','right'];
 el('ends').innerHTML = sides.map(k =>
   '<label><span data-text="'+k+'"></span><select id="'+k+'">'+
   ['none','free','stop'].map(kind=>'<option value="'+kind+'" data-text="'+kind+'"></option>').join('')+
@@ -90,7 +90,8 @@ function presentRail() {
   el('bodyHint').textContent = t(draft.driver==='count'?'byCount':'byLength');
   const spec = resolution.spec;
   el('extra').textContent = plan.error ? '' : t('extra')+' · '+mm(toMM(plan.extra));
-  drawLayout(el('diagram'),spec,fmt,resolution.mount,resolution.clamp);
+  drawLayout(el('diagram'),spec,fmt,resolution.mount,resolution.clamp,resolution.auxiliaries);
+  el('stopKey').hidden = !resolution.auxiliaries.length;
   el('mountKey').hidden = !resolution.mount;
   fixings.render({...resolution,errors:resolution.errors.filter(e=>!e.component)});
 }
@@ -128,12 +129,42 @@ function presentClamp() {
     '<text x="'+X((i?1:-1)*c.width*.36)+'" y="'+(Y(c.top)+14)+'">'+(i?'B':'A')+'</text>').join('')+
     '<path d="M160 4V154" stroke="#516448" stroke-dasharray="3 3"/>';
 }
+el('stopOptions').innerHTML = sides.map(side=>{
+  const id = 'stop_'+side;
+  return '<section><h3 data-text="'+id+'"></h3><button id="'+id+'" aria-describedby="'+id+
+    '_info"></button><p class="hint" id="'+id+'_info"></p></section>';
+}).join('');
+for (const side of sides) el('stop_'+side).onclick = ()=>{
+  const add = !resolution.auxiliaries.some(p=>p.side===side);
+  if (add && !design.auxiliaries) {
+    if (!confirm(t(original?'auxCopyConfirm':'auxConfirm'))) return;
+    if (!original) original = {design,dirty,context};
+  }
+  update(withStop(design,side,add));
+};
+function presentStops() {
+  for (const side of sides) {
+    const request = resolution.auxiliaries.find(p=>p.side===side);
+    const id = 'stop_'+side, button = el(id);
+    const reason = !design.rail?'stopNeedsRail':design.rail[side]!=='none'?'stopEnd':null;
+    button.disabled = !!reason && !request;
+    button.removeAttribute('aria-invalid');
+    button.setAttribute('aria-pressed',String(!!request));
+    button.textContent = t(request?'removeStop':'addStop');
+    button.setAttribute('aria-label',button.textContent+' · '+t(id));
+    const spec = resolution.spec;
+    const index = side==='left'?0:(spec?.centers.length??0)-1;
+    const message = request?.code || reason || (!spec?'stopPending':null);
+    el(id+'_info').textContent = message ? t(message) :
+      t('stopSlot').replace('{n}',index+1).replace('{x}',fmt(spec.centers[index]));
+  }
+}
 function setContext(next) {
   context = next;
   for (const button of document.querySelectorAll('[data-context]')) {
     const key = button.dataset.context;
     button.setAttribute('aria-pressed',String(key===context));
-    button.classList.toggle('present',!!design[key]);
+    button.classList.toggle('present',!!design[key==='aux'?'auxiliaries':key]);
     el(key+'Panel').hidden = key!==context || (key!=='aux' && !design[key]);
     if (key!=='aux') el(key+'Empty').hidden = key!==context || !!design[key];
   }
@@ -143,20 +174,26 @@ for (const button of document.querySelectorAll('[data-context]'))
   button.onclick = ()=>setContext(button.dataset.context);
 el('addRail').onclick = ()=>changeRail(hasFinish(design.clamp)?currentSupport(blank()):blank());
 el('addClamp').onclick = ()=>changeClamp(hasFinish(design.rail)?currentSupport(defaultClamp()):defaultClamp());
+const railRemoval = key=>confirm(t(key)+(design.auxiliaries?' '+t('stopLoseRail'):''));
 el('onlyClamp').onclick = ()=>{
-  if (confirm(t('replaceRail'))) { fixings.reset(); update({clamp:hasFinish(design.rail)?currentSupport(defaultClamp()):defaultClamp()}); }
+  if (!railRemoval('replaceRail')) return;
+  const {rail,...rest} = design;
+  fixings.reset();
+  update({...rest,clamp:hasFinish(rail)?currentSupport(defaultClamp()):defaultClamp()});
 };
 el('removeRail').onclick = ()=>{
-  if (!confirm(t('confirmRail'))) return;
+  if (!railRemoval('confirmRail')) return;
   fixings.reset();
   context = 'clamp';
-  update({clamp:design.clamp});
+  const {rail,...rest} = design;
+  update(rest);
 };
 el('removeClamp').onclick = ()=>{
   if (!confirm(t('confirmClamp'))) return;
   context = 'rail';
   objectFixings.reset();
-  update({rail:design.rail});
+  const {clamp,...rest} = design;
+  update(rest);
 };
 function presentFields() {
   setContext(context);
@@ -164,12 +201,14 @@ function presentFields() {
   el('copyNote').hidden = el('original').hidden = !original;
   const both = design.rail && design.clamp;
   el('contexts').setAttribute('aria-label',t('contexts'));
-  el('projectTitle').textContent = t(projectName());
+  const count = resolution.auxiliaries.length;
+  el('projectTitle').textContent = t(count ? (count===1?'withStop':'withStops') : projectName());
   el('downloadLabel').textContent = t(resolution.inventory.parts.length>1?'downloadZip':'download');
-  el('widthTitle').textContent = t(design.clamp?'overallWidth':'baseWidth');
+  el('widthTitle').textContent = t(design.clamp||count?'overallWidth':'baseWidth');
   el('railDiagram').hidden = !design.rail;
   if (design.rail) presentRail();
   if (design.clamp) presentClamp();
+  presentStops();
   const {mount,spec} = resolution;
   el('mountInfo').textContent = !resolution.clamp || (both && !spec) ? '' : !both ? t('virtual') :
     mount ? t('position').replace('{n}',mount.index+1).replace('{count}',spec.centers.length)
@@ -233,7 +272,7 @@ function paint() {
   parts.present(ok);
   inspection.present(ok,result.model);
   const extent = axis=>stats ? mm(Math.round((stats.max[axis]-stats.min[axis])*1e4)/1e4) : '—';
-  const rail = !design.clamp && resolution.spec;
+  const rail = !design.clamp && !design.auxiliaries && resolution.spec;
   el('total').textContent = rail ? mm(rail.total) : extent(0);
   el('baseWidth').textContent = rail ? mm(rail.base.width) : extent(1);
   el('height').textContent = rail ? mm(toMM(section.clearance)+rail.base.thickness+
@@ -336,9 +375,11 @@ for (const field of inputs) {
   });
   field.addEventListener('blur',()=>{
     bodyStart = undefined;
-    presentFields();
+    // The input event already rendered all other fields. Replacing button
+    // text here can cancel the click that moved focus in WebKit.
     if (body && field.id!==design.rail.driver && !resolution.plan.error)
       field.value = key==='count'?String(resolution.plan.count):fmt(toMM(resolution.plan.length));
+    else field.value = displayed(field.value);
   });
 }
 for (const key of sides) el(key).onchange = e=>updateSupport({...design.rail,[key]:e.target.value});

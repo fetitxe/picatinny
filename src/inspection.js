@@ -1,4 +1,8 @@
 // View state is kept out of the design, revision controller and export model.
+export function shiftX(entry,view) {
+  return view.mode==='exploded' && entry?.owner==='aux' ? entry.side*view.distance : 0;
+}
+
 export function shiftY(entry,view) {
   return view.mode==='exploded' && entry?.owner==='clamp' ? entry.side*view.distance : 0;
 }

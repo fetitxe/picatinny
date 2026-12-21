@@ -1,11 +1,18 @@
 const el = id=>document.getElementById(id);
 export function partsPanel({viewer,download,t}) {
   let entries = [],ids = [],selected = null,hidden = [],enabled = false;
+  const groups = [
+    {owner:'clamp',bar:'partActions',isolate:'isolateClamp',zip:'clampZip'},
+    {owner:'aux',bar:'auxActions',isolate:'isolateAux',zip:'auxZip'},
+  ];
 
   function buttons() {
     el('showAll').disabled = !enabled;
-    el('partActions').hidden = !entries.some(p=>p.owner==='clamp') || entries.every(p=>p.owner==='clamp');
-    el('isolateClamp').disabled = el('clampZip').disabled = !enabled;
+    for (const {owner,bar,isolate,zip} of groups) {
+      const count = entries.filter(p=>p.owner===owner).length;
+      el(bar).hidden = count<2 || count===entries.length;
+      el(isolate).disabled = el(zip).disabled = !enabled || el(bar).hidden;
+    }
     for (const {id,label} of entries) {
       const shown = !hidden.includes(id);
       const select = el('select-'+id);
@@ -61,12 +68,14 @@ export function partsPanel({viewer,download,t}) {
   }
   function showAll() { hidden = []; selected = null; display(true); }
   el('showAll').onclick = showAll;
-  el('isolateClamp').onclick = ()=>{
-    selected = null;
-    hidden = entries.filter(p=>p.owner!=='clamp').map(p=>p.id);
-    display(true);
-  };
-  el('clampZip').onclick = ()=>download('clamp');
+  for (const {owner,isolate,zip} of groups) {
+    el(isolate).onclick = ()=>{
+      selected = null;
+      hidden = entries.filter(p=>p.owner!==owner).map(p=>p.id);
+      display(true);
+    };
+    el(zip).onclick = ()=>download(owner);
+  }
   return {
     pick,showAll,
     sync(plan,reset) {

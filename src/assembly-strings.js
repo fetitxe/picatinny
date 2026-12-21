@@ -1,7 +1,7 @@
 export const assemblyLabels = {
   es: {
     clamp:'Mordaza', assembly:'Raíl y Mordaza', aux:'Componentes auxiliares', contexts:'Componentes',
-    auxEmpty:'El catálogo aún está vacío. El Raíl y la Mordaza se pueden usar por separado o en conjunto.',
+    isolateAux:'Aislar auxiliares', auxZip:'ZIP de auxiliares',
     railEmpty:'Añade un Raíl para inspeccionar el conjunto. Se conservarán las medidas de la Mordaza.',
     clampEmpty:'Añade una Mordaza al proyecto para ver las dos mitades montadas sobre el Raíl.',
     addRail:'+ Añadir Raíl', addClamp:'+ Añadir Mordaza', onlyClamp:'Crear solo una Mordaza',
@@ -35,7 +35,7 @@ export const assemblyLabels = {
   },
   en: {
     clamp:'Clamp', assembly:'Rail and Clamp', aux:'Auxiliary components',contexts:'Components',
-    auxEmpty:'The catalog is currently empty. The Rail and Clamp can be used separately or together.',
+    isolateAux:'Isolate auxiliaries', auxZip:'Auxiliary ZIP',
     railEmpty:'Add a Rail to inspect the assembly. The Clamp keeps its dimensions.',
     clampEmpty:'Add a Clamp to the project to see both halves mounted on the Rail.',
     addRail:'+ Add Rail',addClamp:'+ Add Clamp',onlyClamp:'Create a standalone Clamp',

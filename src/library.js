@@ -16,7 +16,7 @@ function metadata({title,tags}) {
       new Set(tags.map(lower)).size!==tags.length) throw new Error('invalidTags');
 }
 
-// The envelope is independent of the project version. Reuse all four readers,
+// The envelope is independent of the project version. Reuse the project readers,
 // including their consistency checks, without constructing meshes on import.
 function validated(file) {
   if (!exact(file,['product','schema','entries']) || file.product!==header.product ||
@@ -75,8 +75,13 @@ export async function readLibrary(file) {
   return parseLibrary(text);
 }
 
+export function supportType(project) {
+  const {rail,clamp} = project.support ?? project;
+  return clamp ? (rail?'assembly':'clamp') : 'rail';
+}
+
 export function matchesEntry({project,title,tags},term,scope) {
-  const type = project.clamp ? (project.rail?'assembly':'clamp') : 'rail';
+  const type = scope==='aux' && project.auxiliaries ? 'aux' : supportType(project);
   const query = lower(term.trim());
   return (!scope || scope===type) && [title,...tags].some(text=>lower(text).includes(query));
 }

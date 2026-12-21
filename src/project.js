@@ -4,6 +4,7 @@ import validateAssembly from './generated/validate3.js';
 import validateCurrent from './generated/validate4.js';
 import { hasFinish, currentSupport } from './operations.js';
 import { defaultClamp } from './assembly.js';
+import { validRequests } from './auxiliary.js';
 import { blank, normalize, ticks } from './rail.js';
 import { pattern, requested, rotates, isBand, classicKinds } from './fixing-catalog.js';
 import { revision, toMM } from './reference.js';
@@ -15,12 +16,14 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
 const latest = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
+const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
 
 export const newDesign = ()=>({rail:currentSupport(blank())});
 export const duplicateDesign = design=>structuredClone(design);
 export const restoreDefaults = design=>({
   ...(design.rail?newDesign():{}),
   ...(design.clamp?{clamp:currentSupport(defaultClamp())}:{}),
+  ...(design.auxiliaries?{auxiliaries:structuredClone(design.auxiliaries)}:{}),
 });
 
 // Automatic anchors are retained to keep independent groups stationary.
@@ -125,6 +128,12 @@ function currentFile({rail,clamp}) {
   return validateCurrent(file)?file:null;
 }
 function designFile(design) {
+  if (Object.hasOwn(design,'auxiliaries')) {
+    const {auxiliaries,...rest} = design;
+    if (!validRequests(auxiliaries)) return null;
+    const support = designFile(rest);
+    return support ? {...withAux,support,auxiliaries} : null;
+  }
   // Future fields must not be silently stripped by the v1–v4 writers.
   if (Object.keys(design).some(k=>k!=='rail' && k!=='clamp')) return null;
   const {rail,clamp} = design;
@@ -148,6 +157,13 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===5) {
+    if (['reference','rules','catalog'].some(k=>file[k]!==withAux[k])) throw new Error('version');
+    const {support,auxiliaries,...meta} = file;
+    if (Object.keys(meta).length!==Object.keys(withAux).length || meta.unit!==withAux.unit ||
+        ![1,2,3,4].includes(support?.schema) || !validRequests(auxiliaries)) throw new Error('invalidFile');
+    return {...parseDesign(JSON.stringify(support)),auxiliaries};
+  }
   if (file.schema===4) {
     if (['reference','rules','catalog'].some(k=>file[k]!==latest[k])) throw new Error('version');
     if (!validateCurrent(file)) throw new Error('invalidFile');
