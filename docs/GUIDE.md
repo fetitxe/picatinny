@@ -20,9 +20,17 @@ To keep edits, correct each conflict manually. Regenerating a group replaces its
 
 The advanced correction applies to the full through-hole diameter or slot width. It starts at zero. The profile, M4 closure, seating geometry and inserts are protected. The exterior finish is automatic. No setting compensates for an unmeasured printer or material.
 
+## Add mounting lugs in the local build
+
+1. Choose **Rail → Lower base → Lugs** on the initial six-slot Rail. Accept the v6 copy. Each side starts with two uncut 18 × 16 mm lugs. The lugs share the core thickness and export as part of the Rail.
+2. Select one or both sides. Set one to four lugs per active side. X is measured from the centre of the body. Editing one centre fixes the entire row. **Regenerate side** restores even spacing for that side after confirmation.
+3. Add through holes and set the first X to zero. The plan highlights the gap. A hole and its complete reservation must fit on material. Restore X or regenerate the fastening group to resume exporting. Save JSON to keep a draft, including conflicts. Switching bases or disabling a side keeps custom centres.
+
+The extended base with additional lugs remains a [feasibility study](OREJETAS-BASE-AMPLIADA.md).
+
 ## Add a sliding stop in the local build
 
-1. Start with six slots. Set each desired Rail end to **None**. Open **Auxiliary components** and add a stop. Accept the v5 copy to keep the original available during this session. A second stop can occupy the opposite end. Removing the last stop returns to the support format.
+1. Start with six slots. Set each desired Rail end to **None**. Open **Auxiliary components** and add a stop. On a project without lug settings, accept the v5 copy to keep the original available during this session. A second stop can occupy the opposite end. Projects with lug settings stay in v6.
 2. Each 9.8 × 25.4 × 11 mm body projects 5.6 mm above the Rail. Slide it on without the screw from its own end. Align the hole with the first or last slot. Insert the M4 × 30 from −Y and fit the external nut on +Y. Remove both fasteners before sliding the stop out. The nominal hardware spans 34 mm. Allow extra room for tools and handling. Physical fit and retention remain untested.
 3. Add a Clamp. **Exploded** moves the stops along X and the halves along Y. Reduce the slot count to four to see the left stop conflict. Returning to six slots clears it. A single slot can take either stop individually. Conflicts preserve both requests, even after removing the Rail. Save the draft as JSON and correct it before exporting geometry.
 
@@ -46,7 +54,7 @@ Download your collection before leaving or reloading the page. Only the language
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a Clamp yields five files. Hardware is excluded.
-- JSON carries the editable project and its format and rule versions. It does not carry the mesh or camera. New supports use [schema v4](../public/project-v4.schema.json). Projects with stops use [schema v5](../public/project-v5.schema.json). Older examples are available for [v1](../public/example-rail.json), [v2](../public/example-fixings.json) and [v3](../public/example-assembly.json).
+- JSON carries the editable project and its format and rule versions. It does not carry the mesh or camera. New supports use [schema v4](../public/project-v4.schema.json). Projects with stops use [schema v5](../public/project-v5.schema.json). Projects with lug settings use [schema v6](../public/project-v6.schema.json), including those with stops. Older examples are available for [v1](../public/example-rail.json), [v2](../public/example-fixings.json) and [v3](../public/example-assembly.json).
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

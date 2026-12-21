@@ -1,6 +1,7 @@
 import { profile, section, toMM, topWidth } from './reference.js';
 import { resolveProject } from './fixings.js';
 import { loss, channels, cuttersFor } from './cuts.js';
+import { coreHalf } from './lugs.js';
 import { inspectMesh } from './mesh.js';
 import { meshBudget } from './inventory.js';
 
@@ -17,11 +18,12 @@ const crossArea = (top+outside)*headStart/2 + outside*(headEnd-headStart)
 const removedArea = (top+outside)*headStart/2 + outside*(depth-headStart);
 export function control(spec) {
   const { base, left, right, length, total, centers } = spec;
+  const area = base.pads ? base.pads.reduce((a,p)=>a+p.length*p.reach,length*neck) : length*base.width;
   return {
     min: [-length/2-left.length, Math.min(-outside/2,base.min), -clearance-base.thickness],
     max: [length/2+right.length, Math.max(outside/2,base.max), Math.max(left.rise,right.rise)],
     volume: total*crossArea - centers.length*groove*removedArea
-      + length*base.width*base.thickness + top*(left.rise*left.length + right.rise*right.length)
+      + area*base.thickness + top*(left.rise*left.length + right.rise*right.length)
       - loss(spec),
   };
 }
@@ -64,8 +66,13 @@ export function generateRail({ Manifold }, input, inspectAssembly,charge=meshBud
     // Map extrusion coordinates [Y,Z,X] to the common project frame [X,Y,Z].
     const extrusion = own(Manifold.extrude([profile.map(([y,z]) => [y,z])],total));
     const body = own(extrusion.transform([0,1,0,0, 0,0,1,0, 1,0,0,0, -length/2-left.length,0,0,1]));
-    const pieces = [body, box([length,base.width,base.thickness],
-      [-length/2,base.min,-clearance-base.thickness])];
+    const bottom = -clearance-base.thickness;
+    const pieces = [body, box([length,base.pads?neck:base.width,base.thickness],
+      [-length/2,base.pads?-coreHalf:base.min,bottom])];
+    for (const p of base.pads??[]) {
+      pieces.push(box([p.length,p.reach,base.thickness],
+        [p.x-p.length/2,p.side<0?-coreHalf-p.reach:coreHalf,bottom]));
+    }
     for (const [end,x] of [[left,-length/2-left.length],[right,length/2]]) {
       if (end.rise) pieces.push(box([end.length,top,end.rise],[x,-top/2,0]));
     }

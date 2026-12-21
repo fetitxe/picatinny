@@ -5,6 +5,7 @@ import validateCurrent from './generated/validate4.js';
 import { hasFinish, currentSupport } from './operations.js';
 import { defaultClamp } from './assembly.js';
 import { validRequests } from './auxiliary.js';
+import { validLugs, lugSides } from './lugs.js';
 import { blank, normalize, ticks } from './rail.js';
 import { pattern, requested, rotates, isBand, classicKinds } from './fixing-catalog.js';
 import { revision, toMM } from './reference.js';
@@ -17,6 +18,7 @@ const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
 const latest = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
 const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
+const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
 
 export const newDesign = ()=>({rail:currentSupport(blank())});
 export const duplicateDesign = design=>structuredClone(design);
@@ -127,7 +129,31 @@ function currentFile({rail,clamp}) {
   }
   return validateCurrent(file)?file:null;
 }
+function lugDefinition(lugs,reading=false) {
+  if (!validLugs(lugs)) return null;
+  const result = {};
+  for (const side of lugSides) {
+    const row = lugs[side];
+    const values = [row.span,row.reach,...(row.centers??[])];
+    if (values.some(value=>decimal(value)===null || (reading && !/^-?[0-9]{1,6}(\.[0-9]{1,4})?$/.test(value))))
+      return null;
+    result[side] = {...row,span:decimal(row.span),reach:decimal(row.reach),
+      centers:row.centers===null?null:row.centers.map(decimal)};
+  }
+  return result;
+}
+
 function designFile(design) {
+  if (design.rail && Object.hasOwn(design.rail,'lugs')) {
+    const {rail,auxiliaries,...rest} = design;
+    const {lugs,base,...body} = rail;
+    const rows = lugDefinition(lugs), active = base==='lugs';
+    const hasAux = Object.hasOwn(design,'auxiliaries');
+    if (!rows || (hasAux && !validRequests(auxiliaries))) return null;
+    // Keep the underlying rail rules, including the absence of a v4 finish.
+    const support = designFile({...rest,rail:{...body,base:active?'minimal':base}});
+    return support ? {...withLugs,support,active,lugs:rows,...(hasAux?{auxiliaries}:{})} : null;
+  }
   if (Object.hasOwn(design,'auxiliaries')) {
     const {auxiliaries,...rest} = design;
     if (!validRequests(auxiliaries)) return null;
@@ -157,6 +183,18 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===6) {
+    if (['reference','rules','catalog'].some(k=>file[k]!==withLugs[k])) throw new Error('version');
+    const {support,active,lugs,auxiliaries,...meta} = file;
+    const rows = lugDefinition(lugs,true);
+    if (Object.keys(meta).length!==Object.keys(withLugs).length || meta.unit!==withLugs.unit ||
+        typeof active!=='boolean' || !rows || ![1,2,3,4].includes(support?.schema) || !support.rail ||
+        (active && support.rail.base!=='minimal') || (auxiliaries!==undefined && !validRequests(auxiliaries)))
+      throw new Error('invalidFile');
+    const design = parseDesign(JSON.stringify(support));
+    return {...design,rail:{...design.rail,base:active?'lugs':design.rail.base,lugs:rows},
+      ...(auxiliaries?{auxiliaries}:{})};
+  }
   if (file.schema===5) {
     if (['reference','rules','catalog'].some(k=>file[k]!==withAux[k])) throw new Error('version');
     const {support,auxiliaries,...meta} = file;

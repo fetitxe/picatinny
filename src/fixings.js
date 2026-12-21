@@ -1,4 +1,5 @@
 import { toMM, SCALE } from './reference.js';
+import { padMargin } from './lugs.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
 
@@ -20,9 +21,10 @@ function readCuts(block,spec) {
 }
 
 function margins(spec,p) {
-  const edge = Math.min(spec.length/2-Math.abs(p.x)-p.dx,
+  const pad = spec.base.pads ? padMargin(spec.base.pads,p) : Infinity;
+  const edge = Math.min(pad,spec.length/2-Math.abs(p.x)-p.dx,
     p.y-p.dy-spec.base.min,spec.base.max-p.y-p.dy);
-  return { edge, profile:Math.abs(p.y)-p.dy-spec.band };
+  return { edge, pad, profile:Math.abs(p.y)-p.dy-spec.band };
 }
 
 // Minimum separation between two disks, two rectangles, or a disk and a rectangle.
@@ -59,6 +61,44 @@ function* candidates(spec,shape,count,obstacles) {
     if (size>2) for (let i=1;i<size-1;i++) rows.push(start+i*(end-start)/(size-1));
     return [...new Set(rows)].map(value=>index?-value:value);
   });
+  if (base.pads) {
+    // Visit each pad before filling a second row. Try paired sides at the
+    // same index, then refine within each rectangle around reserved areas.
+    const rows = [1,-1].map(side=>base.pads.filter(p=>p.side===side &&
+      p.length/2>=shape.dx+minFeature-1e-9 && bands[side<0?1:0].length).sort((a,b)=>a.x-b.x));
+    const pads = [];
+    for (let i=0;i<Math.max(...rows.map(r=>r.length));i++)
+      for (const row of rows) if (row[i]) pads.push(row[i]);
+    // A single centre can prevent two otherwise admissible holes on the
+    // same lug. Try a complete evenly spaced row before the midpoint.
+    if (!pads.length) return;
+    const across = Math.ceil(count/pads.length);
+    if (across>1) for (const [i,pad] of pads.entries()) {
+      const n = i<count%pads.length ? across : Math.floor(count/pads.length);
+      if (n<2 || pad.length<n*2*shape.dx+(n+1)*minFeature-1e-9) continue;
+      const pitch = Math.min(pad.length/n,(pad.length-2*(shape.dx+minFeature))/(n-1));
+      for (let j=0;j<n;j++)
+        yield [pad.x+(j-(n-1)/2)*pitch,bands[pad.side<0?1:0][0]];
+    }
+    for (const pad of pads) {
+      const ys = bands[pad.side<0?1:0];
+      if (ys.length) yield [pad.x,ys[0]];
+    }
+    for (const pad of pads) {
+      const ys = bands[pad.side<0?1:0];
+      const range = pad.length/2-shape.dx-minFeature;
+      if (range<0 || !ys.length) continue;
+      const x0 = pad.x-range, x1 = pad.x+range;
+      const xs = [pad.x,x0,x1];
+      for (let i=1;i<count;i++) xs.push(x0+(2*shape.dx+minFeature)*i);
+      for (const q of obstacles) for (const sign of [-1,1]) {
+        const x = q.x+sign*(q.dx+shape.dx+minFeature+.0001);
+        if (x>=x0 && x<=x1) xs.push(x);
+      }
+      for (const y of ys) for (const x of xs) if (x<=x1) yield [x,y];
+    }
+    return;
+  }
   const primary = bands.map(rows=>rows[0]).filter(y=>y!==undefined);
   if (!primary.length) return;
   const columns = Math.ceil(count/primary.length);
@@ -124,7 +164,7 @@ export function changeSupport(previous,next) {
   if (!spec) return next;
   const old = surface(previous);
   if (old && old.length===spec.length && old.base.min===spec.base.min && old.base.max===spec.base.max &&
-      old.base.thickness===spec.base.thickness)
+      old.base.thickness===spec.base.thickness && JSON.stringify(old.base.pads)===JSON.stringify(spec.base.pads))
     return next;
   const fixed = next.blocks.filter(b=>b.mode==='manual');
   const blocks = next.blocks.map(b=>{
@@ -217,9 +257,10 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
     for (const [index,p] of cuts.entries()) {
       const {kind,id} = p;
       const element = {kind,id,field:kind+'-'+id+'-x'};
-      const {edge,profile} = margins(spec,p);
+      const {edge,profile,pad} = margins(spec,p);
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
-      if (short(edge)) {
+      if (short(pad)) errors.push({...element,code:'lugFootprint'});
+      else if (short(edge)) {
         const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';
         errors.push({...element,field:kind+'-'+id+'-'+axis,code:'edgeConflict'});
       }

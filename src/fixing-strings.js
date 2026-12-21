@@ -1,7 +1,7 @@
 export const fixingLabels = {
   es: {
     amps:'AMPS', holes:'Pasantes', ties:'Bridas', sample:'Probar AMPS y bridas en una base de 50 mm',
-    fixHint:'Añade un bloque en los laterales de la base ampliada. El ancho se mantiene al añadir fijaciones.',
+    fixHint:'Añade fijaciones en los laterales de la base ampliada o en las orejetas. El ancho se mantiene.',
     mapHint:'Planta de la base · X hacia la derecha y +Y arriba. La franja central reserva el perfil. Los trazos discontinuos indican reservas.',
     auto:'Automático',manual:'Personalizado',metric:'Métrica',angle:'Orientación',quantity:'Cantidad',
     span:'Lado largo',gap:'Lado corto',headReserve:'Reserva',move:'Editar centros',hidePoints:'Ocultar centros',
@@ -29,7 +29,7 @@ export const fixingLabels = {
   },
   en: {
     amps:'AMPS', holes:'Through holes', ties:'Cable ties', sample:'Try AMPS and cable ties on a 50 mm base',
-    fixHint:'Add a group on the sides of the expanded base. Adding fastenings keeps the current width.',
+    fixHint:'Add fastenings to the sides of the extended base or to the lugs. The width stays unchanged.',
     mapHint:'Base plan · X to the right and +Y up. The center strip protects the profile. Dashed lines mark reservations.',
     auto:'Automatic',manual:'Custom',metric:'Thread size',angle:'Orientation',quantity:'Quantity',
     span:'Long side',gap:'Short side',headReserve:'Head space',move:'Edit centers',hidePoints:'Hide centers',

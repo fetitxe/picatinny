@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Picatinny · Base de orejetas · v6",
+  "description": "UTF-8, hasta 65536 bytes. Cada lado conserva sus centros personalizados aunque se desactive. Un valor null indica reparto automático.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product","schema","reference","rules","catalog","unit","support","active","lugs"],
+  "properties": {
+    "product": {"const": "alpha-tactical.picatinny"},
+    "schema": {"const": 6},
+    "reference": {"const": "mil-std-1913-1995-cn1-1999"},
+    "rules": {"const": "lugs-1"},
+    "catalog": {"const": "civil-4"},
+    "unit": {"const": "mm"},
+    "support": {
+      "$ref": "project-v5.schema.json#/properties/support",
+      "type": "object",
+      "required": ["rail"],
+      "properties": {"rail": {"type": "object"}}
+    },
+    "active": {"type":"boolean"},
+    "lugs": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["negative","positive"],
+      "properties": {
+        "negative":{"$ref":"#/$defs/row"},
+        "positive":{"$ref":"#/$defs/row"}
+      }
+    },
+    "auxiliaries": {"$ref":"project-v5.schema.json#/properties/auxiliaries"}
+  },
+  "if": {"properties":{"active":{"const":true}}},
+  "then": {"properties":{"support":{"type":"object","properties":{
+    "rail":{"type":"object","properties":{"base":{"const":"minimal"}}}
+  }}}},
+  "$defs": {
+    "mm": {"type":"string","pattern":"^-?[0-9]{1,6}(\\.[0-9]{1,4})?$"},
+    "row": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["enabled","count","span","reach","centers"],
+      "properties": {
+        "enabled":{"type":"boolean"},
+        "count":{"type":"integer","minimum":1,"maximum":4},
+        "span":{"$ref":"#/$defs/mm"},
+        "reach":{"$ref":"#/$defs/mm"},
+        "centers":{"oneOf":[{"type":"null"},{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/$defs/mm"}}]}
+      }
+    }
+  }
+}

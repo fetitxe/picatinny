@@ -33,7 +33,11 @@ if __name__ == "__main__":
     assembly = "assembly" in sys.argv
     catalog = "catalog" in sys.argv
     stage = 5 if catalog else 4 if assembly else 3 if fixings else 2
-    if "auxiliary" in sys.argv:
+    if "lugs" in sys.argv:
+        root = Path("artifacts/p1-5")
+        files = sorted((root / "chrome").glob("*.stl"))
+        count = 11
+    elif "auxiliary" in sys.argv:
         root = Path("artifacts/p1-4")
         files = sorted((root / "chrome").glob("picatinny_*.stl"))
         count = 5
@@ -48,8 +52,9 @@ if __name__ == "__main__":
         found = crossings(*read(path))
         if found:
             failed[str(path.relative_to(root))] = len(found)
-    if "auxiliary" in sys.argv:
-        trees = {p.stem: BVHTree.FromPolygons(*read(p), all_triangles=True, epsilon=0.00001) for p in files}
+    if "auxiliary" in sys.argv or "lugs" in sys.argv:
+        trees = {p.stem: BVHTree.FromPolygons(*read(p), all_triangles=True, epsilon=0.00001)
+                 for p in files if p.stem.startswith("picatinny_")}
         for name, tree in trees.items():
             if "_stop_" not in name:
                 continue

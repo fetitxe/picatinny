@@ -16,6 +16,8 @@ import { serializeDesign, readDesign, canSaveDesign, newDesign, duplicateDesign,
 import { drawLayout } from './diagram.js';
 import { metrics } from './metrics.js';
 import { sides, withStop } from './auxiliary.js';
+import { defaultLugs } from './lugs.js';
+import { lugEditor } from './lug-editor.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
@@ -46,6 +48,7 @@ const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
 const inspection = inspectionTools({viewer:()=>viewer,t,format:n=>fmt(n,4),showAll:parts.showAll});
 const library = libraryDialog({t,download,open:openProject,current:()=>design,onShow:()=>{ fileRequest++; }});
 const changeRail = (rail,edited=true,delay=0)=>update({...design,rail},edited,delay);
+const lugs = lugEditor({current:()=>design.rail,length:()=>resolution.plan.length,update:updateSupport,t,displayed});
 const fixings = fixingEditor({ project:()=>design,current:()=>design.rail,update:changeRail,t,fmt,displayed,
   resetExample:example=>{
     if (!dirty || confirm(t('discard'))) {
@@ -65,12 +68,15 @@ function presentRail() {
   const values = { ...draft, count:plan.error?'':String(plan.count), length:plan.error?'':String(toMM(plan.length)),
     [draft.driver]:draft.value };
   const minimal = draft.base==='minimal';
-  const separate = !minimal && draft.independent;
+  const lugged = draft.base==='lugs';
+  const separate = draft.base==='expanded' && draft.independent;
   if (minimal) values.width = String(toMM(section.neck));
-  if (separate) values.width = resolution.spec ? String(resolution.spec.base.width) : '';
-  el('width').readOnly = minimal || separate;
+  if (separate || lugged) values.width = resolution.spec ? String(resolution.spec.base.width) : '';
+  el('width').readOnly = minimal || separate || lugged;
   el('independent').checked = draft.independent;
-  el('sideOption').hidden = minimal;
+  el('sideOption').hidden = minimal || lugged;
+  el('baseHint').hidden = lugged;
+  lugs.render();
   for (const radio of document.querySelectorAll('[name=base]')) radio.checked = radio.value===draft.base;
   for (const key of sides) {
     el(key).value = draft[key];
@@ -134,12 +140,14 @@ el('stopOptions').innerHTML = sides.map(side=>{
   return '<section><h3 data-text="'+id+'"></h3><button id="'+id+'" aria-describedby="'+id+
     '_info"></button><p class="hint" id="'+id+'_info"></p></section>';
 }).join('');
+function startCopy(key) {
+  if (!confirm(t(key+(original?'CopyConfirm':'Confirm')))) return false;
+  if (!original) original = {design,dirty,context};
+  return true;
+}
 for (const side of sides) el('stop_'+side).onclick = ()=>{
   const add = !resolution.auxiliaries.some(p=>p.side===side);
-  if (add && !design.auxiliaries) {
-    if (!confirm(t(original?'auxCopyConfirm':'auxConfirm'))) return;
-    if (!original) original = {design,dirty,context};
-  }
+  if (add && !design.auxiliaries && !design.rail.lugs && !startCopy('aux')) return;
   update(withStop(design,side,add));
 };
 function presentStops() {
@@ -220,9 +228,9 @@ function showErrors() {
   list.replaceChildren();
   const canSave = canSaveDesign(design);
   el('save').disabled = !canSave;
-  const message = ({kind,id,field,code,min,max,other,otherId,component})=>
+  const message = ({kind,id,field,code,min,max,other,otherId,component,lug})=>
     (kind||field.endsWith('adjustment')?t(component||'rail')+' · ':'')+
-    t(kind || field.replace(/^obj-/,''))+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
+    (lug?lugs.fieldName({lug,field}):t(kind || field.replace(/^obj-/,'')))+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
       +(other?' '+t(other)+' '+otherId.toUpperCase()+'.':'');
   el('warnings').replaceChildren(...resolution.warnings.map(issue=>{
     const p = document.createElement('p');
@@ -383,8 +391,15 @@ for (const field of inputs) {
   });
 }
 for (const key of sides) el(key).onchange = e=>updateSupport({...design.rail,[key]:e.target.value});
-for (const radio of document.querySelectorAll('[name=base]'))
-  radio.onchange = ()=>updateSupport({...design.rail,base:radio.value});
+for (const radio of document.querySelectorAll('[name=base]')) radio.onchange = ()=>{
+  const base = radio.value;
+  const first = base==='lugs' && !design.rail.lugs;
+  if (!lugs.canHide() || (first && !startCopy('lug'))) {
+    document.querySelector('[name=base][value="'+design.rail.base+'"]').checked = true;
+    return;
+  }
+  updateSupport({...design.rail,base,...(first?{lugs:defaultLugs()}:{})});
+};
 el('independent').onchange = e=>updateSupport({...design.rail,independent:e.target.checked});
 for (const [key,increment] of [['minus',-1],['plus',1]]) el(key).onclick = ()=>{
   updateSupport(editBody(design.rail,'count',String(resolution.plan.count+increment)));

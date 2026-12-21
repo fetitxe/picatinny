@@ -25,3 +25,4 @@ jobs:
       - run: npm run verify:inspection
       - run: npm run verify:library
       - run: npm run verify:auxiliary
+      - run: npm run verify:lugs

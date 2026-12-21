@@ -37,6 +37,22 @@ legend { float: left; width: 100%; margin-bottom: 10px; font-size: 15px }
 .segments input:checked + span { background: var(--alpha-olive) }
 .segments input:focus-visible + span { outline: 2px solid var(--alpha-oxide); outline-offset: 2px }
 .check { margin: 0 0 10px; padding: 0; font-size: 13px }
+#lugRows section { border-top:1px solid var(--alpha-line); padding-top:10px; margin-top:12px }
+#lugRows .heading { margin:0 0 8px; flex-wrap:wrap; gap:5px }
+#lugRows .check { font-weight:650; margin:0; padding:4px 0 }
+#lugRows .heading > span { font-size:12px; color:var(--alpha-muted) }
+#lugRows .lug-dims { grid-template-columns:minmax(65px,.8fr) repeat(2,minmax(0,1fr)); gap:6px }
+#lugRows .input input { padding:0 6px }
+#lugRows .input small { padding-right:5px }
+#lugRows .lug-centers { margin-top:8px; gap:6px }
+#lugRows .lug-centers:empty { display:none }
+#lugRows button { margin-top:8px; width:100%; min-height:34px }
+#lugRows [role=status] { color:#822e26 }
+#lugRows [role=status]:empty { display:none }
+@media (max-width:380px) {
+  #lugRows .lug-dims { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #lugRows .lug-dims label:first-child { grid-column:1/-1 }
+}
 #errors:not(:empty), #fileNotice { border: 1px solid #e6c6bd; background: #fff3ef; color:#822e26; font-size: 13px; padding: 10px 14px; border-radius: 7px; margin: 12px 0 0 }
 #errors button { text-align:left; text-decoration: underline; font-weight: 500; padding: 4px 0; display:block }
 #fileNotice { margin: 0 0 15px }

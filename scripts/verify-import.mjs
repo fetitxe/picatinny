@@ -8,7 +8,9 @@ const fixings = process.argv.includes('fixings');
 const assembly = process.argv.includes('assembly');
 const catalog = process.argv.includes('catalog');
 const auxiliary = process.argv.includes('auxiliary');
-const dir = auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/' : assembly ? 'artifacts/stage4/' : fixings ? 'artifacts/stage3/' : 'artifacts/stage2/';
+const lugs = process.argv.includes('lugs');
+const dir = lugs ? 'artifacts/p1-5/' : auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/'
+  : assembly ? 'artifacts/stage4/' : fixings ? 'artifacts/stage3/' : 'artifacts/stage2/';
 const engine = await readFile('artifacts/stage2/tmp/kiri-engine.js');
 const sha256 = createHash('sha256').update(engine).digest('hex');
 assert.equal(sha256,'98fbe23d9a39a668e0c667aefb9c2224df6da0c10ce2c8b32c546a971f03fd5a');
@@ -27,7 +29,9 @@ try {
   const diagnostics = [];
   page.on('console',msg=>diagnostics.push(msg.text().slice(0,240)));
   const results = [];
-  const samples = auxiliary ? [['picatinny_stop_left_mm',[9.8,25.4,11]],['picatinny_stop_right_mm',[9.8,25.4,11]]]
+  const samples = lugs ? [['bare',[60.0456,47.6718,12.3218]],['asymmetric',[60.0456,41.9218,12.3218]],
+    ['channels',[60.0456,47.6718,16.3218]],['amps',[60.0456,47.6718,12.3218]]]
+    : auxiliary ? [['picatinny_stop_left_mm',[9.8,25.4,11]],['picatinny_stop_right_mm',[9.8,25.4,11]]]
     : catalog ? [['picatinny_rail_mm',[100.076,104,17.3218]],
     ['picatinny_clamp_a_mm',[50,23.7,18]],['picatinny_clamp_b_mm',[50,23.7,18]]]
     : assembly ? [['assembly/picatinny_rail_mm',[60.0456,21.209,12.3218]],

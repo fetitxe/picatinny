@@ -16,7 +16,7 @@ export const auxiliaryLabels = {
     stopLoseRail:'Los topes se conservarán en conflicto hasta que vuelvas a añadir un Raíl o los retires.',
     auxConfirm:'Añadir el primer tope usará JSON v5. El soporte conservará sus reglas actuales. Podrás volver al original durante esta sesión. ¿Continuar en una copia?',
     auxCopyConfirm:'Añadir el primer tope usará JSON v5. Se conserva el original anterior. Si quieres guardar también la copia actual, cancela y descarga su JSON. ¿Continuar?',
-    auxFileGuide:'Los proyectos con topes usan v5. Al retirar el último se recupera el formato del soporte. El JSON conserva los conflictos y permite corregirlos al abrirlo. Las descargas de geometría requieren resolverlos.',
+    auxFileGuide:'Los topes usan v5 salvo en proyectos con orejetas, que usan v6. El JSON conserva los conflictos y permite corregirlos al abrirlo. Las descargas de geometría requieren resolverlos.',
     schemaAux:'Descargar el esquema JSON v5',
   },
   en:{
@@ -36,7 +36,7 @@ export const auxiliaryLabels = {
     stopLoseRail:'Stops will stay in conflict until you restore the Rail or remove them.',
     auxConfirm:'Adding the first stop will use JSON v5. The support keeps its current rules. You can return to the original during this session. Continue in a copy?',
     auxCopyConfirm:'Adding the first stop will use JSON v5. The previous original stays available. To save the current copy too, cancel and download its JSON. Continue?',
-    auxFileGuide:'Projects with stops use v5. Removing the last stop restores the support format. JSON keeps conflicts for later editing. Resolve them before downloading geometry.',
+    auxFileGuide:'Stops use v5 unless the project includes lugs, which use v6. JSON keeps conflicts for later editing. Resolve them before downloading geometry.',
     schemaAux:'Download JSON schema v5',
   },
 };

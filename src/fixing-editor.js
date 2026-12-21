@@ -2,6 +2,7 @@ import { kinds, screws, rotates, isBand, maxItems, maxCount, active, requested, 
 import { addBlock, removeBlock, appendItem, changeGeneral, changeItem } from './fixings.js';
 import { regenerateDesignBlock } from './assembly.js';
 import { blank } from './rail.js';
+import { coreHalf } from './lugs.js';
 
 import { adjustment, footprint, currentSupport, hasFinish, reserve, closureBand } from './operations.js';
 const node = (tag,parent,text,cls) => {
@@ -26,8 +27,9 @@ function drawMap(spec,errors,t,el) {
   if (!spec) return;
   svg.setAttribute('aria-label',t(spec.onClamp?'objectMap':'mapHint'));
   const {base,length,cuts,band:protectedY} = spec;
-  const scale = Math.min(290/length,136/Math.max(2*protectedY,base.width));
-  const X = n=>160+n*scale, Y = n=>78+((base.max+base.min)/2-n)*scale;
+  const high = Math.max(protectedY,base.max), low = Math.min(-protectedY,base.min);
+  const scale = Math.min(290/length,136/(high-low));
+  const X = n=>160+n*scale, Y = n=>78+((high+low)/2-n)*scale;
   const shape = (tag,attrs,cls)=>{
     const part = document.createElementNS(svg.namespaceURI,tag);
     part.setAttribute('class',cls);
@@ -35,7 +37,12 @@ function drawMap(spec,errors,t,el) {
     svg.append(part);
     return part;
   };
-  shape('rect',{x:X(-length/2),y:Y(base.max),width:length*scale,height:base.width*scale},'base');
+  if (base.pads) {
+    shape('rect',{x:X(-length/2),y:Y(coreHalf),width:length*scale,height:2*coreHalf*scale},'base');
+    for (const p of base.pads)
+      shape('rect',{x:X(p.x-p.length/2),y:Y(p.side<0?-coreHalf:coreHalf+p.reach),
+        width:p.length*scale,height:p.reach*scale},'base lug');
+  } else shape('rect',{x:X(-length/2),y:Y(base.max),width:length*scale,height:base.width*scale},'base');
   shape('rect',{x:X(-length/2),y:Y(protectedY),width:length*scale,height:2*protectedY*scale},'strip');
   if (spec.onClamp) shape('rect',{x:X(-closureBand),y:Y(base.max),width:2*closureBand*scale,height:base.width*scale},'strip');
   shape('path',{d:'M8 '+Y(0)+'H312 M160 4V152'},'datum');
@@ -71,8 +78,9 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
   const reset = button(pair,'resetAdjustment','',()=>adjust(null));
   const hint = node('p',options,'','hint');
   const finish = node('p',advanced,'','hint');
+  const upgradeQuestion = ()=>t(current().base==='lugs'?'lugUpgrade':'upgradeConfirm');
   const upgrade = button(advanced,'upgrade','',()=>{
-    if (confirm(t('upgradeConfirm'))) change(currentSupport(current()));
+    if (confirm(upgradeQuestion())) change(currentSupport(current()));
   });
   const adjust = adjustment=>change({...current(),adjustment},110);
   input.oninput = ()=>adjust(input.value);
@@ -200,7 +208,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     reset.textContent = t('resetAdjustment');
     reset.disabled = draft.adjustment===null;
     hint.textContent = t('adjustHint');
-    finish.textContent = t(modern?'finishHint':'legacyHint');
+    finish.textContent = t(draft.base==='lugs'?'lugFinish':modern?'finishHint':'legacyHint');
     input.removeAttribute('aria-invalid');
     if (document.activeElement!==input) input.value = displayed(draft.adjustment??'0');
     const key = JSON.stringify([document.documentElement.lang,modern,blocks.map(b=>[b.kind,b.items.map(i=>[i.id,i.removed])])]);
@@ -214,7 +222,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       for (const k of kinds) {
         const exists = blocks.some(b=>b.kind===k);
         const choice = button(el('options'),'new-'+k,(exists?'✓ ':'+ ')+t(k),()=>{
-          if (!modern && (prefix || !classicKinds.includes(k)) && !confirm(t('upgradeConfirm'))) return;
+          if (!modern && (prefix || !classicKinds.includes(k)) && !confirm(upgradeQuestion())) return;
           change(addBlock(current(),k));
           el(k+(isBand(k)?'-count':'-metric')).focus();
         });
@@ -254,7 +262,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
         set(k+'-'+item.id+'-'+axis,item[axis]);
       el(k+'-regenerate').removeAttribute('aria-invalid');
     }
-    drawMap(blocks.length?spec:null,errors,t,el);
+    drawMap(blocks.length || spec?.base.pads ? spec : null,errors,t,el);
   }
   if (resetExample) el('sample').onclick = ()=>resetExample(addBlock(addBlock({...blank(),base:'expanded',width:'50'},'amps'),'ties'));
   return {

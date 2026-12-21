@@ -1,8 +1,9 @@
-import { section, toMM, SCALE } from './reference.js';
+import { section, toMM, SCALE, ticks, minFeature } from './reference.js';
+import { lugBase } from './lugs.js';
+export { ticks, minFeature };
 
 export const limits = Object.freeze({ count: 64, end: 100, thickness: 50, rise: 50, growth: 100 });
 export const rule = Object.freeze({ first: section.pitch, pitch: section.pitch, max: limits.count });
-export const minFeature = 0.01; // numerical guard for this model, in mm
 export const blank = () => ({
   driver: 'count', value: '6',
   left: 'none', leftLength: '5', leftRise: '2',
@@ -11,12 +12,6 @@ export const blank = () => ({
   negative: '5.1641', positive: '5.1641',
 });
 
-export function ticks(input) {
-  const match = /^(-?)([0-9]{1,6})(?:[.,]([0-9]{1,4}))?$/.exec(String(input).trim());
-  if (!match) return null;
-  const n = Number(match[2])*SCALE + Number((match[3] || '').padEnd(4,'0'));
-  return match[1] && n ? -n : n;
-}
 export function countOf(input) {
   const text = String(input).trim();
   return /^-?[0-9]{1,6}$/.test(text) ? Number(text) : null;
@@ -56,7 +51,7 @@ export function normalize(draft) {
 export function resolveRail(input) {
   const errors = [];
   function issue(field, code, min, max) { errors.push({ field, code, min, max }); }
-  if (!['length','count'].includes(input.driver) || !['minimal','expanded'].includes(input.base) ||
+  if (!['length','count'].includes(input.driver) || !['minimal','expanded','lugs'].includes(input.base) ||
       typeof input.independent !== 'boolean' || !['left','right'].every(k => ['none','free','stop'].includes(input[k])))
     throw new Error('invalidFile');
   const plan = lengthPlan(input.driver, input.value);
@@ -91,13 +86,14 @@ export function resolveRail(input) {
   for (const key of decimalFields) {
     if (ticks(input[key])===null && !errors.some(e=>e.field===key)) issue(key,'decimal');
   }
+  const lugs = input.base==='lugs' ? lugBase(input.lugs,plan.length,errors) : null;
   if (errors.length) return { errors, plan };
   const [left,right] = ends;
   const length = toMM(plan.length);
   const centers = Array.from({length:plan.count}, (_,i) => toMM((2*i+1-plan.count)*rule.pitch/2));
   const spec = { length, left, right, centers, extra: toMM(plan.extra),
     total: toMM(plan.length+ticks(left.length)+ticks(right.length)),
-    base: { min: toMM(-neck/2-negative), max: toMM(neck/2+positive),
+    base: lugs ? {...lugs,thickness:toMM(thickness)} : { min: toMM(-neck/2-negative), max: toMM(neck/2+positive),
       width: toMM(neck+negative+positive), thickness: toMM(thickness) } };
   return { errors, plan, spec };
 }

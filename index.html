@@ -88,10 +88,16 @@
           <div class="segments">
             <label><input type="radio" name="base" value="minimal" checked><span data-text="minimal"></span></label>
             <label><input type="radio" name="base" value="expanded"><span data-text="expanded"></span></label>
+            <label><input type="radio" name="base" value="lugs"><span data-text="lugs"></span></label>
           </div>
           <label class="check" hidden id="sideOption"><input type="checkbox" id="independent"><span data-text="independent"></span></label>
           <div class="pair" id="baseFields"></div>
-          <p class="hint" data-text="baseHint"></p>
+          <p class="hint" id="baseHint" data-text="baseHint"></p>
+          <div id="lugSettings" class="fixings" hidden>
+            <p class="hint" data-text="lugHint"></p>
+            <div id="lugRows"></div>
+            <p class="hint" data-text="lugEditHint"></p>
+          </div>
         </fieldset>
         <fieldset id="fixings" class="fixings">
           <legend data-text="attachments"></legend>
@@ -254,6 +260,8 @@
         <h3 data-text="body"></h3><p data-text="lengthGuide"></p>
         <h3 data-text="ends"></h3><p data-text="endGuide"></p>
         <h3 data-text="base"></h3><p data-text="baseGuide"></p>
+        <h3 data-text="lugs"></h3><p data-text="lugGuide"></p>
+        <p data-text="lugFileGuide"></p>
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
@@ -279,6 +287,7 @@
         <a href="./example-project.json" data-text="exampleProject" download></a>
         <a href="./project-v4.schema.json" data-text="schemaProject" download></a>
         <a href="./project-v5.schema.json" data-text="schemaAux" download></a>
+        <a href="./project-v6.schema.json" data-text="schemaLugs" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>

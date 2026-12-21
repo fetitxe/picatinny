@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { examples } from '../src/generated/examples.js';
 import { withStop } from '../src/auxiliary.js';
+import { defaultLugs } from '../src/lugs.js';
 import { libraryLimits, matchesEntry, parseLibrary, putEntry, readLibrary, serializeLibrary } from '../src/library.js';
 import { parseDesign, serializeDesign } from '../src/project.js';
 import { resolveDesign } from '../src/assembly.js';
@@ -34,7 +35,7 @@ test('P1-D original examples, previews, ES/EN and isolated editable copies',()=>
 
 test('P1-D public envelope schema with all project schemas and a conflicting draft',()=>{
   const ajv = new Ajv2020({strict:true});
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const draft = parseDesign(examples.project);
@@ -45,6 +46,10 @@ test('P1-D public envelope schema with all project schemas and a conflicting dra
   const project5 = JSON.parse(serializeDesign(withStop(draft,'right',true)));
   assert(validate(wrap([{...base,project:project5}])),JSON.stringify(validate.errors));
   assert(!validate(wrap([{...base,project:{...project5,auxiliaries:[]}}])));
+  const project6 = JSON.parse(serializeDesign({...draft,rail:{...draft.rail,base:'lugs',lugs:defaultLugs()}}));
+  assert(validate(wrap([{...base,project:project6}])),JSON.stringify(validate.errors));
+  assert(!validate(wrap([{...base,project:{...project6,lugs:{}}}])));
+  assert(!validate(wrap([{...base,project:{...project6,support:project5}}])));
   const saved = serializeLibrary(entries);
   assert(validate(JSON.parse(saved)),JSON.stringify(validate.errors));
   assert(!validate(wrap([{...base,project:{...project,schema:5}}])));

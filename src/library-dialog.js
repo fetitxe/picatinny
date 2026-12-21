@@ -59,7 +59,7 @@ export function libraryDialog({t,download,open,current,onShow}) {
   function entryCard(entry) {
     const {title,tags,project,id} = entry;
     const card = node('article'), info = node('div'), actions = node('div',null,'lib-row-actions');
-    const label = t(supportType(project))+(project.auxiliaries?' · '+t('aux'):'');
+    const label = t(supportType(project))+(project.active?' · '+t('lugs'):'')+(project.auxiliaries?' · '+t('aux'):'');
     card.dataset.id = id;
     info.append(node('p',label+' · v'+project.schema,'eyebrow'),node('h3',title));
     if (tags.length) {

@@ -2,6 +2,13 @@
 export const SCALE = 10_000;
 export const revision = 'mil-std-1913-1995-cn1-1999';
 export const toMM = ticks => ticks / SCALE;
+export const minFeature = 0.01; // numerical guard for this model, in mm
+export function ticks(input) {
+  const match = /^(-?)([0-9]{1,6})(?:[.,]([0-9]{1,4}))?$/.exec(String(input).trim());
+  if (!match) return null;
+  const n = Number(match[2])*SCALE + Number((match[3] || '').padEnd(4,'0'));
+  return match[1] && n ? -n : n;
+}
 export function fromThou(thousandths) {
   if (!Number.isSafeInteger(thousandths)) throw new TypeError('inch');
   return thousandths * 254;

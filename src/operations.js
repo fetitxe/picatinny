@@ -100,7 +100,7 @@ export function reserve(spec,cut) {
 }
 
 export function corners(spec,enabled) {
-  if (!enabled) return [];
+  if (!enabled || spec.base.pads) return [];
   const {base,length,cuts} = spec;
   const result = [];
   for (const side of [-1,1]) for (const sign of [-1,1]) {
