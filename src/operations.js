@@ -37,6 +37,7 @@ export function surface(draft) {
   const zones = resolveZones(draft);
   if (draft.zones?.enabled && !zones) return;
   return {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
+    ...(draft.control?{control:draft.control}:{}),
     ...(zones?{zones}:{}),
     ...(draft.tripart?{tripart:draft.tripart}:{}),
     seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};

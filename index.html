@@ -177,8 +177,18 @@
           </fieldset>
           <fieldset id="closure">
             <legend data-text="closure"></legend>
-            <p class="hardware" data-text="bolt"></p>
+            <div class="pair"><label><span data-text="control"></span>
+              <select id="control" aria-describedby="controlLimits controlHardware">
+                <option value="standard" data-text="originalBolt"></option>
+                <option value="knob" data-text="handKnob"></option>
+                <option value="cam" data-text="quickCam"></option>
+              </select>
+            </label></div>
+            <p class="hint" id="controlLimits" aria-live="polite"></p>
+            <p class="hardware" id="controlHardware"></p>
             <p class="hint" id="boltHint"></p>
+            <p class="hint" id="controlReach"></p>
+            <p class="hint" id="controlNote" data-text="controlNote" hidden></p>
             <p class="hint" data-text="weaver"></p>
           </fieldset>
           <fieldset id="obj-fixings" class="fixings">
@@ -244,6 +254,15 @@
             </div>
           </div>
           <div id="inspectionTools">
+            <div id="controlPreview" hidden>
+              <label><input id="showControl" type="checkbox" checked><span data-text="controlView"></span></label>
+              <div id="travelBar">
+                <span data-text="tight"></span>
+                <input type="range" min="0" max="90" value="0" step="1" id="controlTravel">
+                <span id="travelEnd"></span>
+                <output for="controlTravel" id="controlAngle"></output>
+              </div>
+            </div>
             <div class="inspect-row">
               <div class="tabs" id="viewModes" role="group">
                 <button id="mounted" data-mode="mounted" aria-pressed="true" disabled>
@@ -323,6 +342,7 @@
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
         <h3 data-text="tripartite"></h3><p data-text="tripartGuide"></p><p data-text="tripartFile"></p>
         <h3 data-text="zoneLayout"></h3><p data-text="zoneGuide"></p><p data-text="zoneFile"></p>
+        <h3 data-text="control"></h3><p data-text="controlGuide"></p><p data-text="sweepGuide"></p>
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
         <h3 data-text="slidingStop"></h3><p data-text="stopInstructions"></p>
@@ -355,6 +375,7 @@
         <a href="./project-v8.schema.json" data-text="schemaTube" download></a>
         <a href="./project-v9.schema.json" data-text="schemaTripart" download></a>
         <a href="./project-v10.schema.json" data-text="schemaZones" download></a>
+        <a href="./project-v11.schema.json" data-text="schemaControl" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>

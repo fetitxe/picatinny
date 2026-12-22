@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Picatinny · Accionamientos de la Mordaza · v11",
+  "description": "UTF-8, hasta 65536 bytes. El mando se aplica a una definición con Mordaza. La posición temporal del visor queda fuera del archivo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product",
+    "schema",
+    "reference",
+    "rules",
+    "catalog",
+    "unit",
+    "definition",
+    "control"
+  ],
+  "properties": {
+    "product": {
+      "const": "alpha-tactical.picatinny"
+    },
+    "schema": {
+      "const": 11
+    },
+    "reference": {
+      "const": "mil-std-1913-1995-cn1-1999"
+    },
+    "rules": {
+      "const": "controls-1"
+    },
+    "catalog": {
+      "const": "civil-9"
+    },
+    "unit": {
+      "const": "mm"
+    },
+    "definition": {
+      "oneOf": [
+        {
+          "$ref": "project-v10.schema.json#/properties/definition"
+        },
+        {
+          "$ref": "project-v10.schema.json"
+        }
+      ]
+    },
+    "control": {
+      "type": "string",
+      "enum": [
+        "knob",
+        "cam"
+      ]
+    }
+  }
+}

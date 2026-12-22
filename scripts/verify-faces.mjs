@@ -280,7 +280,7 @@ try {
   await ready();
   same(zip,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:11}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:12}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(zip,await download('download'));
   report.tests.push('library, filtering, unknown version keeps valid project');

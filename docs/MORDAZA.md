@@ -25,6 +25,8 @@ Los planos de contacto nominal son la cara superior de las crestas y parte de lo
 
 ## Cierre y localización · M-04
 
+La descripción siguiente corresponde al cierre inicial. Los [accionamientos opcionales de P1.10](ACCIONAMIENTOS.md) invierten la entrada del tornillo y conservan la referencia de una sola ranura. Consulta los [resultados de la prueba P1-K](ETAPA-P1-10.md).
+
 Se aprobó un solo tornillo transversal M4 × 30 y una tuerca hexagonal M4 encajada contra el giro. El mismo tornillo ocupa una ranura y limita el desplazamiento longitudinal del modelo. El catálogo del cierre conserva el mecanismo independientemente de las fijaciones del objeto. En esta etapa el cuerpo superior queda libre para integración posterior.
 
 | Elemento | Datos de referencia en mm | Procedencia |

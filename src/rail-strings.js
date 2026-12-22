@@ -3,6 +3,7 @@ import { strings } from './strings.js';
 import { fixingLabels } from './fixing-strings.js';
 import { assemblyLabels } from './assembly-strings.js';
 import { zoneLabels } from './zone-strings.js';
+import { controlLabels } from './control-strings.js';
 import { inspectionLabels } from './inspection-strings.js';
 import { auxiliaryLabels } from './auxiliary-strings.js';
 import { lugLabels } from './lug-strings.js';
@@ -15,6 +16,7 @@ export const labels = {
     ...fixingLabels.es,
     ...assemblyLabels.es,
     ...zoneLabels.es,
+    ...controlLabels.es,
     ...catalogLabels.es,
     ...inspectionLabels.es,
     ...auxiliaryLabels.es,
@@ -73,6 +75,7 @@ export const labels = {
     ...fixingLabels.en,
     ...assemblyLabels.en,
     ...zoneLabels.en,
+    ...controlLabels.en,
     ...catalogLabels.en,
     ...inspectionLabels.en,
     ...auxiliaryLabels.en,

@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { shiftX, shiftY, shiftZ } from './inspection.js';
 import { sectionMesh,sectionState } from './section.js';
+import { controlGuide } from './control-view.js';
 
 const directions = { iso: [44, -68, 51], top: [0, 0, 1], bottom: [0, 0, -1], front: [0, -1, 0], end: [1, 0, 0] };
 const basis = [[1,0,0], [0,1,0], [0,0,1]];
 
-export function createViewer(container, axes, { onRotate, onLost, onPick, onRestore, onVisibility, onMount }) {
+export function createViewer(container, axes, { onRotate, onLost, onPick, onRestore, onVisibility, onMount, onGuide }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
   renderer.localClippingEnabled = true;
@@ -47,6 +48,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
   const cap = new THREE.MeshBasicMaterial({color:0xffc178,side:THREE.DoubleSide,
     polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
   const bodies = [];
+  let guide, showGuide = true;
   let view = {mode:'mounted'}, hidden = [], selected = null;
   let visible = false, preset = 'iso', applying = false;
   const axisGroups = [...axes.querySelectorAll('g')];
@@ -158,6 +160,12 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
     body.cap.material.color.setHex(body.name===selected?0xf6994b:0xffc178);
   }
   function clear() {
+    if (guide) {
+      scene.remove(guide.root);
+      guide.dispose();
+      guide = null;
+    }
+    onGuide?.(false);
     for (const body of bodies) {
       removeCap(body);
       scene.remove(body);
@@ -183,10 +191,17 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
       if (shown) box.union(body.geometry.boundingBox.clone().translate(body.position));
     }
     visible = bodies.some(b=>b.visible);
+    if (guide) {
+      const available = view.mode==='mounted' && !bodies.some(b=>b.entry?.owner==='clamp' && !b.visible);
+      guide.root.visible = available && showGuide;
+      onGuide?.(available);
+      if (guide.root.visible) box.union(guide.box);
+    }
     if (!box.isEmpty()) {
       const offset = box.getCenter(new THREE.Vector3()).negate();
       size = box.getSize(new THREE.Vector3()).toArray();
       for (const body of bodies) body.position.add(offset);
+      if (guide) guide.root.position.copy(guide.origin).add(offset);
       if (view.mode==='sectionView') {
         plane.normal.set(...basis[view.axis]).multiplyScalar(view.keep);
         plane.constant = -view.keep*(Math.fround(view.position)+offset.getComponent(view.axis));
@@ -246,6 +261,21 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
       display(hidden,selected);
     },
     display,
+    setGuide(drive,x,enabled,degrees) {
+      if (!drive) return;
+      guide = controlGuide(drive,x);
+      scene.add(guide.root);
+      showGuide = enabled;
+      guide.turn(degrees);
+      display(hidden,selected);
+    },
+    travel(enabled,degrees) {
+      if (!guide) return;
+      guide.turn(degrees);
+      if (enabled===showGuide) return render();
+      showGuide = enabled;
+      display(hidden,selected);
+    },
     inspect(next) {
       view = next;
       display(hidden,selected);

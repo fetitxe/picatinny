@@ -5,6 +5,7 @@ import { isFace, faceFloor } from './face-catalog.js';
 import { clearPending, faceSide, lipConflict } from './tripart.js';
 import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
 import { zoneConflict } from './zones.js';
+import { controlCut } from './controls.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
 
@@ -43,6 +44,7 @@ export function separation(a,b) {
 }
 
 function obstructs(spec,p) {
+  if (spec.control && controlCut(spec,p)) return true;
   if (!spec.onClamp || !short(Math.abs(p.x-(spec.zones?.locator.x??0))-p.dx-closureBand)) return false;
   // The head seat is the highest cut of the shared transverse closure.
   return !p.face || p.openings.some(t=>spec.roof-t.depth<closureZ+headPocket/2+faceFloor-1e-9);

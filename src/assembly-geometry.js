@@ -2,6 +2,7 @@ import { closure as c, resolveDesign, crossSections, clampSections } from './ass
 import { shoulder,faceSide } from './tripart.js';
 import { zoneRules } from './zones.js';
 import { bevel } from './operations.js';
+import { knob, cam, hexHead } from './controls.js';
 import { toMM, topWidth } from './reference.js';
 import { generateRail } from './rail-geometry.js';
 import { stop, stopSection } from './auxiliary.js';
@@ -58,8 +59,9 @@ export function controlHalf(spec,index,x) {
   const edge = stepped ? side*shoulder.lower : spec.split+side*c.gap/2;
   const span = spec.width/2;
   // Below the datum the cavity wall follows |Y| = topWidth/2 + relief − Z.
-  const removed = above*(c.seat-side*edge) + below.area*(c.seat-toMM(topWidth)/2-c.relief)
-    + below.moment + integrals(pockets[index]).area*(span-c.seat);
+  const seat = spec.drive ? (side<0?span:spec.drive.seat) : c.seat;
+  const removed = above*(seat-side*edge) + below.area*(seat-toMM(topWidth)/2-c.relief)
+    + below.moment + integrals(pockets[index]).area*(span-seat);
   const inner = stepped ? side*shoulder.upper : edge;
   const gross = integrals(stepped?clampSections(spec)[2*index]:crossSections(spec)[index]).area*spec.length;
   const surface = halfSurface(spec,side);
@@ -147,13 +149,14 @@ function clampParts(wasm,spec,x,rail,charge) {
       return own(box.translate([x+lo,-end,spec.bottom-1]));
     });
     const through = alongY(bore,-end,end);
-    const seats = [alongY(pockets[0],-end,-c.seat),alongY(pockets[1],c.seat,end)];
+    const {drive} = spec;
+    const seats = [drive?null:alongY(pockets[0],-end,-c.seat),alongY(pockets[1],drive?.seat??c.seat,end)];
     const entries = bodiesFor(spec);
     const bodies = clampSections(spec).map((section,i)=>{
       const {side} = entries[i];
       const body = alongX(section,x-spec.length/2,x+spec.length/2);
       const tools = cuttersFor(Manifold,own,halfSurface(spec,side),spec.top,x);
-      if (side) tools.unshift(seats[side<0?0:1]);
+      if (side && (side>0 || !drive)) tools.unshift(seats[side<0?0:1]);
       return own(Manifold.difference([body,through,...tools,...gaps]));
     });
     const meshes = bodies.map((body,i)=>{
@@ -164,6 +167,20 @@ function clampParts(wasm,spec,x,rail,charge) {
     });
     // Nominal hardware envelopes and direct outside insertion paths. Keep them
     // out of the part inventory and the STL files.
+    if (drive) {
+      // The DIN 933 enters from B. From A only a flat face and the bore
+      // are required. The arm moves outside A, above the Rail base.
+      const far = end+drive.length+drive.open;
+      const shaft = alongY(circle(c.diameter/2,c.z),drive.seat-drive.length,far);
+      const head = alongY(hexagon(hexHead.flats,c.z),drive.seat,far);
+      const handle = alongY(circle(drive.key==='cam'?cam.radius:knob.radius,c.z),-far,-drive.half);
+      for (const hardware of [shaft,head,handle]) {
+        for (const body of bodies) separate(body,hardware);
+        if (rail) separate(rail,hardware);
+      }
+      if (rail) separate(rail,through);
+      return meshes;
+    }
     const reach = sweep ? end+c.length+c.headHeight : end;
     const shaft = alongY(circle(c.diameter/2,c.z),sweep?-reach:-c.seat,c.length-c.seat);
     const headPath = alongY(circle(c.head/2,c.z),-reach,-c.seat);

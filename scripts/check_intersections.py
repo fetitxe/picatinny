@@ -37,6 +37,10 @@ if __name__ == "__main__":
         root = Path("artifacts/p1-6/controls")
         files = sorted(root.glob("*.stl"))
         count = 2
+    elif "controls" in sys.argv:
+        root = Path("artifacts/p1-10")
+        files = sorted((root / "chrome").glob("*.stl"))
+        count = 30
     elif "zones" in sys.argv:
         root = Path("artifacts/p1-9")
         files = sorted((root / "chrome").glob("*.stl"))
@@ -68,13 +72,17 @@ if __name__ == "__main__":
         found = crossings(*read(path))
         if found:
             failed[str(path.relative_to(root))] = len(found)
-    if "tripart" in sys.argv or "zones" in sys.argv:
+    if any(option in sys.argv for option in ("tripart", "zones", "controls")):
         prefixes = ["solo_", "mixed_", "mounted_", "picatinny_"]
+        if "controls" in sys.argv:
+            prefixes = ["mounted_", "picatinny_"] + [
+                f"{key}{i}_" for key in ("knob", "cam") for i in range(4)]
         if "zones" in sys.argv:
             prefixes.append("six_")
         for prefix in prefixes:
             clamp = [p for p in files if p.stem.startswith(prefix+"clamp_")]
-            if len(clamp) != (3 if "tripart" in sys.argv or prefix == "picatinny_" else 2):
+            stepped = "tripart" in sys.argv or prefix == "picatinny_" or prefix.endswith(("1_", "3_"))
+            if len(clamp) != (3 if stepped else 2):
                 raise ValueError(prefix)
             for i, path in enumerate(clamp):
                 tree = BVHTree.FromPolygons(*read(path), all_triangles=True, epsilon=0.00001)
@@ -82,7 +90,7 @@ if __name__ == "__main__":
                     target = BVHTree.FromPolygons(*read(other), all_triangles=True, epsilon=0.00001)
                     if tree.overlap(target):
                         failed[path.name + " / " + other.name] = "intersection"
-    if any(option in sys.argv for option in ("auxiliary", "lugs", "faces", "tube", "tripart", "zones")):
+    if any(option in sys.argv for option in ("auxiliary", "lugs", "faces", "tube", "tripart", "zones", "controls")):
         trees = {p.stem: BVHTree.FromPolygons(*read(p), all_triangles=True, epsilon=0.00001)
                  for p in files if p.stem.startswith("picatinny_")}
         for name, tree in trees.items():

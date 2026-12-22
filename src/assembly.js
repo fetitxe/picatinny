@@ -1,11 +1,12 @@
 import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
-import { surface, splitGap, clampBottom, headPocket } from './operations.js';
+import { surface, splitGap, clampBottom, headPocket, bevel } from './operations.js';
 import { m4, resolveStops, blocksStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 import { checkTripart, steppedSections } from './tripart.js';
 import { resolveZones, zoneRules, bodyLengthRange } from './zones.js';
+import { resolveControl, controlObstacle, washerFlight, hexHead } from './controls.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
 export const closure = Object.freeze({
@@ -55,11 +56,15 @@ export function slotCheck(width,depth,shape='flat') {
 }
 
 export function checkClosure(spec) {
-  const seat = c.seat;
-  return (!spec.tripart?.active || checkTripart(spec,c)) &&
+  const seat = spec.drive?.seat??c.seat;
+  const fits = spec.drive ?
+    spec.drive.minOverlap>0 && spec.drive.depth>=hexHead.depth-1e-9 &&
+      c.nutPocket>hexHead.flats && c.nutPocket<hexHead.cornersMin :
     c.length-c.thread<=2*seat && c.length>=2*seat+c.nutThickness &&
-    c.length-seat<=spec.width/2 && seat+c.headHeight<=spec.width/2 &&
-    c.headPocket>c.head && c.nutPocket>c.nutFlats && c.nutPocket<c.nutCornersMin &&
+      c.length-seat<=spec.width/2 && seat+c.headHeight<=spec.width/2 &&
+      c.headPocket>c.head && c.nutPocket>c.nutFlats && c.nutPocket<c.nutCornersMin;
+  return (!spec.tripart?.active || checkTripart(spec,c)) &&
+    fits &&
     seat>outside+c.relief && spec.bottom>-toMM(section.clearance) &&
     c.z+Math.max(c.headPocket,c.nutPocket)/2<spec.top &&
     c.z-Math.max(c.headPocket,c.nutPocket)/2>spec.bottom &&
@@ -86,6 +91,10 @@ function readClamp(input,errors) {
   const result = {length,width,height,split,bottom:c.bottom,top:height+c.bottom};
   if (zones) result.zones = zones;
   if (input.tripart) result.tripart = input.tripart;
+  if (Object.hasOwn(input,'control')) {
+    result.drive = resolveControl(input.control,width);
+    if (!result.drive) errors.push({field:'clampWidth',code:'boltLength'});
+  }
   if (!checkClosure(result)) errors.push({field:'clampWidth',code:'closureConflict'});
   return result;
 }
@@ -93,11 +102,12 @@ function readClamp(input,errors) {
 // Clearance from a lateral base fastening to the footprint of the clamp.
 // A strap reserves a vertical passage. For a screw use its head height only.
 function blocksMount(cut,x,clamp) {
+  if (clamp.drive && controlObstacle(clamp.drive,cut,x+(clamp.zones?.locator.x??0),c.z)) return true;
   const dy = Math.abs(cut.y)-clamp.width/2;
   let dx = Math.abs(cut.x-x)-clamp.length/2;
   // A vertical band outside the clamp may still cross a nut's service path.
   if (cut.headHeight===undefined) {
-    if (clamp.tripart?.active || clamp.zones) {
+    if (!clamp.drive && (clamp.tripart?.active || clamp.zones)) {
       const radius = cut.y<0 ? c.head/2 : c.nutFlats/Math.sqrt(3);
       if (Math.abs(cut.x-x-(clamp.zones?.locator.x??0))-cut.dx-radius<minFeature-1e-9) return true;
     }
@@ -170,11 +180,19 @@ export function resolveDesign(design) {
     for (const key of ['errors','warnings']) resolved[key].push(...obj[key].map(issue=>
       ({...issue,component:'clamp',field:issue.field==='clampHeight'?issue.field:'obj-'+issue.field})));
     if (resolved.clamp && obj.spec) Object.assign(resolved.clamp,obj.spec);
+    if (resolved.clamp?.drive?.key==='cam') {
+      const over = washerFlight(resolved.clamp,c.z,bevel);
+      if (over>0) resolved.warnings.push({field:'control',code:'washerOver',min:over});
+    }
     if (resolved.spec && resolved.clamp) {
       resolved.mount = locate(resolved.spec,resolved.clamp);
       if (!resolved.mount) {
         const blocked = locate({...resolved.spec,cuts:[]},resolved.clamp);
-        resolved.errors.push(blocked ? {field:'clampWidth',code:'mountBlocked'} :
+        const drive = resolved.clamp.drive;
+        const cause = blocked && drive && resolved.spec.cuts.map(p=>controlObstacle(drive,p,
+          blocked.slot??blocked.x,c.z)).find(Boolean);
+        resolved.errors.push(cause ? {component:'clamp',field:'control',code:cause} :
+          blocked ? {field:'clampWidth',code:'mountBlocked'} :
           {field:'clampLength',code:'noMount'});
       }
     }

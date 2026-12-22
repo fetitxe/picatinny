@@ -149,7 +149,7 @@ export async function verifyCatalog({page,out,ready,blocked,field,has,shot}) {
   assert.equal(defaults.rail.thickness,'3');
   assert.equal(defaults.clamp.clampLength,'24');
   assert(!defaults.clamp.blocks && !defaults.rail.blocks);
-  const bad = {...project,schema:11};
+  const bad = {...project,schema:12};
   await page.setInputFiles('#file',{name:'v9.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
   await page.locator('#fileNotice:not(.good)').filter({hasText:'Unsupported'}).waitFor();
   assert.deepEqual(await json('unchanged'),defaults);

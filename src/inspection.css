@@ -7,6 +7,16 @@
   container-type: inline-size;
 }
 .inspect-row, #cutOptions, #viewAdjust, .view-value { display:flex; align-items:center; gap:10px }
+#controlPreview:not([hidden]), #controlPreview label, #travelBar { display:flex; align-items:center; gap:9px }
+#controlPreview { padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #ffffff24; flex-wrap:wrap }
+#controlPreview label { color:#ffca88; font-weight:550; font-size:13px; cursor:pointer }
+#controlPreview input { accent-color:#e8a654; margin:0 }
+#travelBar { flex:1 1 235px; color:var(--alpha-dark-muted); font-size:12px }
+#controlTravel { flex:1; min-width:54px; width:0; height:32px; cursor:pointer }
+#controlAngle { width:42px; text-align:right; color:#ffca88; font-variant-numeric:tabular-nums }
+#controlLimits:empty, #controlReach:empty, #controlHardware:empty { display:none }
+#controlLimits { color:#8a491a }
+#controlHardware { margin-top:12px }
 .inspect-row { justify-content:space-between; flex-wrap:wrap }
 #inspectionTools .tabs button { display:flex; gap:7px; padding:7px 12px; min-height:34px }
 #inspectionTools button svg { width:16px; height:16px }

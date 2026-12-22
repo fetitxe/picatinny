@@ -274,7 +274,7 @@ try {
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:11}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:12}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
   report.tests.push('v10 nested library, filtering and unknown version');

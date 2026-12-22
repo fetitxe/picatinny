@@ -22,6 +22,7 @@ import { defaultLugs } from './lugs.js';
 import { lugEditor } from './lug-editor.js';
 import { tubeEditor } from './tube-editor.js';
 import { zoneEditor } from './zone-editor.js';
+import { selectControl,nameOf } from './controls.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
@@ -133,13 +134,61 @@ el('tripartite').onchange = ()=>{
   }
   changeClamp(switchLayout(design.clamp,true));
 };
+el('control').onchange = e=>{
+  const key = e.target.value;
+  if (key!=='standard' && !design.clamp.control && !startCopy('control')) {
+    e.target.value = 'standard';
+    return;
+  }
+  changeClamp(selectControl(design.clamp,key));
+};
+function travel() {
+  const range = el('controlTravel'), enabled = el('showControl').checked;
+  range.disabled = !enabled;
+  el('controlAngle').textContent = range.value+'°';
+  range.setAttribute('aria-valuetext',range.value+'°');
+  viewer?.travel(enabled,Number(range.value));
+}
+el('showControl').onchange = travel;
+el('controlTravel').oninput = travel;
+function presentControl(active) {
+  const {clamp} = design, {drive} = resolution.clamp??{};
+  const key = clamp.control??'standard', cam = key==='cam';
+  const select = el('control');
+  select.value = key;
+  select.removeAttribute('aria-invalid');
+  const limits = [];
+  for (const other of ['knob','cam']) {
+    const option = select.querySelector('[value='+other+']');
+    option.disabled = false;
+    if (other===key || !resolution.clamp) continue;
+    const alternative = resolveDesign({...design,clamp:selectControl(clamp,other)});
+    const reason = alternative.errors.find(e=>e.field==='control' || e.code==='boltLength' ||
+      (['closureReserve','stopClamp'].includes(e.code) &&
+       !resolution.errors.some(a=>a.code===e.code && a.field===e.field)));
+    if (!reason) continue;
+    option.disabled = true;
+    limits.push(t(nameOf(other))+' · '+t(reason.code));
+  }
+  el('controlLimits').textContent = limits.join(' ');
+  el('controlHardware').textContent = !clamp.control?t('bolt'):!drive?t('controlUnavailable'):
+    t('controlInfo').replace('{n}',drive.length).replace('{depth}',fmt(drive.depth));
+  el('controlReach').textContent = drive?t('controlReach').replace('{closed}',fmt(drive.closed))
+    .replace('{open}',fmt(drive.open)).replace('{min}',fmt(drive.minOverlap)):'';
+  el('controlNote').hidden = !clamp.control;
+  el('boltHint').textContent = t(clamp.control?(cam?'camInfo':'knobInfo'):(active?'tripartBolt':'boltHint'))+
+    (clamp.zones?.enabled?' '+t('zoneBolt'):'');
+  el('controlTravel').setAttribute('aria-label',t('controlTravel'));
+  el('controlTravel').max = cam?90:360;
+  el('travelEnd').textContent = t(cam?'raised':'loose');
+}
 function presentClamp() {
   const active = !!design.clamp.tripart?.active;
   el('tripartite').checked = active;
   el('bipartite').checked = !active;
   el('splitFields').hidden = active;
   zones.render(resolution.clamp);
-  el('boltHint').textContent = t(active?'tripartBolt':'boltHint')+(design.clamp.zones?.enabled?' '+t('zoneBolt'):'');
+  presentControl(active);
   for (const key of clampKeys) {
     const field = el(key);
     field.removeAttribute('aria-invalid');
@@ -170,7 +219,8 @@ el('stopOptions').innerHTML = sides.map(side=>{
     '_info"></button><p class="hint" id="'+id+'_info"></p></section>';
 }).join('');
 function startCopy(key) {
-  if (design.clamp?.zones || (design.clamp?.tripart && key!=='zone')) return true;
+  if (design.clamp?.control || (key!=='control' &&
+    (design.clamp?.zones || (design.clamp?.tripart && key!=='zone')))) return true;
   if (!confirm(t(key+(original?'CopyConfirm':'Confirm')))) return false;
   if (!original) original = {design,dirty,context};
   return true;
@@ -357,16 +407,25 @@ function translate() {
   paint();
 }
 
-function loseViewer() { unavailable = true; paint(); }
+function loseViewer() { unavailable = true; el('controlPreview').hidden = true; paint(); }
+function displayModel(model) {
+  parts.setModel(model);
+  const {clamp,mount} = resolution;
+  if (!clamp?.drive) return;
+  const axis = mount?.slot??mount?.x??clamp.zones?.locator.x??0;
+  viewer.setGuide(clamp.drive,axis,el('showControl').checked,Number(el('controlTravel').value));
+  travel();
+}
 function restoreViewer() {
   unavailable = false;
   try {
-    if (result.model) parts.setModel(result.model);
+    if (result.model) displayModel(result.model);
   } catch { unavailable = true; }
   paint();
 }
 try { viewer = createViewer(el('viewport'),el('axes'),{ onRotate:pressed,onLost:loseViewer,onPick:parts.pick,
   onRestore:restoreViewer,onMount:inspection.mount,
+  onGuide:available=>{ el('controlPreview').hidden = !available; },
   onVisibility:state=>{ inspection.visibility(state); showTiming(); } }); }
 catch { unavailable = true; }
 const runner = createRunner(
@@ -374,7 +433,7 @@ const runner = createRunner(
   state => {
     result = state;
     if (state.model && !unavailable) {
-      try { parts.setModel(state.model); } catch { unavailable = true; }
+      try { displayModel(state.model); } catch { unavailable = true; }
     }
     paint();
   },
@@ -388,6 +447,10 @@ function update(next, edited=true, delay=0) {
   for (const editor of [fixings,objectFixings]) {
     if (!edited) editor.reset();
     else editor.clear();
+  }
+  if (!edited || design.clamp?.control!==next.clamp?.control) {
+    el('controlTravel').value = 0;
+    el('showControl').checked = true;
   }
   design = next;
   if (!edited) context = design.rail?'rail':'clamp';

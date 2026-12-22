@@ -1,0 +1,85 @@
+import * as THREE from 'three';
+import { cam,knob,hexHead } from './controls.js';
+import { closureZ } from './operations.js';
+
+// A temporary inspection guide in assembly coordinates. It never joins
+// the list of selectable parts or the buffers shared with the exporter.
+export function controlGuide(drive,x) {
+  const root = new THREE.Group();
+  const pivot = new THREE.Group();
+  const camMode = drive.key==='cam';
+  const amber = new THREE.MeshStandardMaterial({color:0xe7983a,roughness:.65});
+  const dark = new THREE.MeshStandardMaterial({color:0x535f64,roughness:.55});
+  const metal = new THREE.MeshStandardMaterial({color:0xbfc6bf,roughness:.5});
+  const reserve = new THREE.MeshBasicMaterial({color:0xffbb60,transparent:true,opacity:.18,
+    side:THREE.DoubleSide,depthWrite:false});
+  const outline = new THREE.LineBasicMaterial({color:0xffbb60,transparent:true,opacity:.72});
+  const add = (parent,geometry,material,a,b,c=0)=>{
+    const part = new THREE.Mesh(geometry,material);
+    part.position.set(a,b,c);
+    parent.add(part);
+    return part;
+  };
+  const cylinder = (parent,r,from,to,mat,n=48)=>
+    add(parent,new THREE.CylinderGeometry(r,r,to-from,n),mat,0,(to+from)/2);
+  const a = -drive.half;
+  cylinder(root,2,a-drive.tip,drive.seat,metal);
+  cylinder(root,hexHead.flats/Math.sqrt(3),drive.seat,drive.seat+hexHead.height,metal,6).rotation.y=Math.PI/2;
+  root.add(pivot);
+  if (camMode) {
+    cylinder(root,cam.radius,a-cam.washer,a,metal);
+    cylinder(root,cam.plate,a-cam.washer-6,a-cam.washer,dark);
+    cylinder(root,4,a-cam.washer-cam.axis,a-cam.washer-6,metal);
+    pivot.position.y=a-cam.washer-cam.axis;
+    const hub = cylinder(pivot,6,-6,6,amber);
+    hub.rotation.x=Math.PI/2;
+    const pin = cylinder(pivot,2.1,-6.1,6.1,dark);
+    pin.rotation.x=Math.PI/2;
+    const handle = new THREE.CapsuleGeometry(2.4,cam.arm-5,6,24);
+    handle.rotateZ(-Math.PI/2);
+    handle.scale(1,1,2.1);
+    add(pivot,handle,amber,cam.arm/2,0);
+    // Outer boundary of the swept plan including the pivot adjustment.
+    const sector = new THREE.Shape();
+    const r = cam.arm+cam.half;
+    sector.absarc(0,cam.travel,cam.half,Math.PI,Math.PI/2,true);
+    sector.lineTo(cam.arm,cam.travel+cam.half);
+    sector.absarc(cam.arm,cam.travel,cam.half,Math.PI/2,0,true);
+    sector.lineTo(r,-cam.adjust);
+    sector.absarc(0,-cam.adjust,r,0,-Math.PI/2,true);
+    sector.absarc(0,-cam.adjust-cam.arm,cam.half,-Math.PI/2,-Math.PI,true);
+    sector.closePath();
+    add(root,new THREE.ShapeGeometry(sector,48),reserve,0,pivot.position.y);
+    const edge = new THREE.BufferGeometry().setFromPoints(sector.getPoints(48));
+    const line = new THREE.Line(edge,outline);
+    line.position.y=pivot.position.y;
+    root.add(line);
+  } else {
+    cylinder(pivot,knob.boss,-knob.neck,0,dark);
+    cylinder(pivot,knob.radius,-knob.height,-knob.neck,amber);
+    for (let i=0;i<36;i++) {
+      const t = i*Math.PI/18;
+      const ridge = add(pivot,new THREE.BoxGeometry(.27,3,.18),dark,7.94*Math.sin(t),-7.75,7.94*Math.cos(t));
+      ridge.rotation.y=t;
+    }
+    add(pivot,new THREE.BoxGeometry(4,.05,1),metal,5,-knob.height);
+    cylinder(root,knob.radius,a-drive.open,a-knob.neck,reserve);
+  }
+  const b = new THREE.Box3(new THREE.Vector3(x-8,a-drive.open,closureZ-8),
+    new THREE.Vector3(x+(camMode?cam.arm+cam.half:8),drive.half,closureZ+8));
+  return {root,box:b,origin:new THREE.Vector3(x,0,closureZ),
+    turn(degrees) {
+      // Schematic angle only. The cam data sheet specifies total stroke,
+      // not a displacement curve, so do not interpolate axial motion.
+      if (camMode) pivot.rotation.z=-degrees*Math.PI/180;
+      else {
+        pivot.position.y=a-knob.travel*degrees/360;
+        pivot.rotation.y=-degrees*Math.PI/180;
+      }
+    },
+    dispose() {
+      root.traverse(p=>p.geometry?.dispose());
+      for (const mat of [amber,dark,metal,reserve,outline]) mat.dispose();
+    },
+  };
+}

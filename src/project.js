@@ -28,6 +28,8 @@ const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
 const withTube = { ...header,schema:8,rules:'tube-1',catalog:'civil-6' };
 const withTripart = { ...header,schema:9,rules:'tripart-1',catalog:'civil-7' };
 const withZones = { ...header,schema:10,rules:'zones-1',catalog:'civil-8' };
+const withControl = { ...header,schema:11,rules:'controls-1',catalog:'civil-9' };
+const validControl = key=>key==='knob' || key==='cam';
 const withFaces = { ...header,schema:7,rules:'faces-1',catalog:'civil-5' };
 
 export const newDesign = ()=>({rail:currentSupport(blank())});
@@ -85,7 +87,7 @@ function printable(data) {
   const encoder = new TextEncoder();
   const text = JSON.stringify(data,null,2)+'\n';
   if (encoder.encode(text).length<=byteLimit) return text;
-  if (![7,8,9,10].includes(data.schema)) return null;
+  if (![7,8,9,10,11].includes(data.schema)) return null;
   const compact = JSON.stringify(data)+'\n';
   return encoder.encode(compact).length<=byteLimit ? compact : null;
 }
@@ -225,6 +227,11 @@ function zoneDefinition(row) {
 }
 
 function designFile(design) {
+  if (design.clamp && Object.hasOwn(design.clamp,'control')) {
+    const {control,...clamp} = design.clamp;
+    const definition = designFile({...design,clamp});
+    return validControl(control) && definition ? {...withControl,definition,control} : null;
+  }
   if (design.clamp && Object.hasOwn(design.clamp,'zones')) {
     const {zones,...clamp} = design.clamp;
     const clean = zoneDefinition(zones);
@@ -284,6 +291,15 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===11) {
+    const {definition,control,...meta} = file;
+    if (['reference','rules','catalog'].some(k=>meta[k]!==withControl[k])) throw new Error('version');
+    if (Object.keys(meta).length!==Object.keys(withControl).length || meta.unit!=='mm' ||
+        ![3,4,5,6,7,8,9,10].includes(definition?.schema) || !validControl(control)) throw new Error('invalidFile');
+    const body = parseDesign(JSON.stringify(definition));
+    if (!body.clamp) throw new Error('invalidFile');
+    return {...body,clamp:{...body.clamp,control}};
+  }
   if (file.schema===10) {
     const {definition,zones,...meta} = file;
     if (['reference','rules','catalog'].some(k=>meta[k]!==withZones[k])) throw new Error('version');
