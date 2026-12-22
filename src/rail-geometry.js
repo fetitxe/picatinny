@@ -1,7 +1,6 @@
 import { profile, section, toMM, topWidth } from './reference.js';
 import { resolveProject } from './fixings.js';
 import { overlap, loss, channels, cuttersFor } from './cuts.js';
-import { coreHalf } from './lugs.js';
 import { inspectMesh } from './mesh.js';
 import { meshBudget } from './inventory.js';
 import { tubeSection } from './tube.js';
@@ -19,7 +18,7 @@ const crossArea = (top+outside)*headStart/2 + outside*(headEnd-headStart)
 const removedArea = (top+outside)*headStart/2 + outside*(depth-headStart);
 export function control(spec,areaFn) {
   const { base, left, right, length, total, centers } = spec;
-  const area = base.pads ? base.pads.reduce((a,p)=>a+p.length*p.reach,length*neck) : length*base.width;
+  const area = base.pads ? base.pads.reduce((a,p)=>a+p.length*p.reach,length*base.strip.width) : length*base.width;
   return {
     min: [-length/2-left.length, Math.min(-outside/2,base.min), -clearance-base.thickness],
     max: [length/2+right.length, Math.max(outside/2,base.max), Math.max(left.rise,right.rise)],
@@ -74,11 +73,11 @@ export function generateRail({ Manifold }, input, inspectAssembly,charge=meshBud
     if (spec.tube) {
       const baseShape = own(Manifold.extrude([tubeSection(spec.tube,base.min,base.max)],length));
       pieces.push(own(baseShape.transform([0,1,0,0, 0,0,1,0, 1,0,0,0, -length/2,0,0,1])));
-    } else pieces.push(box([length,base.pads?neck:base.width,base.thickness],
-      [-length/2,base.pads?-coreHalf:base.min,bottom]));
+    } else pieces.push(box([length,base.strip?.width??base.width,base.thickness],
+      [-length/2,base.strip?.min??base.min,bottom]));
     for (const p of base.pads??[]) {
       pieces.push(box([p.length,p.reach,base.thickness],
-        [p.x-p.length/2,p.side<0?-coreHalf-p.reach:coreHalf,bottom]));
+        [p.x-p.length/2,p.side<0?base.strip.min-p.reach:base.strip.max,bottom]));
     }
     for (const [end,x] of [[left,-length/2-left.length],[right,length/2]]) {
       if (end.rise) pieces.push(box([end.length,top,end.rise],[x,-top/2,0]));

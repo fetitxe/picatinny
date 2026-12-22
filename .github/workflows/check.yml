@@ -26,6 +26,8 @@ jobs:
       - run: npm run verify:families
       - run: npm run verify:axial-models
       - run: npm run verify:axial
+      - run: npm run verify:strip-models
+      - run: npm run verify:strip
       - run: npm run verify:library
       - run: npm run verify:auxiliary
       - run: npm run verify:lugs

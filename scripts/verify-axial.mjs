@@ -86,7 +86,7 @@ try {
   await ready();
   assert.match(await page.textContent('#axial-report'),/M4 en —/);
   const original=await save();
-  assert.equal(original.schema,14);
+  assert.equal(original.schema,15);
   assert.equal(original.rail.blocks[0].items[0].x,'0');
   const stl=await download('download');
   await writeFile(out+'/between.stl',stl);

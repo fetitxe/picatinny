@@ -39,7 +39,7 @@ async function continuity(page) {
   const before = await errors.allTextContents();
   assert.equal(before.length,2);
   assert(await page.isDisabled('#download'));
-  await open(JSON.stringify({...JSON.parse(data),schema:15,auxiliaries:[]}));
+  await open(JSON.stringify({...JSON.parse(data),schema:16,auxiliaries:[]}));
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   assert.deepEqual(await errors.allTextContents(),before);
   assert(await page.isDisabled('#download'));

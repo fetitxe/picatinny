@@ -1,5 +1,7 @@
 # Estudio de orejetas sobre base ampliada
 
+La [entrega P2.1d](ETAPA-P2-1d.md) incorpora esta variante al editor. El estudio siguiente recoge la propuesta original de P1.5.
+
 **Recomendación.** La variante es viable como geometría. Conviene conservar la anchura continua elegida y medir la salida de cada lado desde el borde real de esa base. Antes de ofrecerla hace falta comprobar el apoyo y las salidas laterales en el contorno escalonado. El editor de [P1.5](ETAPA-P1-5.md) mantiene las orejetas sobre núcleo mínimo y la base ampliada por separado.
 
 ## Qué cambia al mover el origen de la salida

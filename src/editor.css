@@ -37,6 +37,9 @@ legend { float: left; width: 100%; margin-bottom: 10px; font-size: 15px }
 .segments input:checked + span { background: var(--alpha-olive) }
 .segments input:focus-visible + span { outline: 2px solid var(--alpha-oxide); outline-offset: 2px }
 .check { margin: 0 0 10px; padding: 0; font-size: 13px }
+#lugStripOption { display:grid; gap:5px; padding:0; margin-bottom:10px; font-size:13px; font-weight:500 }
+#lugStrip { width:100%; min-width:0; height:39px; padding:0 5px; color:inherit; font-size:14px; background:white; border:1px solid #b6bdb2; border-radius:7px }
+#lugWidths { white-space:pre-line; font-weight:600; color:#39462b }
 #lugRows section { border-top:1px solid var(--alpha-line); padding-top:10px; margin-top:12px }
 #lugRows .heading { margin:0 0 8px; flex-wrap:wrap; gap:5px }
 #lugRows .check { font-weight:650; margin:0; padding:4px 0 }

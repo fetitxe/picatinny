@@ -1,6 +1,6 @@
 import { axialIssue } from './axial.js';
-import { toMM, SCALE } from './reference.js';
-import { padMargin } from './lugs.js';
+import { toMM, SCALE, section } from './reference.js';
+import { padMargin, exitEdge } from './lugs.js';
 import { faceMargins, facePositions } from './face-layout.js';
 import { isFace, faceFloor } from './face-catalog.js';
 import { clearPending, faceSide, lipConflict } from './tripart.js';
@@ -29,7 +29,7 @@ function readCuts(block,spec) {
 
 function margins(spec,p) {
   if (p.face) return faceMargins(spec,p);
-  const pad = spec.base.pads ? padMargin(spec.base.pads,p) : Infinity;
+  const pad = padMargin(spec.base,p);
   const edge = Math.min(pad,spec.length/2-Math.abs(p.x)-p.dx,
     p.y-p.dy-spec.base.min,spec.base.max-p.y-p.dy);
   return { edge, pad, profile:p.kind==='axial'?Infinity:Math.abs(p.y)-p.dy-spec.band };
@@ -54,6 +54,7 @@ function distance(spec,a,b) {
   return separation(reserve(spec,a),reserve(spec,b));
 }
 function fits(spec,p,others) {
+  if (p.flats && exitEdge(spec.base,p)===null) return false;
   if (p.kind==='axial' && axialIssue(spec,p)) return false;
   const {edge,profile} = margins(spec,p);
   return !short(edge) && !short(profile) && !obstructs(spec,p) && !lipConflict(spec,p,faceFloor) &&
@@ -96,6 +97,11 @@ function* candidates(spec,shape,count,obstacles) {
     return [...new Set(rows)].map(value=>index?-value:value);
   });
   if (base.pads) {
+    // The continuous wing may also take a full reservation between lugs.
+    if (base.strip.width>toMM(section.neck)) {
+      const strip = {...base.strip,thickness:base.thickness};
+      yield* candidates({...spec,base:strip},shape,count,obstacles);
+    }
     // Visit each pad before filling a second row. Try paired sides at the
     // same index, then refine within each rectangle around reserved areas.
     const rows = [1,-1].map(side=>base.pads.filter(p=>p.side===side &&
@@ -230,6 +236,7 @@ export function changeSupport(previous,next) {
   const old = surface(previous);
   const sameOutline = old && old.centers?.length===spec.centers?.length && old.minimal===spec.minimal && old.length===spec.length && old.base.min===spec.base.min &&
     old.base.max===spec.base.max && (old.tube?.min??old.base.thickness)===(spec.tube?.min??spec.base.thickness) &&
+    JSON.stringify(old.base.strip)===JSON.stringify(spec.base.strip) &&
     JSON.stringify(old.base.pads)===JSON.stringify(spec.base.pads);
   if (sameOutline && old.seam===spec.seam) return next;
   // Moving the split alone never changes the usable P0 bands. Keep their
@@ -395,6 +402,7 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
       const blocked = tubeConflict(spec.tube,reserve(spec,p));
       if (blocked) errors.push({...element,field:key+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
+      if (p.flats && exitEdge(spec.base,p)===null) errors.push({...element,code:'lugMouth'});
       if (short(pad)) errors.push({...element,code:p.face?'faceGap':'lugFootprint'});
       else if (short(edge)) {
         const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';

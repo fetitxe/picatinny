@@ -3,7 +3,6 @@ import { circular, usesPattern, variant, screws, rotates, isBand, maxItems, maxC
 import { addBlock, moveBlock, removeBlock, appendItem, changeGeneral, changeItem } from './fixings.js';
 import { regenerateDesignBlock } from './assembly.js';
 import { blank } from './rail.js';
-import { coreHalf } from './lugs.js';
 import { isFace } from './face-catalog.js';
 import { floorRemaining } from './face-layout.js';
 import { zoneBottom } from './zones.js';
@@ -49,9 +48,9 @@ function drawMap(spec,errors,t,el,titleOf) {
     return part;
   };
   if (base.pads) {
-    shape('rect',{x:X(-length/2),y:Y(coreHalf),width:length*scale,height:2*coreHalf*scale},'base');
+    shape('rect',{x:X(-length/2),y:Y(base.strip.max),width:length*scale,height:base.strip.width*scale},'base');
     for (const p of base.pads)
-      shape('rect',{x:X(p.x-p.length/2),y:Y(p.side<0?-coreHalf:coreHalf+p.reach),
+      shape('rect',{x:X(p.x-p.length/2),y:Y(p.side<0?base.strip.min:base.strip.max+p.reach),
         width:p.length*scale,height:p.reach*scale},'base lug');
   } else shape('rect',{x:X(-length/2),y:Y(base.max),width:length*scale,height:base.width*scale},'base');
   shape('rect',{x:X(-length/2),y:Y(protectedY),width:length*scale,height:2*protectedY*scale},'strip');

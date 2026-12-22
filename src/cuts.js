@@ -1,9 +1,14 @@
+import { exitEdge } from './lugs.js';
 import { section, toMM } from './reference.js';
 import { bevel } from './operations.js';
 
 const sides = 128, step = 2*Math.PI/sides;
 const polygonArea = radius=>sides*Math.sin(step)*radius**2/2;
-const reach = (spec,p)=>p.y>0 ? spec.base.max-p.y : p.y-spec.base.min;
+function reach(spec,p) {
+  const edge = exitEdge(spec.base,p);
+  if (edge===null) throw new Error('dimensions');
+  return Math.abs(edge-p.y);
+}
 // A captive nut opens the vertical bore to a third face through the side.
 export const channels = spec=>spec.cuts.reduce((n,p)=>n+(p.blind?0:p.flats?2:1),0);
 

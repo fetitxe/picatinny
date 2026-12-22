@@ -1,3 +1,4 @@
+import { exitEdge } from './lugs.js';
 import { axialSeat } from './axial.js';
 import { section, toMM } from './reference.js';
 import { ticks, minFeature, resolveRail } from './rail.js';
@@ -118,7 +119,7 @@ export function dimensions(block,spec) {
 // projected rectangle clear, including the part between the nut and the edge.
 export function reserve(spec,cut) {
   if (cut.kind!=='nuts') return cut;
-  const edge = cut.y>0 ? spec.base.max : spec.base.min;
+  const edge = exitEdge(spec.base,cut) ?? (cut.y>0 ? spec.base.max : spec.base.min);
   const tip = cut.y-Math.sign(cut.y)*cut.dy;
   return {...cut,y:(edge+tip)/2,dy:Math.abs(edge-tip)/2};
 }

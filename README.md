@@ -4,7 +4,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión local · P2.1c · 0.21.0.** La base mínima plana del Raíl admite una o dos fijaciones centrales M3 o M4. El editor comprueba el espacio antes de añadirlas. Abre proyectos v1–v14 y guarda cada proyecto o ficha de biblioteca en [v14](public/project-v14.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-1c.md).
+**Versión local · P2.1d · 0.22.0.** Las orejetas pueden partir de un núcleo mínimo o de una franja ampliada. El editor distingue el ancho continuo del total y comprueba la salida lateral de cada tuerca. Abre proyectos v1–v15 y guarda cada proyecto o ficha de biblioteca en [v15](public/project-v15.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-1d.md).
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
@@ -104,7 +104,9 @@ La planta mantiene +Y hacia arriba. Al mirar la pieza desde abajo en el visor, +
 2. Prueba un solo lado o ajusta la cantidad, el largo y la salida de cada lado. Los centros X se miden desde el centro del cuerpo. Editar uno fija todos los de ese lado. **Regenerar lado** recupera su reparto uniforme tras confirmar.
 3. En **Fijaciones**, añade **Pasantes**. Pulsa **Editar centros** y escribe 0 en X de P1. La planta marca el hueco en rojo. Puedes guardar el borrador. Corrige el centro o regenera el bloque de pasantes para recuperar la descarga.
 
-La [evaluación de orejetas sobre base ampliada](docs/OREJETAS-BASE-AMPLIADA.md) queda separada de las opciones disponibles en el editor.
+Para probar la **Franja ampliada**, abre el [ejemplo con cuatro pasantes AMPS](docs/ejemplo-p2-1d.json). El ancho continuo es de 26 mm. Cada orejeta sobresale 6 mm desde ese borde, con un ancho total de 38 mm. Si cambias la salida de ambos lados al valor inicial de 16 mm, el ancho total pasa a 58 mm. Al activar **Ajustar cada lado por separado** puedes modificar las dos ampliaciones desde el cuello. Cada ampliación y su salida suman como máximo 100 mm.
+
+Una reserva puede ocupar parte de la franja y parte de la orejeta. Si la boca de una tuerca cruza un escalón, desplaza su centro X hasta que encuentre un borde uniforme. La fijación central y el asiento de tubo requieren otra base.
 
 ### Probar los topes
 
@@ -122,7 +124,7 @@ Consulta el [montaje y las limitaciones](docs/ETAPA-P1-4.md). Sigue pendiente el
 
 ## Recorrer los ocho ejemplos
 
-En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v14. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
+En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v15. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
 
 | Proyecto | Qué probar |
 |---|---|
@@ -133,7 +135,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v14. La
 | [Mordaza con pomo](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
 | [Conjunto de siete piezas](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
 
-Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v14. La colección mantiene su esquema v1 y convierte todas las entradas a v14 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
+Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v15. La colección mantiene su esquema v1 y convierte todas las entradas a v15 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
 
 ## Usar la biblioteca
 
@@ -148,7 +150,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 En la compilación local, el selector junto al botón de descarga cambia el formato para el conjunto, los grupos y las piezas. **STL** es el valor inicial. **STEP** carga el motor CAD bajo petición, unos 23 MB en bruto. Puedes cancelar durante la carga o entre piezas. Si falla, selecciona STL o vuelve a intentar con una pieza. Una descarga de varias piezas genera un ZIP. Descomprímelo e importa los archivos en el mismo sistema de coordenadas, sin centrado individual. Los cortes de inspección, las separaciones visuales y los herrajes de referencia quedan fuera.
 
-**Guardar JSON** descarga siempre un proyecto v14, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** descarga siempre un proyecto v15, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -180,6 +182,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Exportación STEP de P1.11](docs/ETAPA-P1-11.md) · prueba P1-L, matriz de cobertura, límites y reproducción de los lectores externos.
 - [Accionamientos de P1.10](docs/ETAPA-P1-10.md) · prueba P1-K, trayectorias, reservas, JSON v11 y resultados de `npm run verify:controls`.
 - [Fijación central de P2.1c](docs/ETAPA-P2-1c.md) · alturas, posiciones disponibles y pruebas de acceso.
+- [Orejetas sobre franja ampliada de P2.1d](docs/ETAPA-P2-1d.md) · prueba de apoyo continuo, límites y canales laterales.
 - [Migración de P2.1a](docs/ETAPA-P2-1a.md) y [familias y disponibilidad de P2.1b](docs/ETAPA-P2-1b.md) · archivos históricos, edición independiente y pruebas.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 

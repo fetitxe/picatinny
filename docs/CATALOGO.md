@@ -48,6 +48,8 @@ Datos de [CNC Kitchen, Dimensions & Design Guidelines, página 2](https://cnckit
 
 ### Tuerca reemplazable por el lateral
 
+Con [orejetas sobre franja ampliada](ETAPA-P2-1d.md), el canal llega al borde de la franja entre orejetas o al borde exterior de una orejeta. Su ancho es de 5,7 mm en M3, 7,2 mm en M4 y 8,2 mm en M5. Se aplica una guarda de 0,01 mm en X junto a cada escalón. La reserva de la cabeza en la fijación sigue siendo independiente de la anchura del canal.
+
 El pasante cruza un canal centrado en el espesor de la base o en la altura de la Mordaza. La entrada está en el borde exterior del mismo lado de Y. El fondo tiene dos planos inclinados que sitúan la tuerca y dos paredes paralelas que limitan el giro. Al ancho entre caras y a la altura máximos se añaden 0,2 mm totales por dimensión. La anchura sigue siendo menor que la distancia mínima entre vértices. Queda una reserva digital mínima de 1 mm por encima y por debajo del canal.
 
 La retención lateral depende del tornillo colocado. Al retirarlo, la tuerca puede salir por el canal de entrada. No hay una tapa ni un cierre independiente. Para una sustitución real haría falta acceso al lateral, espacio para la herramienta y una tuerca que se pueda extraer. El modelo no garantiza la extracción después de una rotura, deformación o atasco.
@@ -62,12 +64,12 @@ Las reservas se comprueban antes de generar la malla. Al regenerar un bloque mon
 
 **Ajuste avanzado · V-06.** Se guarda por componente. Se suma una sola vez al diámetro del pasante de fijación y al ancho de los oblongos. El recorrido del oblongo permanece constante. Los límites son −0,20 y +0,40 mm. El botón de retorno recupera la regla de 0 mm. El avellanado conserva la boca y el ángulo. Su profundidad hasta el pasante resulta de la mitad de la diferencia de diámetros. Los alojamientos cilíndricos, canales de tuerca, pasos de cinta, insertos, cierre M4, planos de apoyo y perfil se mantienen. El ajuste no compensa automáticamente el proceso de impresión.
 
-**Acabado · V-05.** Chaflán de 0,3 mm a 45° en las aristas verticales de esquinas exteriores libres. En el Raíl se limita a lados ampliados con sitio suficiente fuera del cuello. En cada mitad de la Mordaza se limita a las dos esquinas exteriores. Si la proximidad de una fijación o de su reserva impide un chaflán se omite esa esquina y se muestra un aviso. No se aplica a la interfaz, las crestas, los flancos, los asientos, las terminaciones ni la división.
+**Acabado · V-05.** Chaflán de 0,3 mm a 45° en las aristas verticales de esquinas exteriores libres. En el Raíl se limita a lados ampliados con sitio suficiente fuera del cuello. En modo Orejetas se mantienen rectas las esquinas de la franja y de las orejetas. En cada mitad de la Mordaza se limita a las dos esquinas exteriores. Si la proximidad de una fijación o de su reserva impide un chaflán se omite esa esquina y se muestra un aviso. No se aplica a la interfaz, las crestas, los flancos, los asientos, las terminaciones ni la división.
 
 ## Definición y edición · E-02
 
 - **Nuevo** inicia un Raíl independiente. **Duplicar** conserva el original en memoria y abre una copia editable. **Volver al original** recupera sus decisiones, incluidos los conflictos. Hay una sola copia activa. Guardar cada versión mediante descarga antes de cerrar o sustituir el proyecto.
 - **Restablecer todo** solicita confirmación y recupera los valores iniciales de los componentes presentes, sin bloques añadidos. **Regenerar** actúa exclusivamente sobre un bloque y mantiene sus valores generales.
-- El [esquema vigente v14](../public/project-v14.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
+- El [esquema vigente v15](../public/project-v15.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
 
 Los [resultados y las instrucciones de prueba](ETAPA-5.md) separan la verificación digital de las comprobaciones físicas pendientes.

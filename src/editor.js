@@ -81,12 +81,19 @@ function presentRail() {
     [draft.driver]:draft.value };
   const minimal = draft.base==='minimal';
   const lugged = draft.base==='lugs';
-  const separate = draft.base==='expanded' && draft.independent;
+  const extended = lugged && draft.lugs.expanded;
+  const separate = (draft.base==='expanded' || extended) && draft.independent;
+  const base = resolution.spec?.base;
   if (minimal) values.width = String(toMM(section.neck));
-  if (separate || lugged) values.width = resolution.spec ? String(resolution.spec.base.width) : '';
-  el('width').readOnly = minimal || separate || lugged;
+  if (separate || (lugged && !extended)) values.width = base ? String(extended?base.strip.width:base.width) : '';
+  el('width').readOnly = minimal || separate || (lugged && !extended);
+  el('width').closest('label').firstChild.textContent = t(extended?'lugContinuous':'width');
+  el('lugStripOption').hidden = !lugged;
+  el('lugStrip').value = extended?'expanded':'minimal';
+  el('lugWidths').textContent = base?.strip ?
+    t('lugContinuous')+' · '+mm(base.strip.width)+'\n'+t('lugTotal')+' · '+mm(base.width) : '';
   el('independent').checked = draft.independent;
-  el('sideOption').hidden = minimal || lugged;
+  el('sideOption').hidden = minimal || (lugged && !extended);
   el('baseHint').hidden = lugged;
   lugs.render();
   presentTube(resolution.spec);
@@ -98,7 +105,7 @@ function presentRail() {
   }
   for (const key of ['negative','positive']) el(key).closest('label').hidden = !separate;
   for (const field of inputs) {
-    field.setAttribute('aria-label',t(field.id));
+    field.setAttribute('aria-label',t(extended && field.id==='width'?'lugContinuous':field.id));
     if (document.activeElement!==field) field.value = displayed(values[field.id]);
     field.removeAttribute('aria-invalid');
     if (field.closest('label').hidden) field.disabled = true;
@@ -320,6 +327,8 @@ function showErrors() {
       if (el(field).disabled || el(field).readOnly) {
         const side = sides.find(key=>field.startsWith(key));
         if (side) updateSupport({...design.rail,[side]:field.endsWith('Rise')?'stop':'free'});
+        else if (design.rail.base==='lugs') updateSupport({...design.rail,
+          lugs:{...design.rail.lugs,expanded:true},independent:field!=='width'});
         else updateSupport({...design.rail,base:'expanded',independent:field!=='width'});
       }
       el(field).focus();
@@ -485,6 +494,10 @@ for (const radio of document.querySelectorAll('[name=base]')) radio.onchange = (
     return;
   }
   updateSupport({...design.rail,base,...(first?{lugs:defaultLugs()}:{})});
+};
+el('lugStrip').onchange = e=>{
+  const {expanded,...rows} = design.rail.lugs;
+  updateSupport({...design.rail,lugs:e.target.value==='expanded'?{...rows,expanded:true}:rows});
 };
 el('independent').onchange = e=>updateSupport({...design.rail,independent:e.target.checked});
 for (const [key,increment] of [['minus',-1],['plus',1]]) el(key).onclick = ()=>{

@@ -1,3 +1,4 @@
+import { stripCases } from './strip-cases.mjs';
 import { defaultClamp,resolveDesign,closure } from '../src/assembly.js';
 import { tubeDefaults,bridgeSpec } from '../src/tube.js';
 import { defaultZones } from '../src/zones.js';
@@ -41,6 +42,7 @@ export function* axialCases() {
 
 export function* cases() {
   yield* axialCases();
+  yield* stripCases();
   yield ['default',newDesign()];
   yield ['assembly',assembly];
   yield ['lugs',lugs];

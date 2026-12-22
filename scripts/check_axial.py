@@ -34,7 +34,7 @@ def polygon(poly):
 
 def check(path):
     data = json.loads(path.with_suffix(".json").read_text())
-    require(data["schema"] == 14, "version")
+    require(data["schema"] == 15, "version")
     rail = data["rail"]
     block, = rail["blocks"]
     n = block["count"]

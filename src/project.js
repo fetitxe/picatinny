@@ -3,7 +3,8 @@ import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
 import validateV12 from './generated/validate12.js';
 import validateV13 from './generated/validate13.js';
-import validateProject from './generated/validate14.js';
+import validateV14 from './generated/validate14.js';
+import validateProject from './generated/validate15.js';
 import validateV4 from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
@@ -24,8 +25,12 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
-const current = { ...header,schema:14,rules:'project-3',catalog:'civil-9' };
-const prior = { ...header,schema:13,rules:'project-2',catalog:'civil-9' };
+const current = { ...header,schema:15,rules:'project-4',catalog:'civil-9' };
+const readers = new Map([
+  [13,['project-2',validateV13]],
+  [14,['project-3',validateV14]],
+  [current.schema,[current.rules,validateProject]],
+]);
 const flat = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
 const withFinish = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
 const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
@@ -137,8 +142,8 @@ function readV4(file) {
   return design;
 }
 function lugDefinition(lugs,reading=false) {
-  if (!validLugs(lugs)) return null;
-  const result = {};
+  if (!validLugs(lugs) || (reading && lugs.expanded)) return null;
+  const result = lugs.expanded ? {expanded:true} : {};
   for (const side of lugSides) {
     const row = lugs[side];
     const values = [row.span,row.reach,...(row.centers??[])];
@@ -284,10 +289,11 @@ export function serializeDesign(design) {
 export function parseDesign(text) {
   const file = decode(text);
   let design;
-  if (file.schema===current.schema || file.schema===prior.schema) {
-    const version = file.schema===prior.schema ? prior : current;
-    if (['reference','rules','catalog'].some(k=>file[k]!==version[k])) throw new Error('version');
-    if (!validProject(file,version===prior?validateV13:validateProject)) throw new Error('invalidFile');
+  if (readers.has(file.schema)) {
+    const [rules,validator] = readers.get(file.schema);
+    if (file.rules!==rules || file.reference!==current.reference || file.catalog!==current.catalog)
+      throw new Error('version');
+    if (!validProject(file,validator)) throw new Error('invalidFile');
     design = unpack(file);
   } else design = identifyGroups(file.schema===flat.schema?readFlat(file):readLegacy(file));
   // Validate exactly what the editor can save before replacing any state.

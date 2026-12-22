@@ -33,7 +33,11 @@ if __name__ == "__main__":
     assembly = "assembly" in sys.argv
     catalog = "catalog" in sys.argv
     stage = 5 if catalog else 4 if assembly else 3 if fixings else 2
-    if "axial" in sys.argv:
+    if "strip" in sys.argv:
+        root = Path("artifacts/p2-1d/models")
+        files = sorted(root.glob("*.stl"))
+        count = 29
+    elif "axial" in sys.argv:
         root = Path("artifacts/p2-1c/models")
         files = sorted(root.glob("*.stl"))
         count = 31

@@ -1,5 +1,5 @@
 import { minFeature } from './reference.js';
-import { coreHalf } from './lugs.js';
+import { padMargin } from './lugs.js';
 import { steppedMargin, upperLanes } from './tripart.js';
 
 // Until the top clears the profile cavity, some of the specified clamp height
@@ -17,19 +17,7 @@ export function faceMargins(spec,p) {
   const {base,length} = spec;
   const x = length/2-Math.abs(p.x)-p.dx;
   const y = Math.min(base.max-p.y-p.dy,p.y-p.dy-base.min);
-  let pad = Infinity;
-  if (base.pads) for (const sign of [-1,1]) {
-    const strip = coreHalf-sign*p.y-p.dy;
-    let best = strip;
-    for (const q of base.pads) if (q.side===sign) {
-      const end = q.length/2-Math.abs(p.x-q.x);
-      const margin = p.head && end>0
-        ? Math.hypot(end,Math.max(0,coreHalf-sign*p.y))-p.head
-        : end-p.dx;
-      best = Math.max(best,margin);
-    }
-    pad = Math.min(pad,best);
-  }
+  const pad = padMargin(base,p);
   const profile = spec.tripart?.active ? steppedMargin(p) :
     spec.onClamp ? Math.abs(p.y-spec.seam)-spec.halfGap-p.dy : Infinity;
   return {edge:Math.min(x,y,pad),pad,profile};
@@ -44,7 +32,7 @@ export function* facePositions(spec,shape,count,obstacles) {
   if (room< -1e-9) return;
   const lanes = spec.tripart?.active ? upperLanes(base) : spec.onClamp
     ? [[spec.seam+spec.halfGap,base.max],[base.min,spec.seam-spec.halfGap]]
-    : [base.pads?[-coreHalf,coreHalf]:[base.min,base.max]];
+    : [base.strip?[base.strip.min,base.strip.max]:[base.min,base.max]];
   const rows = lanes.filter(([a,b])=>b-a>=2*(dy+minFeature)-1e-9)
     .map(([a,b])=>[(a+b)/2,a+dy+minFeature,b-dy-minFeature]);
   const columns = Math.ceil(count/Math.max(1,rows.length));
@@ -69,9 +57,10 @@ export function* facePositions(spec,shape,count,obstacles) {
       yield [(i-(columns-1)/2)*pitch,y];
   }
   for (const pad of base.pads??[]) {
-    const y = pad.side*(coreHalf+pad.reach/2);
+    const inner = pad.side<0 ? -base.strip.min : base.strip.max;
+    const y = pad.side*(inner+pad.reach/2);
     yield [pad.x,y];
-    yield [pad.x,pad.side*(coreHalf+pad.reach-dy-minFeature)];
+    yield [pad.x,pad.side*(inner+pad.reach-dy-minFeature)];
     // A wide footprint may require a pair of opposed lugs.
     yield [pad.x,0];
   }

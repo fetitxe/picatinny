@@ -105,14 +105,14 @@ try {
   await shot('seat');
   const seat = await railFile('seat');
   const saved = await download('save','picatinny_rail_mm.json','seat.json');
-  assert.equal(JSON.parse(saved).schema,14);
+  assert.equal(JSON.parse(saved).schema,15);
   await click('original');
   await ready();
   same(initial,await download('save'));
   await load(saved);
   await ready();
   same(seat,await download('download'));
-  report.tests.push('v14 copy, original, seat alone, measured sagitta, identical reload');
+  report.tests.push('v15 copy, original, seat alone, measured sagitta, identical reload');
 
   await field('tubeDiameter','');
   assert(await page.isDisabled('#save'));
@@ -189,7 +189,7 @@ try {
   await answer(()=>click('tubeClear'),true);
   await ready();
   assert(!JSON.parse(await download('save')).rail.tube);
-  report.tests.push('disabled seat, retained bridge and lugs, explicit removal retains v14');
+  report.tests.push('disabled seat, retained bridge and lugs, explicit removal retains v15');
 
   const make = (width='104',thickness='7')=>({...newDesign().rail,base:'expanded',width,thickness,value:'12',
     tube:{...tubeDefaults(),band:true,x:'-22'}});
@@ -250,17 +250,17 @@ try {
   await field('entryTitle','Private tube 58473');
   await click('applyEntry');
   await choice('libraryScope','aux');
-  assert.match(await text('entryList'),/Abrazadera desmontable.*v14/);
+  assert.match(await text('entryList'),/Abrazadera desmontable.*v15/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:15}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:16}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
-  report.tests.push('v14 library, filtering and unknown version');
+  report.tests.push('v15 library, filtering and unknown version');
 
   await choice('lang','en');
   for (const width of [390,320]) {
@@ -288,7 +288,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(full,await download('download'));
-    report.tests.push('v14 WebGL interruption and recovery');
+    report.tests.push('v15 WebGL interruption and recovery');
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('#viewport canvas')));
   assert.equal(page.url(),url);

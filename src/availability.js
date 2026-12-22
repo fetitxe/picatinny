@@ -39,7 +39,20 @@ function clearance(draft,spec,block) {
     }
   } else {
     const need = fixed ? py+y : inner+2*y;
-    if (base.pads) {
+    if (base.pads && draft.lugs.expanded) {
+      // The strip can carry a whole reservation, or only part of it.
+      // Let the exact corner and opening checks decide X availability.
+      const wings = [
+        {key:'negative',inner:-base.strip.min,outer:-base.min},
+        {key:'positive',inner:base.strip.max,outer:base.max},
+      ];
+      if (less((fixed?Math.min:Math.max)(...wings.map(w=>w.outer)),need)) {
+        const wing = fixed ? wings.find(w=>less(w.outer,need)) :
+          wings.filter(w=>draft.lugs[w.key].enabled).sort((a,b)=>b.outer-a.outer)[0];
+        if (draft.lugs[wing.key].enabled) return dimension('lug-'+wing.key+'-reach',need-wing.inner);
+        return draft.independent ? dimension(wing.key,need-coreHalf) : dimension('width',2*need);
+      }
+    } else if (base.pads) {
       const pads = base.pads.filter(p=>!less(p.length,2*x));
       const sides = new Set(base.pads.map(p=>p.side));
       if (fixed && sides.size<2) return disabled('patternSides');

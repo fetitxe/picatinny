@@ -1,35 +1,48 @@
-// P2-A. Plate coupons only. Independent closed forms vs Manifold volume intersections.
+// P2-A. Plate coupons or the same probes on full Rails (--rail). Independent closed forms vs Manifold volume intersections.
 import assert from 'node:assert/strict';
 import { mkdirSync,writeFileSync } from 'node:fs';
 import init from 'manifold-3d';
 const wasm=await init();
 wasm.setup();
 const {Manifold:M}=wasm;
-const out='artifacts/p2-0';
+const fullRails=process.argv.includes('--rail');
+const out=fullRails?'artifacts/p2-1d':'artifacts/p2-0';
+const {generateRail}=fullRails?await import('../../src/rail-geometry.js'):{};
+const {stripRail}=fullRails?await import('../../scripts/strip-cases.mjs'):{};
+const z=fullRails?-11:0;
 mkdirSync(out,{recursive:true});
 const owned=[];
 const own=m=>{owned.push(m);return m;};
-const box=(x,y,w,h)=>own(own(M.cube([w,h,1])).translate([x,y,0]));
-const disc=(x,y,r)=>own(own(M.cylinder(1,r,r,512)).translate([x,y,0]));
+const box=(x,y,w,h)=>own(own(M.cube([w,h,1])).translate([x,y,z]));
+const disc=(x,y,r)=>own(own(M.cylinder(1,r,r,512)).translate([x,y,z]));
 const measure=(p,q)=>own(M.intersection(p,q)).volume();
 const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
 const length=60.0456, cx=15.0114, step=cx-9, r=3.5, m=.01;
 const plates=[],probes=[],channels=[],boundaries=[];
 function make(key,minus,plus,left=16,right=16) {
-  const parts=[box(-length/2,-minus,length,minus+plus)];
-  const rects=[];
-  for(const x of [-cx,cx]) for(const [y,h] of [[-minus-left,left],[plus,right]]) {
-    if(!h) continue;
-    rects.push([x-9,y,18,h]);
-    parts.push(box(x-9,y,18,h));
+  let p;
+  if (fullRails) {
+    const rail=stripRail(String(minus+plus),{finish:'plain'});
+    if (!left && !right) rail.base='expanded';
+    if (minus===plus && minus===7.8359) delete rail.lugs.expanded;
+    if (minus!==plus) Object.assign(rail,{independent:true,
+      negative:(minus-7.8359).toFixed(4),positive:(plus-7.8359).toFixed(4)});
+    for (const [side,reach] of [['negative',left],['positive',right]])
+      Object.assign(rail.lugs[side],{enabled:!!reach,reach:String(reach||16)});
+    generateRail(wasm,rail,solid=>{p=own(solid.translate([0,0,0]));});
+  } else {
+    const parts=[box(-length/2,-minus,length,minus+plus)];
+    for(const x of [-cx,cx]) for(const [y,h] of [[-minus-left,left],[plus,right]])
+      if(h) parts.push(box(x-9,y,18,h));
+    p=own(M.union(parts));
   }
-  const p=own(M.union(parts));
   const area=length*(minus+plus)+36*(left+right);
   assert.equal(p.status(),'NoError');
   assert.equal(p.genus(),0);
-  near(p.volume(),area);
-  plates.push({key,minus,plus,left,right,area,observed:p.volume()});
-  return {key,p,minus,plus,left,right,rects};
+  const observed=fullRails?measure(p,box(-40,-80,80,160)):p.volume();
+  near(observed,area);
+  plates.push({key,minus,plus,left,right,area,observed});
+  return {key,p,minus,plus,left,right};
 }
 function covered(plate,x,y,radius,expected,description) {
   const d=disc(x,y,radius);

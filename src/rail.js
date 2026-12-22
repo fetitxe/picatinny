@@ -1,5 +1,5 @@
 import { section, toMM, SCALE, ticks, minFeature } from './reference.js';
-import { lugBase } from './lugs.js';
+import { lugBase,stripGrowth } from './lugs.js';
 import { tubeDimensions } from './tube.js';
 export { ticks, minFeature };
 
@@ -72,22 +72,22 @@ export function resolveRail(input) {
   });
   const thickness = measure('thickness', limits.thickness);
   const neck = section.neck;
-  let negative = 0, positive = 0;
-  if (input.base === 'expanded') {
+  const growth = stripGrowth(input);
+  const [negative,positive] = growth;
+  if (input.base==='expanded' || (input.base==='lugs' && input.lugs?.expanded)) {
     if (input.independent) {
-      negative = measure('negative',limits.growth,minFeature,true);
-      positive = measure('positive',limits.growth,minFeature,true);
+      measure('negative',limits.growth,minFeature,true);
+      measure('positive',limits.growth,minFeature,true);
       if (negative === 0 && positive === 0) issue('negative','noGrowth');
     } else {
-      const width = measure('width',toMM(neck)+2*limits.growth,toMM(neck)+2*minFeature);
-      negative = positive = (width-neck)/2;
+      measure('width',toMM(neck)+2*limits.growth,toMM(neck)+2*minFeature);
     }
   }
   // An incomplete field still needs a way back when its option is collapsed.
   for (const key of decimalFields) {
     if (ticks(input[key])===null && !errors.some(e=>e.field===key)) issue(key,'decimal');
   }
-  const lugs = input.base==='lugs' ? lugBase(input.lugs,plan.length,errors) : null;
+  const lugs = input.base==='lugs' ? lugBase(input.lugs,plan.length,errors,growth) : null;
   if (errors.length) return { errors, plan };
   const [left,right] = ends;
   const length = toMM(plan.length);

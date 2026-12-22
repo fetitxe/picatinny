@@ -3,7 +3,6 @@ import { halfSurface,hexagon,controlHalf,controlCenter,controlStop } from './ass
 import { bodiesFor } from './inventory.js';
 import { control } from './rail-geometry.js';
 import { profile,section,toMM,topWidth } from './reference.js';
-import { coreHalf } from './lugs.js';
 import { zoneRules } from './zones.js';
 import { bridgeSpec } from './tube.js';
 import { stop,stopSection } from './auxiliary.js';
@@ -63,10 +62,10 @@ function rail(ops,spec) {
   const width = toMM(section.outside), groove = toMM(section.groove), depth = toMM(section.depth);
   const top = toMM(topWidth);
   const blank = alongX(ops,profile,start-left.length,total);
-  const additions = [ops.box([start,base.pads?-coreHalf:base.min,bottom],
-    [length,base.pads?2*coreHalf:base.width,base.thickness])];
+  const additions = [ops.box([start,base.strip?.min??base.min,bottom],
+    [length,base.strip?.width??base.width,base.thickness])];
   for (const p of base.pads??[]) additions.push(ops.box([
-    p.x-p.length/2,p.side<0?-coreHalf-p.reach:coreHalf,bottom],[p.length,p.reach,base.thickness]));
+    p.x-p.length/2,p.side<0?base.strip.min-p.reach:base.strip.max,bottom],[p.length,p.reach,base.thickness]));
   for (const [end,x] of [[left,start-left.length],[right,-start]]) {
     if (end.rise) additions.push(ops.box([x,-top/2,0],[end.length,top,end.rise]));
   }
