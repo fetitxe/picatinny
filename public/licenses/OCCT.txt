@@ -1,24 +1,51 @@
 STEP · Open CASCADE Technology
-Copyright (c) Open CASCADE SAS. STEP export uses Open CASCADE Technology
-under the GNU Lesser General Public License version 2.1 with the OCCT exception.
-https://github.com/Open-Cascade-SAS/OCCT/blob/b8f597c677811d1f9f4d8a97f5ae2825c0353a42/OCCT_LGPL_EXCEPTION.txt
-See OCCT-LGPL.txt for the license text.
+Copyright (c) Open CASCADE SAS. Picatinny uses Open CASCADE Technology (OCCT)
+for STEP export, under GNU LGPL version 2.1 with the OCCT exception 1.0.
+The exception covers material from headers. The library itself is distributed
+with the LGPL, its complete source, build scripts and relinking materials.
 
-The separate WASM module and JS bindings are supplied by
-replicad-opencascadejs 1.2.1 (LGPL-2.1-only), with Vite bundling the JS and copying the WASM unchanged.
-https://www.npmjs.com/package/replicad-opencascadejs/v/1.2.1
+Fuentes, licencias y reconstrucción / Source, licenses and rebuild
+https://fetitxe.github.io/picatinny/sources/
+In a copy of the static site see ../sources/index.html, ../sources/notices.zip
+and OCCT-LGPL.txt next to this file. Keep these materials with the distribution.
+Portions of this software are copyright © 1996–2023 The FreeType Project
+(www.freetype.org). All rights reserved.
+
+Module and source identification
+replicad-opencascadejs 1.2.1 by Steve Genoud (LGPL-2.1-only)
 https://github.com/sgenoud/replicad/tree/5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c/packages/replicad-opencascadejs
-Declared build inputs (see the binding project's build-source directory)
-https://github.com/taucad/opencascade.js/blob/v3.1.0/Dockerfile
-https://github.com/taucad/opencascade.js/blob/v3.1.0/DEPS.json
-https://github.com/taucad/opencascade.js/tree/v3.1.0/src/patches
+OpenCascade.js 3.1.0, single-threaded build, including the generator patches
+https://github.com/taucad/opencascade.js/tree/341fa789f49ce73db76a0209d89ae518cc64a52d
+Open CASCADE Technology V8_0_1
 https://github.com/Open-Cascade-SAS/OCCT/tree/b8f597c677811d1f9f4d8a97f5ae2825c0353a42
-These source references describe the build recipe. A byte-for-byte rebuild
-of the npm binary from those sources has not been verified.
 
-To rebuild with replacement bindings, install dependencies with npm ci,
-replace node_modules/replicad-opencascadejs with your compatible build,
-then run npm run build. Vite resolves the separate WASM URL in step.worker.js.
-Keep these notices with the module. Modification for personal use and reverse
-engineering for debugging those modifications are permitted under LGPL 2.1.
-This software is provided without warranty.
+Integration by Picatinny, 2026-12-22. Vite bundles and minifies the JS
+bindings in the STEP worker. The separate WASM is copied without modification.
+SHA-256 of replicad_single.wasm
+a9335919fa64bfeaee3e241d3139ad134022682429c6688e20d8ca12093d33d9
+SHA-256 of replicad_single.js before bundling
+465b68c209b416396857fad30a6e33e7f5407907373cfe240c194af6d80c4a1d
+
+Rebuilding and replacing
+Download the archives linked from the sources page. Verify SHA256SUMS.txt.
+bindings.zip contains the original template files, the rendered single-thread
+configuration, all six C++ wrappers, and the original JS bindings. The rendered
+configuration can be edited directly. The commands on the sources page use the
+pinned Linux amd64 image to link this configuration to its cached libraries.
+The link provenance identifies the generator, OCCT and toolchain revisions.
+To change OCCT itself, extract generator.tar.gz and occt.tar.gz and use the
+generator's Dockerfile (target final-single), DEPS.json, scripts/clone-deps.sh,
+build-wasm.sh and src/patches. For a modified local OCCT tree, replace the
+OCCT checkout step with a copy of that tree before patching. Rebuild the
+single-threaded libraries and bindings using the resulting image instead of
+the published image. The generator also pins FreeType, RapidJSON and emsdk.
+The site provides their sources and the Emscripten runtime sources.
+The editor archive contains the application build inputs, including the
+worker source, lockfile, public data and schema generator. After npm ci, put
+the compatible replacement .js and .wasm into the binding package as shown,
+then rebuild the editor. This local build is for testing your replacement.
+For redistribution include corresponding source and notices for your version.
+
+Modification for personal use and reverse engineering for debugging such
+modifications are permitted. All rights granted by the applicable free
+software licenses are preserved. This software is provided without warranty.

@@ -15,11 +15,13 @@ const baseline = 'c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be46356
 await mkdir(out,{recursive:true});
 const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
 const report = {url,chrome:browser.version(),visits:[]};
+let collection;
 try {
   for (const suffix of ['', '?analytics=off']) {
     const context = await browser.newContext({serviceWorkers:'block'});
     const page = await context.newPage();
     const resources = [], errors = [], metrics = [];
+    page.setDefaultTimeout(60000);
     page.on('pageerror',e=>errors.push(String(e)));
     page.on('response',response=>{
       if (response.url().startsWith(url)) resources.push({
@@ -33,7 +35,7 @@ try {
         metrics.push(req.postDataJSON().payload.name || 'visit');
         return route.abort();
       }
-      if (!req.url().startsWith(url) || req.method()!=='GET') {
+      if (!req.url().startsWith(url) || req.method()!=='GET' || (req.url().includes('?') && req.url()!==url+'?analytics=off')) {
         errors.push(req.method()+' '+req.url());
         return route.abort();
       }
@@ -71,6 +73,8 @@ try {
     await page.locator('.part-row').nth(6).waitFor({state:'attached'});
     await ready();
     assert.equal(await page.locator('.part-row').count(),7);
+    await page.click('#select-clamp_center');
+    assert.equal(await page.getAttribute('#select-clamp_center','aria-pressed'),'true');
     const assembly = await download('#download');
     assert.equal(sha(assembly),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
     await page.selectOption('#cadFormat','step');
@@ -81,12 +85,49 @@ try {
     await writeFile(resolve(out,suffix?'off_step.zip':'assembly_step.zip'),cad);
     assert(resources.some(r=>r.path.endsWith('.wasm') && r.type.startsWith('application/wasm')));
     assert(resources.some(r=>r.path.startsWith('assets/geometry.worker-') && r.type.includes('javascript')));
+    assert.equal(await page.getAttribute('#stepNote a','href'),'./sources/');
+    assert((await page.textContent('#stepNote')).includes('Open CASCADE Technology'));
+    assert.equal(await page.getAttribute('#stepNote a','data-text'),'stepSource');
+    await page.selectOption('#cadFormat','stl');
+    await page.click('#library');
+    await page.click('#examplesTab');
+    assert.equal(await page.locator('#exampleGrid article').count(),8);
+    await page.waitForFunction(()=>[...document.querySelectorAll('#exampleGrid img')].every(i=>i.naturalWidth>0));
+    await page.click('#collectionTab');
+    assert.equal(await page.textContent('#entryCount'),'0');
+    if (!suffix) {
+      await page.click('#addEntry');
+      await page.fill('#entryTitle','Private 712591');
+      await page.click('#applyEntry');
+      collection = await download('#saveLibrary');
+      assert.deepEqual(JSON.parse(collection).entries[0].project,JSON.parse(latest));
+      await page.click('#closeLibrary');
+    } else {
+      await page.setInputFiles('#libraryFile',{name:'sample.json',mimeType:'application/json',buffer:collection});
+      await page.waitForFunction(()=>document.querySelector('#entryCount').textContent==='1');
+      assert(collection.equals(await download('#saveLibrary')));
+      await page.locator('#entryList [data-action=openEntry]').click();
+      await ready();
+      assert.deepEqual(JSON.parse(await download('#save')),JSON.parse(latest));
+    }
+    await page.click('#railTab');
+    const side = await page.inputValue('#left');
+    await page.selectOption('#left','free');
+    await page.waitForSelector('#status[data-state=error]');
+    assert(await page.isDisabled('#download') && await page.isEnabled('#save'));
+    assert.equal(await page.locator('.part-row button:enabled').count(),0);
+    await page.selectOption('#left',side);
+    await ready();
+    assert(assembly.equals(await download('#download')));
+    assert.equal(page.url(),url+suffix);
+    assert.deepEqual(await page.evaluate(async()=>[Object.keys(localStorage),sessionStorage.length,
+      (await indexedDB.databases()).length,document.cookie]),[['picatinny.language'],0,0,'']);
     assert(resources.every(r=>r.status===200),JSON.stringify(resources));
     assert.deepEqual(errors,[]);
     assert.equal(state,'Umami · Metrics disabled');
     assert.deepEqual(metrics,[]);
     report.visits.push({suffix,state,resources,metrics,zipSHA256:sha(zip),assembly:sha(assembly),step:sha(cad)});
-    console.log(url+suffix,state,resources.length,'resources, verified ZIP');
+    console.log(url+suffix,state,resources.length,'resources, ZIP, selection, library, conflict and recovery');
     await context.close();
   }
   await writeFile(resolve(out,'live.json'),JSON.stringify(report,null,2)+'\n');

@@ -25,6 +25,8 @@ jobs:
         env:
           VITE_PICATINNY_UMAMI_ID: ${{ vars.PICATINNY_UMAMI_ID }}
       - run: npm run verify:privacy
+      - name: Include verified CAD sources, licenses and editor build inputs
+        run: python3 scripts/distribute-cad.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

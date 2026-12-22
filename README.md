@@ -1,12 +1,12 @@
 # Picatinny · Alpha Tactical
 
-Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. En la versión local, **Componentes auxiliares** permite añadir un tope deslizante por lado.
+Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. **Componentes auxiliares** permite añadir un tope deslizante por lado.
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
+**Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**Candidata local · P1.12 · 0.18.0.** [Pruebas, límites y reversión](docs/ETAPA-P1-12.md). La versión aparece en el pie del editor. Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
+**Picatinny P1 · 0.18.0.** [Fuentes y licencias de Open CASCADE Technology](https://fetitxe.github.io/picatinny/sources/) · [Distribución de STEP](docs/DISTRIBUCION-OCCT.md) · [Pruebas, límites y reversión](docs/ETAPA-P1-12.md). La versión aparece en el pie del editor. Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
 
 La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
 
@@ -35,21 +35,21 @@ En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.
 
 Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** hace visibles todas las piezas y mantiene el modo de inspección. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
 
-### Probar los accionamientos en la versión local
+### Probar los accionamientos
 
 1. Añade la Mordaza. En **Cierre transversal → Accionamiento**, elige **Pomo manual** y acepta la copia v11. En **Montada**, mueve el control de 0° a 360° para aflojar una vuelta. El vástago sigue ocupando una ranura.
 2. Cambia a **Leva rápida**. En **Planta**, prueba 0°, 45° y 90°. El contorno ámbar muestra la reserva de giro hacia −Y. Revisa el aviso de vuelo de la arandela. **Ver mando** permite ocultar la guía.
 3. Prueba una anchura de 78 mm. El editor conserva la leva y bloquea la exportación geométrica. Guarda el borrador o cambia a pomo. Volver a **Tornillo M4 × 30** recupera los alojamientos del cierre inicial.
 4. Antes de fabricar, comprueba los [herrajes, apoyos y espacio de maniobra](docs/ACCIONAMIENTOS.md) con el dispositivo real. Los herrajes se excluyen del STL. Abrir la leva deja el eje en su sitio.
 
-### Probar la sujeción segmentada en la versión local
+### Probar la sujeción segmentada
 
 1. Añade la Mordaza al Raíl de seis ranuras. En **Sujeción longitudinal**, elige **Segmentada** y acepta la copia v10. El esquema muestra dos zonas de 10 mm en el cuerpo de 24 mm. El círculo identifica el único M4.
 2. En **Frente** observa el hueco inferior. En **Sección → X**, compara el cierre en −5,0038 mm, el hueco en +0,9962 mm y el segundo apoyo en +6,9962 mm. Las cifras del visor se miden desde el Raíl. Los campos X1 y X2 se miden desde el centro de la Mordaza.
 3. Cambia X2 a 4 mm. El diagnóstico de separación bloquea las descargas geométricas. Prueba 5 mm o pulsa **Regenerar zonas** para sustituir solo los centros. Las fijaciones se conservan y vuelven a comprobarse.
 4. Prueba **Tripartida** con la misma distribución. Para seis zonas de 10 mm, usa al menos 67 mm de cuerpo y un Raíl con espacio suficiente, por ejemplo de diez ranuras. Con **Continua** se guardan las zonas inactivas. **Quitar ajustes de zonas** pide confirmación.
 
-### Probar la Mordaza tripartida en la versión local
+### Probar la Mordaza tripartida
 
 1. En **Mordaza → División transversal**, selecciona **Tripartida** y acepta la copia v9. La división de la bipartida queda guardada. El esquema identifica A en −Y, C en el centro y B en +Y.
 2. En **Explosionada** se separan los laterales y C sigue centrado. Vuelve a **Montada** y activa **Sección → X** en la posición que indique el montaje. Con seis ranuras y las medidas iniciales, introduce −5,0038 mm. En **Perfil** se ve el canal abierto bajo C. Con el tornillo inicial, la cabeza entra por A y la tuerca se sustituye por B tras retirar el tornillo.
@@ -58,7 +58,7 @@ Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza �
 
 El [estudio de la sección y el acceso](docs/P1-8-ESTUDIO.md) explica los márgenes y las limitaciones de estas comprobaciones digitales.
 
-### Probar la base curva en la versión local
+### Probar la base curva
 
 1. En **Raíl → Base inferior**, activa **Asiento para tubo**. Acepta la copia v8. El tubo de control empieza en Ø25 mm y la cuerda en 15,6718 mm. El espesor de 3 mm se mide en el centro y aumenta hasta 5,761 mm en los bordes del arco. Elige **Perfil** para inspeccionarlo.
 2. Activa **Abrazadera desmontable**. El editor avisa si faltan alas. Elige **Ampliada** y fija el ancho en 56 mm o más para el tubo inicial. El ajuste del ancho es explícito. La posición X se mide desde el centro del cuerpo. **Centrar** la devuelve a cero.
@@ -67,7 +67,7 @@ El [estudio de la sección y el acceso](docs/P1-8-ESTUDIO.md) explica los márge
 
 El tubo discontinuo del esquema y los herrajes son referencias de control. Elige y comprueba la longitud real de los M4, los accesos, el contacto y el ajuste antes de usar las piezas. Consulta las [cotas y comprobaciones de P1-H](docs/ETAPA-P1-7.md).
 
-### Probar los alojamientos de cara en la versión local
+### Probar los alojamientos de cara
 
 1. En el Raíl inicial de seis ranuras añade **Cinta adhesiva** y acepta la copia v7. Pulsa **Ver desde abajo** para inspeccionar el rebaje de 30 × 12,4 × 0,3 mm. El largo y la orientación se pueden cambiar.
 2. Añade **Imán de disco**. Al espesor inicial de 3 mm le falta fondo. Sube el espesor a 4,2 mm y comprueba los dos alojamientos de Ø10,3 × 3,2 mm. Las dimensiones de la base siempre las eliges tú.
@@ -76,7 +76,7 @@ El tubo discontinuo del esquema y los herrajes son referencias de control. Elige
 
 La planta mantiene +Y hacia arriba. Al mirar la pieza desde abajo en el visor, +Y apunta hacia abajo. Para editar, usa los centros locales del componente. Regenerar sustituye solo el reparto del bloque elegido. Consulta las [referencias, reservas y límites físicos](docs/FIJACIONES-DE-CARA.md).
 
-### Probar las orejetas en la versión local
+### Probar las orejetas
 
 1. En el Raíl de seis ranuras, elige **Base inferior → Orejetas**. Acepta crear una copia v6. Aparecen dos orejetas rectangulares de 18 × 16 mm por lado, sin perforaciones. Se exportan integradas en el STL del Raíl.
 2. Prueba un solo lado o ajusta la cantidad, el largo y la salida de cada lado. Los centros X se miden desde el centro del cuerpo. Editar uno fija todos los de ese lado. **Regenerar lado** recupera su reparto uniforme tras confirmar.
@@ -84,7 +84,7 @@ La planta mantiene +Y hacia arriba. Al mirar la pieza desde abajo en el visor, +
 
 La [evaluación de orejetas sobre base ampliada](docs/OREJETAS-BASE-AMPLIADA.md) queda separada de las opciones disponibles en el editor.
 
-### Probar los topes en la versión local
+### Probar los topes
 
 1. Con el Raíl inicial de seis ranuras, abre **Componentes auxiliares**. Añade el tope izquierdo y acepta trabajar en una copia v5. El original sigue disponible en la pestaña. Añade el derecho y vuelve a **Raíl** para ver sus posiciones.
 2. Añade la Mordaza. En **Explosionada** los topes se separan longitudinalmente y las mitades de la Mordaza se abren a los lados. Puedes aislar y descargar un tope, los dos juntos o el conjunto de cinco piezas.
@@ -92,7 +92,7 @@ La [evaluación de orejetas sobre base ampliada](docs/OREJETAS-BASE-AMPLIADA.md)
 
 Consulta el [montaje y las limitaciones](docs/ETAPA-P1-4.md). Sigue pendiente el ensayo físico.
 
-### Inspeccionar el interior en la versión local
+### Inspeccionar el interior
 
 1. Carga el [ejemplo v4](public/example-project.json). Pulsa **Explosionada** y ajusta la distancia de cada mitad de la Mordaza. El Raíl queda fijo.
 2. Pulsa **Sección** y elige **Planta**. Con **Z** y **Conservar −Z**, escribe **3,6** mm y aísla la mitad A. El ámbar señala el material que corta el plano. Se ven la entrada lateral de la tuerca y el taladro. Sube a **10** mm para comparar el pasante con el alojamiento ciego.
@@ -113,7 +113,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las cuatro primeras fichas conser
 
 Guarda el proyecto y la colección por separado antes de cambiar de versión. P1 lee proyectos v1–v11 y colecciones v1. Para abrir el trabajo en P0 conserva una copia v1–v4. Volver a P0 deja fuera las funciones posteriores y sus formatos. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
 
-## Usar la biblioteca en la versión local
+## Usar la biblioteca
 
 1. Pulsa **Biblioteca → Ejemplos**. Elige **Abrir copia** en una ficha. Puedes probar cambios sin alterar el ejemplo.
 2. En **Biblioteca → Mi colección**, elige **Añadir proyecto actual**. Escribe un título y, si quieres, etiquetas separadas por comas. También puedes añadir un borrador con conflictos si admite **Guardar JSON**.

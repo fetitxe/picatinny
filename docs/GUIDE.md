@@ -2,9 +2,9 @@
 
 [Open the editor](https://fetitxe.github.io/picatinny/) · [Open with metrics disabled](https://fetitxe.github.io/picatinny/?analytics=off) · [Guía en español](../README.md)
 
-Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The local build also supports a removable stop at either end of the Rail or at both ends.
+Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-The public P0 site and the local **0.18.0** candidate have different capabilities. Check the version in the footer of the candidate. Start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
+**Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
 
 ## Explore the eight examples
 
@@ -27,7 +27,7 @@ Before switching versions, download the project and the collection separately. K
 4. Switch to the top or profile view, drag to rotate, right-drag to pan and use the wheel to zoom. Select a part in the scene or list. Isolate it, then use **Show and center all** to return to the complete project.
 5. Save JSON to keep the project. Open the saved file to resume. A duplicate lets you try edits while keeping the original in memory. Save any work you want to keep before leaving.
 
-## Download geometry in the local build
+## Download geometry
 
 Choose **STL** for printing or **STEP** for an analytic solid in millimetres. STL is the default. The selector next to the download button applies to every geometry download. The CAD engine loads locally on the first STEP request (about 23 MB uncompressed). You can cancel, retry or switch back to STL. A failure in the CAD engine leaves the verified mesh and JSON available.
 
@@ -41,14 +41,14 @@ To keep edits, correct each conflict manually. Regenerating a group replaces its
 
 The advanced correction applies to the full through-hole diameter or slot width. It starts at zero. The profile, M4 closure, seating geometry and inserts are protected. The exterior finish is automatic. No setting compensates for an unmeasured printer or material.
 
-## Try the Clamp controls in the local build
+## Try the Clamp controls
 
 1. Add the Clamp. Under **Transverse closure → Actuation**, choose **Hand knob** and accept the v11 copy. In **Assembled**, drag the slider from 0° to 360° to see one turn of the DIN 466 nut. The shaft stays in its slot.
 2. Switch to **Cam lever**. From the top, compare 0°, 45° and 90°. Amber shows the space reserved for the sweep towards −Y. Check the washer overhang. **Show control** toggles the temporary guide. Opening the lever leaves the shaft in place.
 3. At 78 mm wide the lever has no suitable bolt in this catalog. Save the draft, narrow the body or switch to the knob. The initial M4 × 30 restores the original seats. Both optional controls take a replaceable hex bolt from B and keep the fastenings in place.
 4. Check hand clearance, real hardware, adjustment and the device separately. See the [commercial references](ACCIONAMIENTOS.md) and [P1-K test results](ETAPA-P1-10.md) in Spanish.
 
-## Try segmented grip in the local build
+## Try segmented grip
 
 1. Add the Clamp to the initial six-slot Rail. Under **Longitudinal grip**, select **Segmented** and accept the v10 copy. Two 10 mm zones share a 24 mm body. The dot marks the single M4. The closest zone to the body center takes the closure. Ties go to the lower X.
 2. Use **Front** and **Section → X** to compare the closure at −5.0038 mm, the gap at +0.9962 mm and the second pad at +6.9962 mm. Section coordinates refer to the Rail. Zone and fastening centers refer to the Clamp.
@@ -57,7 +57,7 @@ The advanced correction applies to the full through-hole diameter or slot width.
 
 See [P1-J checks and limitations](ETAPA-P1-9.md) in Spanish.
 
-## Try the three-piece Clamp in the local build
+## Try the three-piece Clamp
 
 1. Add a Clamp. Under **Transverse layout**, select **Three pieces** and accept the v9 copy. The two-piece split remains saved. In **Exploded**, sides A and B move along Y while center body C stays in place.
 2. Select **Section → X**, enter the mounting coordinate shown in the list and choose **Profile**. On the initial six-slot Rail use −5.0038 mm. The open channel below C lines up with a single slot. The M4 × 30 enters from A. Withdraw it to replace the nut through B.
@@ -66,7 +66,7 @@ See [P1-J checks and limitations](ETAPA-P1-9.md) in Spanish.
 
 See the [P1-I measurements and limitations](ETAPA-P1-8.md) in Spanish. Hardware and physical fit remain untested.
 
-## Fit a cylindrical seat in the local build
+## Fit a cylindrical seat
 
 1. On the initial Rail select **Lower base → Tube seat** and accept the v8 copy. The starting tube diameter is 25 mm and the chord is 15.6718 mm. The thickness at the centre remains 3 mm. At the edges of the arc it reaches 5.761 mm. Choose **Profile** to inspect the seat.
 2. Choose **Removable tube clamp**. Select **Expanded** and set the width to 56 mm or more for this tube. Place the bridge using X relative to the body centre. **Centre** resets X to zero.
@@ -75,7 +75,7 @@ See the [P1-I measurements and limitations](ETAPA-P1-8.md) in Spanish. Hardware 
 
 The dashed circle represents a reference cylinder. Tube and hardware are excluded from downloads. Check M4 length, thread engagement, access and contact on real parts. See the [P1-H checks](ETAPA-P1-7.md) in Spanish.
 
-## Try face pockets in the local build
+## Try face pockets
 
 1. On the initial six-slot Rail, choose **Adhesive tape** and accept the v7 copy. Select **View from below**. The recess starts at 30 × 12.4 × 0.3 mm. You can edit the length and choose 0° or 90°.
 2. Add **Disc magnet**. The initial base is too thin for the two Ø10.3 × 3.2 mm pockets. Set its thickness to 4.2 mm to leave a 1 mm floor.
@@ -84,7 +84,7 @@ The dashed circle represents a reference cylinder. Tube and hardware are exclude
 
 The plan keeps +Y up. The underside view shows +Y down. Positions use local coordinates. Each footprint must stay on continuous material, clear of the seam and the service paths. Moving a preparation makes the layout custom. Regenerate just that group to return to automatic placement. See the [dimensional notes](FIJACIONES-DE-CARA.md) and [P1-G checks](ETAPA-P1-6.md) in Spanish. Adhesion, retention and physical fit remain untested.
 
-## Add mounting lugs in the local build
+## Add mounting lugs
 
 1. Choose **Rail → Lower base → Lugs** on the initial six-slot Rail. Accept the v6 copy. Each side starts with two uncut 18 × 16 mm lugs. The lugs share the core thickness and export as part of the Rail.
 2. Select one or both sides. Set one to four lugs per active side. X is measured from the centre of the body. Editing one centre fixes the entire row. **Regenerate side** restores even spacing for that side after confirmation.
@@ -92,13 +92,13 @@ The plan keeps +Y up. The underside view shows +Y down. Positions use local coor
 
 The extended base with additional lugs remains a [feasibility study](OREJETAS-BASE-AMPLIADA.md).
 
-## Add a sliding stop in the local build
+## Add a sliding stop
 
 1. Start with six slots. Set each desired Rail end to **None**. Open **Auxiliary components** and add a stop. On a project without lug settings, accept the v5 copy to keep the original available during this session. A second stop can occupy the opposite end. Projects with lug settings stay in v6.
 2. Each 9.8 × 25.4 × 11 mm body projects 5.6 mm above the Rail. Slide it on without the screw from its own end. Align the hole with the first or last slot. Insert the M4 × 30 from −Y and fit the external nut on +Y. Remove both fasteners before sliding the stop out. The nominal hardware spans 34 mm. Allow extra room for tools and handling. Physical fit and retention remain untested.
 3. Add a Clamp. **Exploded** moves the stops along X and the halves along Y. Reduce the slot count to four to see the left stop conflict. Returning to six slots clears it. A single slot can take either stop individually. Conflicts preserve both requests, even after removing the Rail. Save the draft as JSON and correct it before exporting geometry.
 
-## Inspect the inside of a part in the local build
+## Inspect the inside of a part
 
 1. With the [v4 example](../public/example-project.json) open, choose **Exploded**. Adjust the distance per Clamp half. The Rail stays fixed.
 2. Choose **Section**, then **Top**. Keep **−Z** and enter **3.6** mm. Isolate half A. Amber shows the material at the plane. Follow the side channel to the through hole. At **10** mm compare the open hole with the blind pocket. Click the **Keep** button to reverse the cut.
@@ -106,7 +106,7 @@ The extended base with additional lugs remains a [feasibility study](OREJETAS-BA
 
 The inspection modes are alternatives. A new model revision opens assembled. Changing the view preserves edits and downloads always use complete parts in their original positions.
 
-## Use the portable library in the local build
+## Use the portable library
 
 1. Choose **Library → Examples**. Use **Open copy** to start with one of the eight examples. Each copy is independent.
 2. Under **My collection**, choose **Add current project**. Enter a title and optional comma-separated tags. Drafts that can be saved as JSON can also be added with their conflicts.

@@ -1,5 +1,7 @@
 # P1.12 · Aceptación y entrega local
 
+> Acta histórica de la revisión `da6b492`. El responsable cerró P1.12 y aceptó digitalmente P1. Para la publicación de 0.18.0 rige el [anexo de distribución](DISTRIBUCION-OCCT.md), que resuelve la revisión de fuentes mencionada aquí. Los ZIP de esta acta documentan el ensayo previo y sus huellas no corresponden a la distribución con fuentes.
+
 **Candidata 0.18.0 · 22 de diciembre de 2026 · P1-M.** Base de trabajo P1.11 `c223d93`. Las pruebas digitales de las capacidades aprobadas han pasado en local. Queda a decisión del responsable del producto cerrar P1 y autorizar, por separado, la publicación. No se ha modificado Pages ni se ha activado Umami.
 
 ## Qué se entrega

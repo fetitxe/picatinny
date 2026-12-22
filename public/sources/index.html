@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picatinny · STEP · Fuentes y licencias / Source and licenses</title>
+<style>
+*{box-sizing:border-box}body{max-width:52rem;margin:auto;padding:2rem 1.2rem 4rem;color:#222921;background:#fafbf8;font:1rem/1.6 system-ui,sans-serif}
+h1,h2{line-height:1.2}h2{font-size:1.25rem;margin:2rem 0 .4rem}a{color:#395720;text-underline-offset:.16em}
+li{margin:.5rem 0}code{overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#eef0e7;padding:1rem}small{letter-spacing:.07em}
+</style>
+<main>
+<a href="../">← Picatinny</a>
+<h1>STEP · Open CASCADE Technology</h1>
+<p>Picatinny usa Open CASCADE Technology para generar STEP. Aquí puedes descargar el código fuente, las licencias y las instrucciones para modificar y volver a enlazar el módulo. Los archivos se descargan por separado y solo al pedirlos.</p>
+<p lang="en">Picatinny uses Open CASCADE Technology for STEP export. Download the corresponding source, licenses and rebuild instructions below. Each archive is available separately on demand.</p>
+<p><a href="../licenses/OCCT.txt">Aviso y reconstrucción / Notice and rebuild</a> ·
+<a href="../licenses/OCCT-LGPL.txt">GNU LGPL 2.1</a> ·
+<a href="notices.zip" download>Excepción OCCT y licencias / Exception and notices</a></p>
+<h2>Código fuente / Source code</h2>
+<ul>
+<li><a href="occt.tar.gz" download>Open CASCADE Technology 8.0.1</a> · 45 MB</li>
+<li><a href="generator.tar.gz" download>OpenCascade.js 3.1.0</a> · Dockerfile, DEPS.json, scripts, parches / patches</li>
+<li><a href="bindings.zip" download>replicad-opencascadejs 1.2.1</a> · YAML, C++, JavaScript</li>
+<li><a href="picatinny.zip" download>Picatinny</a> · Editor y compilación / Editor and build inputs</li>
+<li><a href="freetype.tar.gz" download>FreeType 2.13.0</a> · <a href="rapidjson.tar.gz" download>RapidJSON</a></li>
+<li><a href="emscripten.tar.gz" download>Emscripten 6.0.5</a> · 33 MB · <a href="emsdk.tar.gz" download>emsdk</a></li>
+</ul>
+<p><a href="provenance.json">Procedencia del enlace / Link provenance</a> ·
+<a href="SHA256SUMS.txt">SHA-256</a></p>
+<h2>Reconstrucción / Rebuild</h2>
+<p>Extrae bindings.zip y picatinny.zip en carpetas separadas llamadas bindings y picatinny. Desde la carpeta que las contiene, usa Docker en Linux x86-64 y Node 24. Para cambiar el núcleo, sigue el procedimiento detallado en el aviso.</p>
+<p lang="en">Extract bindings.zip and picatinny.zip into separate folders named bindings and picatinny. Run these commands from their parent directory with Docker on Linux x86-64 and Node 24. See the notice for changes to the kernel itself.</p>
+<pre><code>docker run --rm --network none --cap-drop=ALL --security-opt=no-new-privileges \
+  -v "$PWD/bindings/build-config:/src" \
+  ghcr.io/taucad/opencascade.js@sha256:dea5b58a92f8a44a5ffbdf6c1a04349217f6b939a9876a0a5f46822bd308d36b \
+  link custom_build_single.yml
+cd picatinny
+npm ci --ignore-scripts --no-audit --no-fund
+cp ../bindings/build-config/replicad_single.{js,wasm} node_modules/replicad-opencascadejs/dist/
+npm run build
+npm run preview</code></pre>
+<p>© Open CASCADE SAS · GNU LGPL 2.1 · OCCT exception 1.0</p>
+<p lang="en">Portions of this software are copyright © 1996–2023 The FreeType Project (www.freetype.org). All rights reserved.</p>
+</main>
+</html>
