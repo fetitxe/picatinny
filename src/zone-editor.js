@@ -22,7 +22,7 @@ function draw(spec,t,fmt) {
     '<circle cx="'+X(z.locator.x)+'" cy="31" r="4" fill="white" stroke="#304758" stroke-width="1.5"/>';
 }
 
-export function zoneEditor({current,update,startCopy,t,fmt,displayed,measure}) {
+export function zoneEditor({current,update,t,fmt,displayed,measure}) {
   const row = ()=>current().zones;
   const centers = ()=>row().centers??uniformCenters(current().clampLength,row());
   const edit = (patch,delay=0)=>update({...current(),zones:{...(row()??defaultZones()),...patch}},true,delay);
@@ -32,11 +32,6 @@ export function zoneEditor({current,update,startCopy,t,fmt,displayed,measure}) {
   el('zoneSpan').oninput = e=>edit({span:e.target.value},110);
   el('zoneSpan').onblur = e=>{e.target.value=displayed(e.target.value);};
   el('segmented').onchange = ()=>{
-    if (!row() && !startCopy('zone')) {
-      el('continuous').checked = true;
-      el('continuous').focus();
-      return;
-    }
     edit({enabled:true});
   };
   el('continuous').onchange = ()=>{

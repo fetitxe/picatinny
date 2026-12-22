@@ -29,7 +29,7 @@ function diagram(spec,t) {
   }
 }
 
-export function tubeEditor({current,update,startCopy,t,fmt,displayed,measure}) {
+export function tubeEditor({current,update,t,fmt,displayed,measure}) {
   const fields = {tubeDiameter:'diameter',tubeChord:'chord',tubeX:'x'};
   el('tubeFields').innerHTML = measure('tubeDiameter')+measure('tubeChord');
   el('tubePosition').insertAdjacentHTML('afterbegin',measure('tubeX'));
@@ -38,10 +38,6 @@ export function tubeEditor({current,update,startCopy,t,fmt,displayed,measure}) {
     update({...rail,tube:{...(rail.tube??tubeDefaults()),...changes}},delay);
   }
   el('tubeEnabled').onchange = e=>{
-    if (!current().tube && !startCopy('tube')) {
-      e.target.checked = false;
-      return;
-    }
     edit({enabled:e.target.checked});
   };
   el('tubeBand').onchange = e=>edit({band:e.target.checked});

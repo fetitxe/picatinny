@@ -101,18 +101,18 @@ try {
   await click('addClamp');
   await ready();
   const before = await download('save'), p0 = await download('download');
-  await answer(()=>choice('control','knob'),false,labels.es.controlConfirm);
-  assert.equal(await value('control'),'standard');
-  same(before,await download('save'));
+  assert(await page.isHidden('#original'));
+  await click('duplicate');
+  await ready();
   const start = performance.now();
-  await answer(()=>choice('control','knob'),true,labels.es.controlConfirm);
+  await choice('control','knob');
   await ready();
   report.controlMs = performance.now()-start;
   await count(3);
   assert.match(await text('controlHardware'),/40.*5,3/);
   const closed = await download('download');
   const knobFile = await download('save','picatinny_assembly_mm.json','knob.json');
-  assert.equal(JSON.parse(knobFile).control,'knob');
+  assert.equal(JSON.parse(knobFile).clamp.control,'knob');
   await page.locator('#controlTravel').press('End');
   assert.equal(await text('controlAngle'),'360°');
   await shot('knob');
@@ -129,7 +129,7 @@ try {
   same(closed,await download('download'));
   await field('clampWidth','37,2001');
   await locked('boltLength',1);
-  assert.equal(JSON.parse(await download('save')).control,'cam');
+  assert.equal(JSON.parse(await download('save')).clamp.control,'cam');
   await field('clampWidth','36');
   await ready();
   await choice('control','standard');
@@ -140,7 +140,7 @@ try {
   await click('original');
   await ready();
   same(p0,await download('download'));
-  report.tests.push('cancel, seat, turn, overhang, length conflict, standard and original ZIP');
+  report.tests.push('explicit copy, seat, turn, overhang, length conflict, standard and original ZIP');
 
   const base = {...defaultClamp(),adjustment:null};
   const stepped = {tripart:{active:true,pending:[]}};
@@ -265,7 +265,7 @@ try {
   for (const scope of ['assembly','aux']) {
     await choice('libraryScope',scope);
     const label = await text('entryList');
-    for (const key of [labels.es.quickCam,labels.es.segmented,labels.es.tripartite,labels.es.tubeBand,'v11']) assert(label.includes(key),label);
+    for (const key of [labels.es.quickCam,labels.es.segmented,labels.es.tripartite,labels.es.tubeBand,'v12']) assert(label.includes(key),label);
   }
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
@@ -273,10 +273,10 @@ try {
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:12}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:13}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
-  report.tests.push('v11 nested library, filtering and unknown version');
+  report.tests.push('v12 flat library, filtering and unknown version');
 
   await tab('clamp');
   await choice('lang','en');
@@ -316,7 +316,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(full,await download('download'));
-    report.tests.push('v11 WebGL interruption and recovery');
+    report.tests.push('v12 WebGL interruption and recovery');
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('#viewport canvas')));
   assert.equal(page.url(),url);
@@ -338,7 +338,7 @@ try {
     await click('retry');
     await ready();
     same(full,await download('download'));
-    report.tests.push('reopen v11 with interrupted WASM and retry');
+    report.tests.push('reopen v12 with interrupted WASM and retry');
     assert.deepEqual(report.errors,[]);
   }
   await writeFile(resolve(out,'verification.json'),JSON.stringify(report,null,2)+'\n');

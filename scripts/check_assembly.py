@@ -121,7 +121,7 @@ for project in samples:
     directory = project.parent
     d = json.loads(project.read_text(encoding="utf-8"))
     rail, clamp = d.get("rail"), d["clamp"]
-    x = position(rail, clamp, d.get("blocks", []))
+    x = position(rail, clamp, (rail or {}).get("blocks", []))
     halves = ["picatinny_clamp_a_mm.stl", "picatinny_clamp_b_mm.stl"]
     archive(directory/"picatinny_clamp_mm.zip", halves)
     if rail:
@@ -129,7 +129,7 @@ for project in samples:
         archive(directory/"picatinny_assembly_mm.zip", [name]+halves)
         check(directory/name, project, openings=openings, directory=root)
         files.append(str((directory/name).relative_to(root)))
-        _, _, body, _ = surface(directory/name, sum(not i["removed"] for b in d.get("blocks", []) for i in b["items"]))
+        _, _, body, _ = surface(directory/name, sum(not i["removed"] for b in (rail or {}).get("blocks", []) for i in b["items"]))
         near(intersections(body, 2, x, .111)[-1], -2.9972)
     for sign, name in zip([-1, 1], halves):
         path = directory/name

@@ -14,10 +14,7 @@ export const auxiliaryLabels = {
     stopClamp:'Se solapa con la Mordaza. Alarga el Raíl, acorta la Mordaza o retira el tope.',
     stopAccess:'Una fijación bloquea el recorrido o el acceso lateral. Revisa las fijaciones del Raíl.',
     stopLoseRail:'Los topes se conservarán en conflicto hasta que vuelvas a añadir un Raíl o los retires.',
-    auxConfirm:'Añadir el primer tope usará JSON v5. El soporte conservará sus reglas actuales. Podrás volver al original durante esta sesión. ¿Continuar en una copia?',
-    auxCopyConfirm:'Añadir el primer tope usará JSON v5. Se conserva el original anterior. Si quieres guardar también la copia actual, cancela y descarga su JSON. ¿Continuar?',
-    auxFileGuide:'Los topes usan v5. Con orejetas se usa v6 y con alojamientos de cara se usa v7. El JSON conserva los conflictos y permite corregirlos al abrirlo. Las descargas de geometría requieren resolverlos.',
-    schemaAux:'Descargar el esquema JSON v5',
+    auxFileGuide:'El JSON conserva los conflictos y permite corregirlos al abrirlo. Las descargas de geometría requieren resolverlos.',
   },
   en:{
     slidingStop:'Sliding stop',stop_left:'Left stop',stop_right:'Right stop',
@@ -34,9 +31,6 @@ export const auxiliaryLabels = {
     stopClamp:'Overlaps the Clamp. Extend the Rail, shorten the Clamp or remove the stop.',
     stopAccess:'A fastening blocks sliding or side access. Check the Rail fastenings.',
     stopLoseRail:'Stops will stay in conflict until you restore the Rail or remove them.',
-    auxConfirm:'Adding the first stop will use JSON v5. The support keeps its current rules. You can return to the original during this session. Continue in a copy?',
-    auxCopyConfirm:'Adding the first stop will use JSON v5. The previous original stays available. To save the current copy too, cancel and download its JSON. Continue?',
-    auxFileGuide:'Stops use v5. Lug settings use v6 and face pockets use v7. JSON keeps conflicts for later editing. Resolve them before downloading geometry.',
-    schemaAux:'Download JSON schema v5',
+    auxFileGuide:'JSON keeps conflicts for later editing. Resolve them before downloading geometry.',
   },
 };

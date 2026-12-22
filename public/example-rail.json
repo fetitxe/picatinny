@@ -1,9 +1,9 @@
 {
   "product": "alpha-tactical.picatinny",
-  "schema": 1,
+  "schema": 12,
   "reference": "mil-std-1913-1995-cn1-1999",
-  "rules": "rail-1",
-  "catalog": "bare-1",
+  "rules": "project-1",
+  "catalog": "civil-9",
   "unit": "mm",
   "rail": {
     "driver": "length",
@@ -19,6 +19,8 @@
     "width": "32",
     "independent": true,
     "negative": "0",
-    "positive": "12"
+    "positive": "12",
+    "finish": "plain",
+    "adjustment": null
   }
 }

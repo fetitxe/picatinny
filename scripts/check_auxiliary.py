@@ -73,7 +73,7 @@ reference = {}
 for engine in sys.argv[1:] or ["chrome"]:
     folder = root / engine
     project = json.loads((folder / "picatinny_assembly_mm.json").read_bytes())
-    require(project["schema"] == 5 and project["support"]["schema"] == 4, project)
+    require(project["schema"] == 12 and "support" not in project, project)
     require(project["auxiliaries"] == [dict(kind="stop", side=s) for s in ("left", "right")], project)
     for i, part in enumerate(parts):
         path = folder / name(part)

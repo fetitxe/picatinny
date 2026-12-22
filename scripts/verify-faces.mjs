@@ -88,10 +88,11 @@ try {
   const value = id=>page.inputValue('#'+id);
   const railFile = name=>download('stl-rail','picatinny_rail_mm.stl',name+'.stl');
   const identity = async()=>assert.equal(await page.evaluate(()=>document.activeElement.id),'thickness');
-  await answer(()=>click('new-tape'),false,labels.es.faceConfirm);
-  same(initial,await download('save'));
+  assert(await page.isHidden('#original'));
+  await click('duplicate');
+  await ready();
   const started = performance.now();
-  await answer(()=>click('new-tape'),true,labels.es.faceConfirm);
+  await click('new-tape');
   await ready();
   report.faceMs = performance.now()-started;
   assert.equal(await value('tape-span'),'30');
@@ -110,7 +111,7 @@ try {
   await count(1);
   const combo = await railFile('combo');
   const saved = await download('save','picatinny_rail_mm.json','combo.json');
-  assert.equal(JSON.parse(saved).schema,7);
+  assert.equal(JSON.parse(saved).schema,12);
   await click('original');
   await ready();
   same(initial,await download('save'));
@@ -120,8 +121,8 @@ try {
   await answer(()=>click('magnet-remove'),true);
   await answer(()=>click('tape-remove'),true);
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,4);
-  report.tests.push('v7 copy, tape, insufficient floor, magnet, original and identical reload');
+  assert.equal(JSON.parse(await download('save')).schema,12);
+  report.tests.push('v12 copy, tape, insufficient floor, magnet, original and identical reload');
 
   const rail = {...newDesign().rail,base:'lugs',lugs:defaultLugs(),thickness:'7'};
   const mixed = addBlock(addBlock(addBlock(rail,'holes'),'tape'),'magnet');
@@ -166,7 +167,9 @@ try {
   await ready();
   await select('expanded');
   await field('thickness','17');
-  await answer(()=>click('new-pinlock'),true,labels.es.faceConfirm);
+  await click('duplicate');
+  await ready();
+  await click('new-pinlock');
   await ready();
   assert.equal(await page.locator('#map .pinlock:not(.reserve)').count(),9);
   assert((await text('warnings')).includes(labels.es.machineReceiver));
@@ -197,7 +200,9 @@ try {
   await click('clampTab');
   await answer(()=>click('onlyClamp'),true);
   await ready();
-  await answer(()=>click('obj-new-pinlock'),true,labels.es.faceConfirm);
+  await click('duplicate');
+  await ready();
+  await click('obj-new-pinlock');
   await locked('faceRoof',1);
   await page.click('#errors button');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'clampHeight');
@@ -265,7 +270,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(zip,await download('download'));
-    report.tests.push('v7 WebGL recovery, JSON accessible while geometry export is locked');
+    report.tests.push('v12 WebGL recovery, JSON accessible while geometry export is locked');
   }
   report.tests.push('all families on both faces, two stops, section, explosion, five individual files and identical ZIP');
 
@@ -275,14 +280,14 @@ try {
   await field('entryTitle','Private faces 47931');
   await click('applyEntry');
   await choice('libraryScope','aux');
-  assert.match(await text('entryList'),/Alojamientos de cara.*v7/);
+  assert.match(await text('entryList'),/Alojamientos de cara.*v12/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:12}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:13}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(zip,await download('download'));
   report.tests.push('library, filtering, unknown version keeps valid project');

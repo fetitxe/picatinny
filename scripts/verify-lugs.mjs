@@ -87,11 +87,11 @@ try {
   const choice = (id,val)=>page.selectOption('#'+id,String(val));
   const value = id=>page.inputValue('#'+id);
   const railFile = name=>download('stl-rail','picatinny_rail_mm.stl',name+'.stl');
-  await answer(()=>select('lugs'),false,labels.es.lugConfirm);
-  assert(await page.isChecked('[name=base][value=minimal]'));
-  same(initial,await download('save'));
+  assert(await page.isHidden('#original'));
+  await click('duplicate');
+  await ready();
   const started = performance.now();
-  await answer(()=>select('lugs'),true,labels.es.lugConfirm);
+  await select('lugs');
   await ready();
   report.lugMs = performance.now()-started;
   await count(1);
@@ -100,15 +100,16 @@ try {
   assert.equal(await page.locator('#map .lug').count(),4);
   const bare = await railFile('bare');
   const saved = await download('save','picatinny_rail_mm.json','bare.json');
-  assert.equal(JSON.parse(saved).schema,6);
-  assert.deepEqual(JSON.parse(saved).support,JSON.parse(initial));
+  assert.equal(JSON.parse(saved).schema,12);
+  assert.equal(JSON.parse(saved).rail.base,'lugs');
+  assert.deepEqual(JSON.parse(saved).rail.lugs,defaultLugs());
   await click('original');
   await ready();
   same(initial,await download('save'));
   await load(saved);
   await ready();
   same(bare,await download('download'));
-  report.tests.push('v6 cancellation, copy, original, uncut solid and identical reload');
+  report.tests.push('v12 explicit copy, original, uncut solid and identical reload');
 
   await click('new-amps');
   await ready();
@@ -150,13 +151,13 @@ try {
   await click('applyEntry');
   await choice('libraryScope','aux');
   assert.equal(await page.locator('#entryList article').count(),1);
-  assert.match(await text('entryList'),/Orejetas.*v6/);
+  assert.match(await text('entryList'),/Orejetas.*v12/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
-  report.tests.push('v6 in library, lugs plus stops');
+  report.tests.push('v12 in library, lugs plus stops');
 
   await load(saved);
   await ready();
@@ -207,7 +208,8 @@ try {
   await select('minimal');
   await ready();
   const off = await download('save');
-  assert.equal(JSON.parse(off).active,false);
+  assert.equal(JSON.parse(off).rail.base,'minimal');
+  assert.deepEqual(JSON.parse(off).rail.lugs,JSON.parse(both).rail.lugs);
   await load(off);
   await ready();
   await select('lugs');

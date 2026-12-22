@@ -1,16 +1,10 @@
 {
   "product": "alpha-tactical.picatinny",
-  "schema": 3,
+  "schema": 12,
   "reference": "mil-std-1913-1995-cn1-1999",
-  "rules": "assembly-1",
-  "catalog": "civil-1",
+  "rules": "project-1",
+  "catalog": "civil-9",
   "unit": "mm",
-  "clamp": {
-    "clampLength": "24",
-    "clampWidth": "36",
-    "clampHeight": "18",
-    "split": "0"
-  },
   "rail": {
     "driver": "count",
     "value": "6",
@@ -25,6 +19,16 @@
     "width": "26",
     "independent": false,
     "negative": "5.1641",
-    "positive": "5.1641"
+    "positive": "5.1641",
+    "finish": "plain",
+    "adjustment": null
+  },
+  "clamp": {
+    "clampLength": "24",
+    "clampWidth": "36",
+    "clampHeight": "18",
+    "split": "0",
+    "finish": "plain",
+    "adjustment": null
   }
 }

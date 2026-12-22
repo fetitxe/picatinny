@@ -154,10 +154,10 @@ test('P1-I two simultaneous conflicts, failed regeneration, atomic replacement a
   assert.equal(hash({clamp:clean}),hash({clamp:addBlock(one(wide,'magnet'),'holes')}));
 });
 
-test('P1-I v9 wraps v3 to v8, public validation, libraries, rejected references',()=>{
+test('P1-I flat v12, public validation, libraries, rejected references',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const legacy = parseDesign(examples.assembly);
@@ -165,11 +165,12 @@ test('P1-I v9 wraps v3 to v8, public validation, libraries, rejected references'
   const revs = [legacy,design,withStop(design,'left',true),
     {...design,rail:{...design.rail,lugs:defaultLugs()}},{clamp:before},
     {...all,clamp}];
-  for (const [i,d] of revs.entries()) {
+  for (const d of revs) {
     const changed = {...d,clamp:switchLayout(d.clamp,true)};
     const project = JSON.parse(serializeDesign(changed));
-    assert.equal(project.definition.schema,3+i);
-    assert.deepEqual(project.definition,JSON.parse(serializeDesign(d)));
+    assert.equal(project.schema,12);
+    const prior = JSON.parse(serializeDesign(d));
+    assert.deepEqual(project,{...prior,clamp:{...prior.clamp,tripart:changed.clamp.tripart}});
     assert.deepEqual(roundtrip(changed),changed);
     const raw = serializeLibrary([{id:'tri',title:'Camera',tags:[],project}]);
     assert(validate(JSON.parse(raw)),JSON.stringify(validate.errors));
@@ -179,9 +180,9 @@ test('P1-I v9 wraps v3 to v8, public validation, libraries, rejected references'
   }
   const file = JSON.parse(serializeDesign({clamp:switchLayout(before,true)}));
   for (const change of [f=>f.schema++, f=>f.catalog='unknown', f=>f.unit='cm', f=>f.extra=0,
-    f=>f.tripart.active=1, f=>f.tripart.extra=0, f=>f.tripart.pending[0].id='p2',
-    f=>f.tripart.pending[0].side=0,f=>f.tripart.pending[0].kind='holes',
-    f=>f.tripart.pending.push({...f.tripart.pending[0],side:1}),f=>delete f.tripart.pending,
+    f=>f.clamp.tripart.active=1, f=>f.clamp.tripart.extra=0, f=>f.clamp.tripart.pending[0].id='p2',
+    f=>f.clamp.tripart.pending[0].side=0,f=>f.clamp.tripart.pending[0].kind='holes',
+    f=>f.clamp.tripart.pending.push({...f.clamp.tripart.pending[0],side:1}),f=>delete f.clamp.tripart.pending,
     f=>f.definition=file,f=>f.definition=JSON.parse(serializeDesign(newDesign()))]) {
     const copy = structuredClone(file);
     change(copy);

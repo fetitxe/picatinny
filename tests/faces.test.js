@@ -40,7 +40,7 @@ test('P1-G controlled tape dimensions, both orientations, decimal input and exac
   for (const span of ['-1','0','0.0099']) reject(draft(span),'tapeLength');
   for (const span of ['0.01','0.0101','60,0255','60.0256']) ok(draft(span));
   reject(draft('60.0257'),'faceSpace');
-  assert.equal(file(draft('30,25')).faces.rail[0].span,'30.25');
+  assert.equal(file(draft('30,25')).rail.blocks[0].span,'30.25');
   const turned = changeGeneral(addBlock(rail,'tape'),'tape',{angle:90});
   const p = resolveDesign({rail:turned}).spec.cuts[0];
   assert.deepEqual([p.dx,p.dy,p.openings[0].depth],[6.2,15,.3]);
@@ -185,38 +185,38 @@ test('P1-G custom receiver loses nominal attribution until complete regeneration
   ok({rail:candidate});
 });
 
-test('P1-G v7 preserves previous projects v1–v6 exactly when the last pocket is removed',()=>{
+test('P1-G v12 preserves previous settings exactly when the last pocket is removed',()=>{
   const stop = withStop(newDesign(),'left',true);
   const lugs = {...stop,rail:{...stop.rail,base:'lugs',lugs:defaultLugs()}};
   for (const d of [...Object.values(examples).map(text=>parseDesign(text)),stop,lugs]) {
     const stored = file({...d,rail:addBlock(d.rail,'tape')});
-    assert.equal(stored.schema,7);
+    assert.equal(stored.schema,12);
     const loaded = read(stored);
     assert.deepEqual({...loaded,rail:removeBlock(loaded.rail,'tape')},d);
   }
 });
 
-test('P1-G v7 strict public schemas, library, interleaved groups, invalid coordinates and versions',()=>{
+test('P1-G v12 strict public schemas, library, interleaved groups, invalid coordinates and versions',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const d = withStop({rail:add({...rail,base:'lugs',lugs:defaultLugs()},['tape','holes','magnet']),
     clamp:add(clamp,['pinlock','inserts','tape'])},'right',true);
   const stored = file(d);
-  assert.deepEqual(stored.faces.rail.map(g=>g.index),[0,2]);
+  assert.deepEqual(stored.rail.blocks.map(g=>g.kind),['tape','holes','magnet']);
   const text = serializeLibrary([{id:'faces',title:'Camera',tags:[],project:stored}]);
   assert(validate(JSON.parse(text)),JSON.stringify(validate.errors));
   assert.deepEqual(read(parseLibrary(text)[0].project),d);
   const single = file({rail:add(rail,faceKinds)});
   for (const change of [
     f=>f.schema++, f=>f.catalog='future', f=>f.support=stored, f=>f.extra=0, f=>f.unit='in',
-    f=>f.faces={}, f=>f.faces.clamp=f.faces.rail, f=>f.faces.rail[0].angle=12,
-    f=>f.faces.rail[0].index=1, f=>f.faces.rail[1].index=0, f=>f.faces.rail[2].kind='magnet',
-    f=>f.faces.rail[1].items[0].angle=90, f=>f.faces.rail[1].items[1].id='p1',
-    f=>f.faces.rail[2].thread=true, f=>f.faces.rail[2].count=9, f=>f.faces.rail[1].span='30',
-    f=>f.faces.rail[1].items[0].x='NaN', f=>f.faces.rail[0].items[0].removed=true,
+    f=>f.faces={}, f=>f.rail.blocks=[], f=>f.rail.blocks[0].angle=12,
+    f=>f.rail.blocks[0].index=1, f=>f.rail.blocks[1].index=0, f=>f.rail.blocks[2].kind='magnet',
+    f=>f.rail.blocks[1].items[0].angle=90, f=>f.rail.blocks[1].items[1].id='p1',
+    f=>f.rail.blocks[2].thread=true, f=>f.rail.blocks[2].count=9, f=>f.rail.blocks[1].span='30',
+    f=>f.rail.blocks[1].items[0].x='NaN', f=>f.rail.blocks[0].items[0].removed=true,
   ]) {
     const copy = structuredClone(single);
     change(copy);
@@ -225,7 +225,7 @@ test('P1-G v7 strict public schemas, library, interleaved groups, invalid coordi
   assert(!canSaveDesign({rail:move(addBlock(rail,'tape'),'tape','',0)}));
 });
 
-test('P1-G compact UTF-8 v7 within 64 KiB with all 24 groups and 384 edited entries',()=>{
+test('P1-G compact UTF-8 v12 within 64 KiB with all 24 groups and 384 edited entries',()=>{
   const mm = '-999999.9999';
   const lugs = defaultLugs();
   for (const row of Object.values(lugs))

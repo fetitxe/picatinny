@@ -198,26 +198,26 @@ test('P1-F AMPS, combined stops and clamp, thin material and rotated slots',()=>
   assert(resolveDesign(withStop({rail:band},'left',true)).errors.some(e=>e.code==='stopAccess'));
 });
 
-test('P1-F v6 round trip, earlier projects, optional stops and strict schema',()=>{
+test('P1-F v12 round trip, earlier projects, optional stops and strict schema',()=>{
   for (const text of Object.values(examples)) {
     const prior = parseDesign(text);
     const d = {...prior,rail:{...prior.rail,base:'lugs',lugs:defaultLugs()}};
     const stored = JSON.parse(serializeDesign(d));
-    assert.equal(stored.schema,6);
-    assert.equal(stored.support.schema,JSON.parse(text).schema);
+    assert.equal(stored.schema,12);
+    assert.equal(stored.rail.base,'lugs');
     assert.deepEqual(roundtrip(d),d);
   }
   const design = withStop({rail:one({centers:['-14,3','15']})},'right',true);
   const stored = JSON.parse(serializeDesign(design));
   const [record] = parseLibrary(serializeLibrary([{id:'lugs',title:'Camera',tags:[],project:stored}]));
   assert(matchesEntry(record,'','aux') && matchesEntry(record,'','rail'));
-  assert.equal(record.project.lugs.positive.centers[0],'-14.3');
-  assert.equal(JSON.parse(serializeDesign(restoreDefaults(design))).schema,5);
+  assert.equal(record.project.rail.lugs.positive.centers[0],'-14.3');
+  assert.equal(JSON.parse(serializeDesign(restoreDefaults(design))).schema,12);
   for (const change of [f=>f.schema=7,f=>f.rules='unknown',f=>f.unit='in',f=>f.active=0,
-    f=>f.hidden=0,f=>f.support=stored,f=>f.support.rail.base='expanded',f=>f.auxiliaries=[],
-    f=>f.lugs.negative.enabled=1,f=>f.lugs.other=true,f=>f.lugs.negative.span=12,
-    f=>f.lugs.negative.centers=[],f=>f.lugs.negative.centers=['1,2'],f=>f.lugs.negative.reach='',
-    f=>f.lugs.positive.count=5,f=>f.lugs.positive.count=0,f=>f.lugs.positive.extra=1]) {
+    f=>f.hidden=0,f=>f.support=stored,f=>delete f.rail.lugs,f=>f.auxiliaries=[],
+    f=>f.rail.lugs.negative.enabled=1,f=>f.rail.lugs.other=true,f=>f.rail.lugs.negative.span=12,
+    f=>f.rail.lugs.negative.centers=[],f=>f.rail.lugs.negative.centers=['1,2'],f=>f.rail.lugs.negative.reach='',
+    f=>f.rail.lugs.positive.count=5,f=>f.rail.lugs.positive.count=0,f=>f.rail.lugs.positive.extra=1]) {
     const file = structuredClone(stored);
     change(file);
     assert.throws(()=>parseDesign(JSON.stringify(file)),/version|invalidFile/);

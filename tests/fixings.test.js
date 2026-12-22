@@ -199,17 +199,17 @@ test('AC-12 automatic, manual, conflict, language and independent copies round-t
     assert.notEqual(d.blocks[0].items[0].x,'200');
   }
   assert.equal(restore(changeItem(mixed(),'ties','p1',{x:'3,25'})).blocks[1].items[0].x,'3.25');
-  assert.equal(JSON.parse(serialize(blank())).schema,1);
-  assert.equal(JSON.parse(serialize(mixed())).schema,2);
+  assert.equal(JSON.parse(serialize(blank())).schema,12);
+  assert.equal(JSON.parse(serialize(mixed())).schema,12);
 });
 
 test('AC-12 reject foreign IDs, revisions, incomplete catalog and forged automatic patterns',()=>{
   for (const mutate of [
-    f=>f.catalog='unknown', f=>f.rules='old',f=>f.schema=3,f=>f.blocks[0].kind='unknown',
-    f=>f.blocks.push(f.blocks[0]),f=>f.blocks[0].items[1].id='p1',f=>f.blocks[0].metric='M6',
-    f=>f.blocks[0].items[0].valid=true,f=>f.blocks[0].items[0].x='0',f=>f.blocks[0].items.pop(),
-    f=>f.blocks[0].items[0].angle=90,f=>f.blocks[1].angle=45,f=>f.blocks[1].items[0].removed=true,
-    f=>f.blocks[1].items[0].id='u17',f=>f.blocks[1].count=9,f=>delete f.blocks[0].metric,
+    f=>f.catalog='unknown', f=>f.rules='old',f=>f.schema=3,f=>f.rail.blocks[0].kind='unknown',
+    f=>f.rail.blocks.push(f.rail.blocks[0]),f=>f.rail.blocks[0].items[1].id='p1',f=>f.rail.blocks[0].metric='M6',
+    f=>f.rail.blocks[0].items[0].valid=true,f=>f.rail.blocks[0].items[0].x='0',f=>f.rail.blocks[0].items.pop(),
+    f=>f.rail.blocks[0].items[0].angle=90,f=>f.rail.blocks[1].angle=45,f=>f.rail.blocks[1].items[0].removed=true,
+    f=>f.rail.blocks[1].items[0].id='u17',f=>f.rail.blocks[1].count=9,f=>delete f.rail.blocks[0].metric,
   ]) {
     const f = JSON.parse(serialize(mixed()));
     mutate(f);

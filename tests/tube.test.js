@@ -208,10 +208,10 @@ test('P1-H physical inventory and exploded view keep the bridge in the Rail grou
   assert.equal(hash(all),'77ec43cbd88928d352c05dc17519734b59ca757aa2235dd020b9fe40d4c779e8');
 });
 
-test('P1-H v8, public validation, previous versions, library and unknown fields',()=>{
+test('P1-H v12, public validation, previous versions, library and unknown fields',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const prev = [...Object.values(examples).map(text=>parseDesign(text)),withStop(newDesign(),'left',true),
@@ -219,7 +219,7 @@ test('P1-H v8, public validation, previous versions, library and unknown fields'
   for (const d of prev) {
     const extended = {...d,rail:{...d.rail,tube:tubeDefaults()}};
     const stored = JSON.parse(serializeDesign(extended));
-    assert.deepEqual(stored.definition,JSON.parse(serializeDesign(d)));
+    assert.deepEqual(stored,{...JSON.parse(serializeDesign(d)),rail:{...JSON.parse(serializeDesign(d)).rail,tube:tubeDefaults()}});
     assert.deepEqual(roundtrip(extended),extended);
     assert(validate({product:'alpha-tactical.picatinny.library',schema:1,entries:[
       {id:'test',title:'Tube',tags:[],project:stored}]}),JSON.stringify(validate.errors));
@@ -228,8 +228,8 @@ test('P1-H v8, public validation, previous versions, library and unknown fields'
   const [record] = parseLibrary(serializeLibrary([{id:'tube',title:'Tripod',tags:[],project:file}]));
   assert(matchesEntry(record,'','aux') && matchesEntry(record,'','assembly'));
   for (const change of [f=>f.schema++, f=>f.catalog='unknown', f=>f.unit='cm', f=>f.extra=0,
-    f=>f.tube.band=1, f=>f.tube.diameter='bad', f=>f.tube.x='3,1', f=>f.tube.side=1,
-    f=>delete f.tube.chord, f=>f.definition=file, f=>f.definition=JSON.parse(serializeDesign({clamp}))]) {
+    f=>f.rail.tube.band=1, f=>f.rail.tube.diameter='bad', f=>f.rail.tube.x='3,1', f=>f.rail.tube.side=1,
+    f=>delete f.rail.tube.chord, f=>f.definition=file, f=>f.definition=JSON.parse(serializeDesign({clamp}))]) {
     const copy = structuredClone(file);
     change(copy);
     assert.throws(()=>parseDesign(JSON.stringify(copy)),/invalidFile|version/);

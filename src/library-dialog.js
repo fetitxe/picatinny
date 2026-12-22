@@ -1,7 +1,8 @@
 import { examples,p1Examples } from './generated/examples.js';
 import { parseDesign, serializeDesign } from './project.js';
+import { hasFaces } from './face-catalog.js';
 import { nameOf } from './controls.js';
-import { libraryLimits, matchesEntry, putEntry, readLibrary, serializeLibrary, supportType, features } from './library.js';
+import { libraryLimits, matchesEntry, putEntry, readLibrary, serializeLibrary, supportType } from './library.js';
 
 const el = id=>document.getElementById(id);
 function node(type,text,css) {
@@ -60,11 +61,12 @@ export function libraryDialog({t,download,open,current,onShow}) {
   function entryCard(entry) {
     const {title,tags,project,id} = entry;
     const card = node('article'), info = node('div'), actions = node('div',null,'lib-row-actions');
-    const {base,tube,tripart,zones,control} = features(project);
-    const label = t(supportType(project))+(base.active?' · '+t('lugs'):'')+(base.faces?' · '+t('faceOptions'):'')+
+    const {rail,clamp,auxiliaries} = project;
+    const {tripart,zones,control} = clamp??{}, tube = rail?.tube;
+    const label = t(supportType(project))+(rail?.base==='lugs'?' · '+t('lugs'):'')+(hasFaces(project)?' · '+t('faceOptions'):'')+
       (tube?.enabled?' · '+t('tubeEnabled'):'')+(tube?.band?' · '+t('tubeBand'):'')+
       (tripart?.active?' · '+t('tripartite'):'')+(zones?.enabled?' · '+t('segmented'):'')+
-      (control?' · '+t(nameOf(control)):'')+(base.auxiliaries?' · '+t('aux'):'');
+      (control?' · '+t(nameOf(control)):'')+(auxiliaries?' · '+t('aux'):'');
     card.dataset.id = id;
     info.append(node('p',label+' · v'+project.schema,'eyebrow'),node('h3',title));
     if (tags.length) {

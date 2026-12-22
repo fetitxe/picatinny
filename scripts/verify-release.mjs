@@ -1,4 +1,4 @@
-// P1-M. Serve two immutable builds on one loopback origin. No Git operations,
+// P2.1a. Serve two immutable builds on one loopback origin. No Git operations,
 // edits to the builds, public network access, service worker or analytics.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -7,12 +7,15 @@ import { createServer } from 'node:http';
 import { extname,resolve } from 'node:path';
 import { once } from 'node:events';
 import { chromium,webkit } from 'playwright';
+import { parseDesign,serializeDesign } from '../src/project.js';
 import { labels } from '../src/rail-strings.js';
 
 const out = resolve('artifacts/p1-12');
 const engine = process.env.RAIL_BROWSER || 'chrome';
 const version = JSON.parse(await readFile('package.json')).version;
-const folder = resolve(out,'upgrade-'+engine);
+const fromP1 = process.argv.includes('--p1');
+const prior = fromP1?'P1':'P0';
+const folder = resolve(out,'upgrade-'+(fromP1?'p1-':'')+engine);
 await mkdir(folder,{recursive:true});
 const sha = data=>createHash('sha256').update(data).digest('hex');
 async function snapshot(path) {
@@ -25,16 +28,17 @@ async function snapshot(path) {
   assert(files.get('index.html').body.toString().includes('/picatinny/assets/'));
   return files;
 }
-const p0 = await snapshot(resolve(out,'legacy/dist'));
-const p1 = await snapshot(resolve('dist'));
+const previous = await snapshot(fromP1?resolve('artifacts/distribution/published'):resolve(out,'legacy/dist'));
+const candidate = await snapshot(resolve('dist'));
 const manifest = set=>Object.fromEntries([...set].map(([name,item])=>[name,item.hash]));
-const report = {engine,version,p0:manifest(p0),p1:manifest(p1),checks:[],requests:[],errors:[]};
-assert.equal(p0.size,19);
-assert(!p0.has('example-complete.json') && p1.has('example-complete.json'));
+const report = {engine,version,prior,[prior.toLowerCase()]:manifest(previous),candidate:manifest(candidate),checks:[],requests:[],errors:[]};
+assert.equal(previous.size,fromP1?56:19);
+assert.equal(previous.has('example-complete.json'),fromP1);
+assert(candidate.has('example-complete.json'));
 const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json',
   '.wasm':'application/wasm','.jpg':'image/jpeg','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain'};
 const base = '/picatinny/';
-let site = p0;
+let site = previous;
 const server = createServer((request,response)=>{
   if (request.url==='/favicon.ico') { response.writeHead(204).end(); return; }
   const path = request.url.slice(base.length)||'index.html';
@@ -48,7 +52,7 @@ const server = createServer((request,response)=>{
     'Content-Type':types[extname(path)],ETag:'"'+file.hash+'"',
     'Cache-Control':path.startsWith('assets/')?'public, max-age=600':'no-cache'};
   const cached = request.headers['if-none-match']===headers.ETag;
-  report.requests.push([site===p0?'P0':'P1',path,cached?304:200]);
+  report.requests.push([site===previous?prior:'P2',path,cached?304:200]);
   response.writeHead(cached?304:200,headers).end(cached?undefined:file.body);
 });
 server.listen(0,'127.0.0.1');
@@ -64,9 +68,12 @@ async function download(id) {
 async function load(data,valid=true) {
   await page.setInputFiles('#file',{name:'sensor-712591.json',mimeType:'application/json',buffer:data});
   await page.waitForFunction(msg=>document.querySelector('#fileNotice').textContent.includes(msg),
-    valid?labels.en.loaded:labels.en.unchanged);
+    valid?'Project opened':labels.en.unchanged);
   await ready();
-  if (valid) assert.deepEqual(JSON.parse(await download('save')),JSON.parse(data));
+  if (valid) {
+    const expected = site===previous ? data : serializeDesign(parseDesign(data.toString()));
+    assert.deepEqual(JSON.parse(await download('save')),JSON.parse(expected));
+  }
 }
 async function visit(clean=false) {
   if (clean) {
@@ -87,8 +94,8 @@ async function visit(clean=false) {
   if (clean) await page.selectOption('#lang','en');
   assert.equal(await page.textContent('#analyticsState'),labels.en.trackingOff);
   assert.equal(await page.locator('#viewport canvas').count(),1);
-  assert.equal(await page.locator('#cadFormat').count(),site===p1?1:0);
-  if (site===p1) {
+  assert.equal(await page.locator('#cadFormat').count(),site===candidate || fromP1?1:0);
+  if (site===candidate) {
     assert.equal(await page.textContent('#release'),version);
     assert.equal(await page.inputValue('#cadFormat'),'stl');
     assert.equal(await page.textContent('#entryCount'),'0');
@@ -104,24 +111,26 @@ try {
   report.browser = browser.version();
   await visit(true);
   const old = [];
-  for (const name of ['rail','fixings','assembly','project']) {
+  const names = ['rail','fixings','assembly','project'];
+  if (fromP1) names.push('lugs','faces','knob','complete');
+  for (const name of names) {
     const file = 'example-'+name+'.json';
-    assert.deepEqual(JSON.parse(p0.get(file).body),JSON.parse(p1.get(file).body));
-    await load(p0.get(file).body);
+    assert.deepEqual(parseDesign(previous.get(file).body.toString()),parseDesign(candidate.get(file).body.toString()));
+    await load(previous.get(file).body);
     const json = await download('save');
     const hash = sha(await download('download'));
     old.push({name,json,hash});
   }
-  report.checks.push('P0 real JSON, STL and ZIP downloads v1-v4');
-  site = p1;
+  report.checks.push(prior+' real JSON, STL and ZIP downloads for '+old.length+' examples');
+  site = candidate;
   await visit();
   for (const {json,hash} of old) {
     await load(json);
     assert.equal(sha(await download('download')),hash);
   }
   report.legacy = Object.fromEntries(old.map(r=>[r.name,r.hash]));
-  report.checks.push('same origin P0 to P1, language retained, identical v1-v4 downloads');
-  await load(p1.get('example-complete.json').body);
+  report.checks.push('same origin '+prior+' to P2, language retained, migrated projects and identical geometry');
+  await load(candidate.get('example-complete.json').body);
   const latest = await download('save');
   const assembled = await download('download');
   assert.equal(sha(assembled),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
@@ -137,8 +146,8 @@ try {
   const cad = await download('download');
   assert.equal(cad.readUInt32LE(0),0x04034b50);
   await writeFile(resolve(folder,'assembly_step.zip'),cad);
-  report.checks.push('seven-piece project v11, collection v1, STL and STEP');
-  site = p0;
+  report.checks.push('seven-piece project v12, collection v1, STL and STEP');
+  site = previous;
   await visit();
   await load(old[3].json);
   for (const unsupported of [latest,collection]) {
@@ -146,8 +155,17 @@ try {
     assert.equal(sha(await download('download')),old[3].hash);
     assert.deepEqual(JSON.parse(await download('save')),JSON.parse(old[3].json));
   }
-  report.checks.push('rollback to P0 rejects v11 and collection, keeps v4');
-  site = p1;
+  if (fromP1) {
+    await click('library');
+    await click('collectionTab');
+    await page.setInputFiles('#libraryFile',{name:'collection.json',mimeType:'application/json',buffer:collection});
+    await page.waitForFunction(msg=>document.querySelector('#libraryStatus').textContent.includes(msg),labels.en.version);
+    assert.equal(await page.textContent('#entryCount'),'0');
+    await click('closeLibrary');
+    assert.deepEqual(JSON.parse(await download('save')),JSON.parse(old[3].json));
+  }
+  report.checks.push('rollback to '+prior+' rejects v12 and collection, keeps v4');
+  site = candidate;
   await visit();
   await load(latest);
   assert(assembled.equals(await download('download')));
@@ -162,9 +180,9 @@ try {
   assert(assembled.equals(await download('download')));
   assert(latest.equals(await download('save')));
   assert.deepEqual(report.errors,[]);
-  report.checks.push('P1 restored, clean session, local collection and v11 byte-identical');
+  report.checks.push('P2 restored, clean session, local collection and v12 byte-identical');
   await writeFile(resolve(folder,'verification.json'),JSON.stringify(report,null,2)+'\n');
-  console.log(engine,report.browser,report.checks.length,'checks',p0.size,p1.size,'files');
+  console.log(engine,report.browser,report.checks.length,'checks',previous.size,candidate.size,'files');
 } catch (error) {
   console.error(engine,report.checks,report.errors,report.requests.slice(-4),
     await page?.textContent('#fileNotice'),await page?.locator('#stepText').allTextContents());

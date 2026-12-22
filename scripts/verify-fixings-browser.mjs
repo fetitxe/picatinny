@@ -95,16 +95,16 @@ export async function verifyFixings({page,out,ready,blocked,field,has,save,load,
   await ready();
   await save('save','custom-points.json');
   const custom = await read('custom-points');
-  assert.equal(custom.blocks[0].items.at(-1).id,'u1');
-  assert(custom.blocks[0].items[1].removed);
-  assert.equal(custom.blocks[1].items[1].angle,90);
+  assert.equal(custom.rail.blocks[0].items.at(-1).id,'u1');
+  assert(custom.rail.blocks[0].items[1].removed);
+  assert.equal(custom.rail.blocks[1].items[1].angle,90);
   accept();
   await click('amps-regenerate');
   await ready();
   await save('save','regenerated.json');
   const regenerated = await read('regenerated');
-  assert.deepEqual(regenerated.blocks[0],(await read('mixed')).blocks[0]);
-  assert.deepEqual(regenerated.blocks[1],custom.blocks[1]);
+  assert.deepEqual(regenerated.rail.blocks[0],(await read('mixed')).rail.blocks[0]);
+  assert.deepEqual(regenerated.rail.blocks[1],custom.rail.blocks[1]);
   await field('ties-p1-x','18.9992');
   await field('ties-p1-y','19.2');
   await blocked();
@@ -115,7 +115,7 @@ export async function verifyFixings({page,out,ready,blocked,field,has,save,load,
   await save('save','failed-regeneration.json');
   assert.deepEqual(await read('reserved'),await read('failed-regeneration'));
   const forged = await read('mixed');
-  forged.blocks[0].items[0].id = 'p2';
+  forged.rail.blocks[0].items[0].id = 'p2';
   await page.setInputFiles('#file',{name:'bad.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(forged))});
   await page.locator('#fileNotice:not(.good)').filter({hasText:'units'}).waitFor();

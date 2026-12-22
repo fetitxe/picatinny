@@ -36,7 +36,8 @@
               {"$ref": "project-v8.schema.json"},
               {"$ref": "project-v9.schema.json"},
               {"$ref": "project-v10.schema.json"},
-              {"$ref": "project-v11.schema.json"}
+              {"$ref": "project-v11.schema.json"},
+              {"$ref": "project-v12.schema.json"}
             ]
           }
         }

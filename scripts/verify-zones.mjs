@@ -101,11 +101,11 @@ try {
   await click('addClamp');
   await ready();
   const before = await download('save'), p0 = await download('download');
-  await answer(()=>click('segmented'),false,labels.es.zoneConfirm);
-  assert(await page.isChecked('#continuous'));
-  same(before,await download('save'));
+  assert(await page.isHidden('#original'));
+  await click('duplicate');
+  await ready();
   const start = performance.now();
-  await answer(()=>click('segmented'),true,labels.es.zoneConfirm);
+  await click('segmented');
   await ready();
   report.zoneMs = performance.now()-start;
   await count(3);
@@ -120,7 +120,7 @@ try {
   await click('continuous');
   await ready();
   same(p0,await download('download'));
-  assert.equal(JSON.parse(await download('save')).zones.enabled,false);
+  assert.equal(JSON.parse(await download('save')).clamp.zones.enabled,false);
   await answer(()=>click('zoneClear'),false);
   await answer(()=>click('zoneClear'),true);
   await ready();
@@ -128,7 +128,7 @@ try {
   await click('original');
   await ready();
   same(p0,await download('download'));
-  report.tests.push('cancel, offset mount, toggle, clear and original ZIP');
+  report.tests.push('explicit copy, offset mount, toggle, clear and original ZIP');
 
   const base = {...defaultClamp(),adjustment:null,zones:defaultZones()};
   const open = async clamp=>{
@@ -175,7 +175,9 @@ try {
   same(draft,await download('save'));
   await answer(()=>click('zoneReset'),true);
   await locked('zoneFootprint',1);
-  assert.deepEqual(JSON.parse(await download('save')).definition,JSON.parse(draft).definition);
+  const reset = JSON.parse(await download('save'));
+  assert.deepEqual(reset.clamp.blocks,JSON.parse(draft).clamp.blocks);
+  assert.equal(reset.clamp.zones.centers,null);
   await page.locator('#errors button').first().click();
   await field('obj-holes-p1-x','6');
   await ready();
@@ -184,7 +186,7 @@ try {
   await answer(()=>click('obj-holes-regenerate'),true);
   await ready();
   const edited = JSON.parse(await download('save'));
-  assert.deepEqual(edited.zones.centers,['-6','5.9']);
+  assert.deepEqual(edited.clamp.zones.centers,['-6','5.9']);
   await click('continuous');
   await locked('closureReserve',2);
   const inactive = await download('save');
@@ -210,7 +212,7 @@ try {
   await files(pair,'six_');
   await download('download','picatinny_clamp_mm.zip','six.zip');
   const six = await download('save','picatinny_clamp_mm.json','six.json');
-  assert.equal(JSON.parse(six).zones.count,6);
+  assert.equal(JSON.parse(six).clamp.zones.count,6);
   report.tests.push('holes in a pad, six zones and asymmetry');
 
   const high = {...base,clampLength:'80',clampWidth:'80',clampHeight:'22.9'};
@@ -268,7 +270,7 @@ try {
   for (const scope of ['assembly','aux']) {
     await choice('libraryScope',scope);
     const label = await text('entryList');
-    for (const key of [labels.es.segmented,labels.es.tripartite,labels.es.tubeBand,'v10']) assert(label.includes(key),label);
+    for (const key of [labels.es.segmented,labels.es.tripartite,labels.es.tubeBand,'v12']) assert(label.includes(key),label);
   }
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
@@ -276,10 +278,10 @@ try {
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:12}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:13}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
-  report.tests.push('v10 nested library, filtering and unknown version');
+  report.tests.push('v12 flat library, filtering and unknown version');
 
   await tab('clamp');
   await choice('lang','en');
@@ -313,7 +315,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(full,await download('download'));
-    report.tests.push('v10 WebGL interruption and recovery');
+    report.tests.push('v12 WebGL interruption and recovery');
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('#viewport canvas')));
   assert.equal(page.url(),url);

@@ -49,7 +49,18 @@ function bounded(text) {
 }
 
 function encode(entries) {
-  return bounded(JSON.stringify({...header,entries})+'\n');
+  const json = JSON.stringify({...header,entries});
+  const bytes = encoder.encode(json).length;
+  if (bytes<=libraryLimits.bytes) return bytes===libraryLimits.bytes ? json : json+'\n';
+  // A collection that fit on input may grow during conversion. Point to the
+  // first entry crossing the budget, without committing any part of the list.
+  let used = encoder.encode(JSON.stringify({...header,entries:[]})).length;
+  const error = new Error('librarySize');
+  for (const [i,entry] of entries.entries()) {
+    used += (i?1:0)+encoder.encode(JSON.stringify(entry)).length;
+    if (used>libraryLimits.bytes) { error.entry=i+1; break; }
+  }
+  throw error;
 }
 
 export function serializeLibrary(entries) {
@@ -75,23 +86,13 @@ export async function readLibrary(file) {
   return parseLibrary(text);
 }
 
-// Unwrap only the documented layers, after the corresponding reader has
-// validated the file. A tube can in turn contain pockets, lugs and stops.
-export function features(project) {
-  const grip = project.schema===11 ? project.definition : project;
-  const layout = grip.schema===10 ? grip.definition : grip;
-  const support = layout.schema===9 ? layout.definition : layout;
-  return {base:support.definition??support,tube:support.tube,tripart:layout.tripart,zones:grip.zones,control:project.control};
-}
-
 export function supportType(project) {
-  const {base:definition} = features(project);
-  const {rail,clamp} = definition.support ?? definition;
+  const {rail,clamp} = project;
   return clamp ? (rail?'assembly':'clamp') : 'rail';
 }
 
 export function matchesEntry({project,title,tags},term,scope) {
-  const type = scope==='aux' && features(project).base.auxiliaries ? 'aux' : supportType(project);
+  const type = scope==='aux' && project.auxiliaries ? 'aux' : supportType(project);
   const query = lower(term.trim());
   return (!scope || scope===type) && [title,...tags].some(text=>lower(text).includes(query));
 }

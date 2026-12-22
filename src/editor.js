@@ -19,7 +19,6 @@ import { serializeDesign, readDesign, canSaveDesign, newDesign, duplicateDesign,
 import { drawLayout } from './diagram.js';
 import { metrics } from './metrics.js';
 import { sides, withStop } from './auxiliary.js';
-import { hasFaces } from './face-catalog.js';
 import { defaultLugs } from './lugs.js';
 import { lugEditor } from './lug-editor.js';
 import { tubeEditor } from './tube-editor.js';
@@ -52,7 +51,7 @@ el('ends').innerHTML = sides.map(k =>
   ['Length','Rise'].flatMap(suffix => sides.map(k=>measure(k+suffix))).join('');
 el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(measure).join('');
 const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
-const presentTube = tubeEditor({current:()=>design.rail,update:updateSupport,startCopy,t,fmt,displayed,measure});
+const presentTube = tubeEditor({current:()=>design.rail,update:updateSupport,t,fmt,displayed,measure});
 const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
 const step = stepPanel({t,parts,download,current:()=>({design,plan:resolution.inventory,
   ok:!unavailable && result.status==='ready' && result.mode===design && runner.current()===result})});
@@ -60,7 +59,7 @@ const inspection = inspectionTools({viewer:()=>viewer,t,format:n=>fmt(n,4),showA
 const library = libraryDialog({t,download,open:openProject,current:()=>design,onShow:()=>{ fileRequest++; }});
 const changeRail = (rail,edited=true,delay=0)=>update({...design,rail},edited,delay);
 const lugs = lugEditor({current:()=>design.rail,length:()=>resolution.plan.length,update:updateSupport,t,displayed});
-const fixings = fixingEditor({ startCopy,project:()=>design,current:()=>design.rail,update:changeRail,t,fmt,displayed,
+const fixings = fixingEditor({ project:()=>design,current:()=>design.rail,update:changeRail,t,fmt,displayed,
   resetExample:example=>{
     if (!dirty || confirm(t('discard'))) {
       fixings.reset();
@@ -71,8 +70,8 @@ const fixings = fixingEditor({ startCopy,project:()=>design,current:()=>design.r
 });
 
 const changeClamp = (clamp,edited=true,delay=0)=>update({...design,clamp},edited,delay);
-const zones = zoneEditor({current:()=>design.clamp,update:changeClamp,startCopy,t,fmt,displayed,measure});
-const objectFixings = fixingEditor({ startCopy,project:()=>design,current:()=>design.clamp,update:changeClamp,t,fmt,displayed,prefix:'obj-' });
+const zones = zoneEditor({current:()=>design.clamp,update:changeClamp,t,fmt,displayed,measure});
+const objectFixings = fixingEditor({ project:()=>design,current:()=>design.clamp,update:changeClamp,t,fmt,displayed,prefix:'obj-' });
 
 function presentRail() {
   const draft = design.rail;
@@ -132,19 +131,10 @@ el('tripartite').onchange = ()=>{
     el('split').focus();
     return;
   }
-  if (!design.clamp.tripart && !startCopy('tripart')) {
-    el('bipartite').checked = true;
-    el('bipartite').focus();
-    return;
-  }
   changeClamp(switchLayout(design.clamp,true));
 };
 el('control').onchange = e=>{
   const key = e.target.value;
-  if (key!=='standard' && !design.clamp.control && !startCopy('control')) {
-    e.target.value = 'standard';
-    return;
-  }
   changeClamp(selectControl(design.clamp,key));
 };
 function travel() {
@@ -223,16 +213,8 @@ el('stopOptions').innerHTML = sides.map(side=>{
   return '<section><h3 data-text="'+id+'"></h3><button id="'+id+'" aria-describedby="'+id+
     '_info"></button><p class="hint" id="'+id+'_info"></p></section>';
 }).join('');
-function startCopy(key) {
-  if (design.clamp?.control || (key!=='control' &&
-    (design.clamp?.zones || (design.clamp?.tripart && key!=='zone')))) return true;
-  if (!confirm(t(key+(original?'CopyConfirm':'Confirm')))) return false;
-  if (!original) original = {design,dirty,context};
-  return true;
-}
 for (const side of sides) el('stop_'+side).onclick = ()=>{
   const add = !resolution.auxiliaries.some(p=>p.side===side);
-  if (add && !design.auxiliaries && !design.rail.lugs && !design.rail.tube && !hasFaces(design) && !startCopy('aux')) return;
   update(withStop(design,side,add));
 };
 function presentStops() {
@@ -497,7 +479,7 @@ for (const key of sides) el(key).onchange = e=>updateSupport({...design.rail,[ke
 for (const radio of document.querySelectorAll('[name=base]')) radio.onchange = ()=>{
   const base = radio.value;
   const first = base==='lugs' && !design.rail.lugs;
-  if (!lugs.canHide() || (first && !design.rail.tube && !hasFaces(design) && !startCopy('lug'))) {
+  if (!lugs.canHide()) {
     document.querySelector('[name=base][value="'+design.rail.base+'"]').checked = true;
     return;
   }

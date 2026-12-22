@@ -110,9 +110,9 @@ full = ["rail", "tube_bridge", *ids, "stop_left", "stop_right"]
 for engine in sys.argv[1:] or ["chrome"]:
     folder = root / engine
     project = json.loads((folder/"picatinny_assembly_mm.json").read_bytes())
-    require(project["schema"] == 11 and project["control"] == "cam", "control")
-    require(project["definition"]["definition"]["tripart"]["active"], "architecture")
-    require(project["definition"]["zones"] == dict(enabled=True, count=3, span="14", centers=None), "zones")
+    require(project["schema"] == 12 and project["clamp"]["control"] == "cam", "control")
+    require(project["clamp"]["tripart"]["active"], "architecture")
+    require(project["clamp"]["zones"] == dict(enabled=True, count=3, span="14", centers=None), "zones")
     for item in ["knob", "cam"]:
         for i, (half, bolt) in enumerate([(18, 40), (22, 45), (26, 50), (34, 60)]):
             tip = 9.3 if i == 0 else (9.5 if item == "knob" else 9.7)

@@ -1,100 +1,62 @@
 {
   "product": "alpha-tactical.picatinny",
-  "schema": 11,
+  "schema": 12,
   "reference": "mil-std-1913-1995-cn1-1999",
-  "rules": "controls-1",
+  "rules": "project-1",
   "catalog": "civil-9",
   "unit": "mm",
-  "definition": {
-    "product": "alpha-tactical.picatinny",
-    "schema": 10,
-    "reference": "mil-std-1913-1995-cn1-1999",
-    "rules": "zones-1",
-    "catalog": "civil-8",
-    "unit": "mm",
-    "definition": {
-      "product": "alpha-tactical.picatinny",
-      "schema": 9,
-      "reference": "mil-std-1913-1995-cn1-1999",
-      "rules": "tripart-1",
-      "catalog": "civil-7",
-      "unit": "mm",
-      "definition": {
-        "product": "alpha-tactical.picatinny",
-        "schema": 8,
-        "reference": "mil-std-1913-1995-cn1-1999",
-        "rules": "tube-1",
-        "catalog": "civil-6",
-        "unit": "mm",
-        "definition": {
-          "product": "alpha-tactical.picatinny",
-          "schema": 5,
-          "reference": "mil-std-1913-1995-cn1-1999",
-          "rules": "auxiliaries-1",
-          "catalog": "civil-3",
-          "unit": "mm",
-          "support": {
-            "product": "alpha-tactical.picatinny",
-            "schema": 4,
-            "reference": "mil-std-1913-1995-cn1-1999",
-            "rules": "supports-1",
-            "catalog": "civil-2",
-            "unit": "mm",
-            "rail": {
-              "driver": "count",
-              "value": "12",
-              "left": "none",
-              "leftLength": "5",
-              "leftRise": "2",
-              "right": "none",
-              "rightLength": "5",
-              "rightRise": "2",
-              "base": "expanded",
-              "thickness": "3",
-              "width": "64",
-              "independent": false,
-              "negative": "5.1641",
-              "positive": "5.1641",
-              "adjustment": null
-            },
-            "clamp": {
-              "clampLength": "60",
-              "clampWidth": "36",
-              "clampHeight": "18",
-              "split": "0",
-              "adjustment": null
-            }
-          },
-          "auxiliaries": [
-            {
-              "kind": "stop",
-              "side": "left"
-            },
-            {
-              "kind": "stop",
-              "side": "right"
-            }
-          ]
-        },
-        "tube": {
-          "enabled": true,
-          "diameter": "25",
-          "chord": "15.6718",
-          "band": true,
-          "x": "-22"
-        }
-      },
-      "tripart": {
-        "active": true,
-        "pending": []
-      }
-    },
+  "rail": {
+    "driver": "count",
+    "value": "12",
+    "left": "none",
+    "leftLength": "5",
+    "leftRise": "2",
+    "right": "none",
+    "rightLength": "5",
+    "rightRise": "2",
+    "base": "expanded",
+    "thickness": "3",
+    "width": "64",
+    "independent": false,
+    "negative": "5.1641",
+    "positive": "5.1641",
+    "finish": "auto",
+    "adjustment": null,
+    "tube": {
+      "enabled": true,
+      "diameter": "25",
+      "chord": "15.6718",
+      "band": true,
+      "x": "-22"
+    }
+  },
+  "clamp": {
+    "clampLength": "60",
+    "clampWidth": "36",
+    "clampHeight": "18",
+    "split": "0",
+    "finish": "auto",
+    "adjustment": null,
     "zones": {
       "enabled": true,
       "count": 3,
       "span": "14",
       "centers": null
-    }
+    },
+    "tripart": {
+      "active": true,
+      "pending": []
+    },
+    "control": "cam"
   },
-  "control": "cam"
+  "auxiliaries": [
+    {
+      "kind": "stop",
+      "side": "left"
+    },
+    {
+      "kind": "stop",
+      "side": "right"
+    }
+  ]
 }

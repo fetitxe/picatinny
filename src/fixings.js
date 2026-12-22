@@ -7,9 +7,9 @@ import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
 import { zoneConflict } from './zones.js';
 import { controlCut } from './controls.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
-import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
+import { createBlock, requested, active, pattern, rotates, maxItems } from './fixing-catalog.js';
 
-import { adjustment, corners, currentSupport, isClamp, footprint, dimensions, hasFinish,
+import { adjustment, corners, footprint, dimensions, hasFinish,
   protectedY, closureBand, closureZ, headPocket, reserve, short, surface } from './operations.js';
 export { protectedY };
 
@@ -250,7 +250,6 @@ export function switchLayout(draft,active) {
 }
 
 export function addBlock(draft,kind) {
-  if (!isFace(kind) && (isClamp(draft) || !classicKinds.includes(kind))) draft = currentSupport(draft);
   const blocks = draft.blocks || [];
   if (blocks.some(b=>b.kind===kind)) throw new Error('invalidFile');
   return { ...draft,blocks:[...blocks,generate(surface(draft),createBlock(kind),blocks)] };

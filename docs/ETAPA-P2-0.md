@@ -241,4 +241,4 @@ node experiments/p2-0/file-transport.mjs
 
 Para las pruebas heredadas, seguir los bloques de barridos y navegadores de P1.12 hasta los lectores Python. Ejecutar los perfiles `limited` y `oom` y los dos lectores STEP de P1.11, con la matriz recién generada. Repetir [la distribución](DISTRIBUCION-OCCT.md) con finales de línea LF y la variable de telemetría vacía. La secuencia de comandos y las huellas de laboratorio figuran en el [registro de P2-A](../experiments/p2-0/README.md).
 
-**Siguiente decisión propuesta.** Autorizar P2.1a para convertir todos los diseños al único esquema vigente. Antes de habilitar los nuevos cortes se presentarán las convenciones geométricas de cada entrega. El perfil exterior suavizado del tope, la primera perforación de eje, el segundo cierre, los insertos y los aligeramientos siguen pendientes de implementación y aceptación específica.
+**Cierre posterior al estudio.** El responsable cerró P2.0, aprobó las propuestas revisadas del §3 para P2.1c y P2.1e y autorizó [P2.1a](ETAPA-P2-1a.md). Las dos ampliaciones geométricas se ejecutarán y verificarán en sus etapas.

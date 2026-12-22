@@ -25,7 +25,7 @@ export const fixingLabels = {
     fixGuide:'Prueba el ejemplo de 50 mm. Los pasantes y AMPS usan el mismo catálogo de agujeros de paso medio. La métrica determina el diámetro y la reserva circular de una cabeza cilíndrica. AMPS solo aporta las distancias entre centros. Comprueba la tornillería y la contraparte por separado.',
     manualGuide:'Editar centros permite mover, retirar y recuperar puntos. Ajusta la cantidad del bloque para que coincida con los puntos activos. AMPS pide cuatro. Para empezar de nuevo en un solo bloque, pulsa Regenerar y confirma. Si faltase sitio, el bloque quedará intacto.',
     reserveGuide:'Se comprueba la separación geométrica con el perfil, los bordes y las demás reservas. Los pasos de brida solo representan el paso de la cinta. Revisa el recorrido, el acceso, las holguras y el ajuste físico.',
-    exampleFix:'Descargar ejemplo de AMPS y bridas',schemaFix:'Descargar el esquema JSON v2',
+    exampleFix:'Descargar ejemplo de AMPS y bridas',
   },
   en: {
     amps:'AMPS', holes:'Through holes', ties:'Cable ties', sample:'Try AMPS and cable ties on a 50 mm base',
@@ -53,6 +53,6 @@ export const fixingLabels = {
     fixGuide:'Try the 50 mm example. Both through holes and AMPS use the same medium clearance catalog. Thread size determines the diameter and circular space reserved for a socket head. AMPS only supplies center distances. Check the hardware and mating part separately.',
     manualGuide:'Use Edit centers to move, remove or restore points. Match the group quantity to the active points. AMPS calls for four. To start over in one group, select Regenerate and confirm. If space is insufficient, the group stays intact.',
     reserveGuide:'Geometry checks include the profile, edges and other reserved spaces. Cable tie openings only represent space for the strap. Check routing, access, clearances and physical fit.',
-    exampleFix:'Download AMPS and cable tie example',schemaFix:'Download JSON schema v2',
+    exampleFix:'Download AMPS and cable tie example',
   },
 };

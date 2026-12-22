@@ -1,38 +1,23 @@
 {
   "product": "alpha-tactical.picatinny",
-  "schema": 11,
+  "schema": 12,
   "reference": "mil-std-1913-1995-cn1-1999",
-  "rules": "controls-1",
+  "rules": "project-1",
   "catalog": "civil-9",
   "unit": "mm",
-  "definition": {
-    "product": "alpha-tactical.picatinny",
-    "schema": 10,
-    "reference": "mil-std-1913-1995-cn1-1999",
-    "rules": "zones-1",
-    "catalog": "civil-8",
-    "unit": "mm",
-    "definition": {
-      "product": "alpha-tactical.picatinny",
-      "schema": 4,
-      "reference": "mil-std-1913-1995-cn1-1999",
-      "rules": "supports-1",
-      "catalog": "civil-2",
-      "unit": "mm",
-      "clamp": {
-        "clampLength": "44",
-        "clampWidth": "40",
-        "clampHeight": "18",
-        "split": "0",
-        "adjustment": null
-      }
-    },
+  "clamp": {
+    "clampLength": "44",
+    "clampWidth": "40",
+    "clampHeight": "18",
+    "split": "0",
+    "finish": "auto",
+    "adjustment": null,
     "zones": {
       "enabled": true,
       "count": 2,
       "span": "16",
       "centers": null
-    }
-  },
-  "control": "knob"
+    },
+    "control": "knob"
+  }
 }

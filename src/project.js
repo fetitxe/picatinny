@@ -1,13 +1,13 @@
 import validate from './generated/validate1.js';
 import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
-import validateCurrent from './generated/validate4.js';
+import validateProject from './generated/validate12.js';
+import validateV4 from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
 import validateZones from './generated/validateZones.js';
 import { consistentTargets } from './tripart.js';
 import validateFaces from './generated/validateFaces.js';
-import { hasFaces, isFace } from './face-catalog.js';
 import { hasFinish, currentSupport } from './operations.js';
 import { defaultClamp } from './assembly.js';
 import { validRequests } from './auxiliary.js';
@@ -22,7 +22,8 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
-const latest = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
+const current = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
+const withFinish = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
 const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
 const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
 const withTube = { ...header,schema:8,rules:'tube-1',catalog:'civil-6' };
@@ -72,31 +73,25 @@ function canonical(blocks) {
     items:b.items.map(i=>({...i,x:decimal(i.x),y:decimal(i.y)})),
   }));
 }
-function definition({blocks,...rail}) {
-  const body = normalize(rail);
-  if (!blocks) {
-    const data = { ...header,rail:body };
-    return validate(data) ? data : null;
-  }
-  const data = { ...withFixings,rail:body,blocks:canonical(blocks) };
-  return validateBlocks(data) && consistent(data.blocks) ? data : null;
-}
 // Use the reader's UTF-8 limit for both save eligibility and the actual bytes.
 function printable(data) {
   if (!data) return null;
   const encoder = new TextEncoder();
   const text = JSON.stringify(data,null,2)+'\n';
   if (encoder.encode(text).length<=byteLimit) return text;
-  if (![7,8,9,10,11].includes(data.schema)) return null;
-  const compact = JSON.stringify(data)+'\n';
+  const compact = JSON.stringify(data);
   return encoder.encode(compact).length<=byteLimit ? compact : null;
 }
-export const canSerialize = draft => printable(definition(draft))!==null;
-
-export function serialize(draft) {
-  const text = printable(definition(draft));
-  if (!text) throw new Error('incomplete');
-  return text;
+// The rail-only helpers use exactly the same writer and reject discarded components.
+export const canSerialize = rail=>canSaveDesign({rail});
+export const serialize = rail=>serializeDesign({rail});
+export function parseProject(text) {
+  const design = parseDesign(text);
+  if (!design.rail || design.clamp || design.auxiliaries) throw new Error('invalidFile');
+  return design.rail;
+}
+export async function readProject(file) {
+  return parseProject(await fileText(file));
 }
 
 function decode(text) {
@@ -118,33 +113,24 @@ function readRail(file) {
   return {...normalize(file.rail),blocks:canonical(file.blocks)};
 }
 
-export const parseProject = text=>readRail(decode(text));
-export async function readProject(file) {
-  if (file.size > byteLimit) throw new Error('tooLarge');
-  return parseProject(await file.text());
-}
-
 function normalizeClamp(clamp) {
   return Object.fromEntries(Object.entries(clamp).map(([k,v])=>[k,decimal(v)]));
 }
-function currentFile({rail,clamp}) {
-  const file = {...latest};
-  for (const [part,draft] of Object.entries({rail,clamp})) {
+// V4 allowed mixed supports but only a finished component could carry the
+// extended catalogue. Check the original contract before flattening it.
+function readV4(file) {
+  if (['reference','rules','catalog'].some(k=>file[k]!==withFinish[k])) throw new Error('version');
+  if (!validateV4(file) || ![file.rail,file.clamp].some(d=>d && hasFinish(d))) throw new Error('invalidFile');
+  const design = {};
+  for (const part of ['rail','clamp']) {
+    const draft = file[part];
     if (!draft) continue;
     const {blocks,adjustment,...body} = draft;
-    const data = part==='rail' ? normalize(body) : normalizeClamp(body);
-    if (!data) return null;
-    if (hasFinish(draft)) {
-      if (adjustment!==null && decimal(adjustment)===null) return null;
-      data.adjustment = adjustment===null?null:decimal(adjustment);
-    } else if (blocks && (part==='clamp'||blocks.some(b=>!classicKinds.includes(b.kind)))) return null;
-    if (blocks) {
-      data.blocks = canonical(blocks);
-      if (!consistent(data.blocks)) return null;
-    }
-    file[part] = data;
+    if (blocks && (!consistent(blocks) || (!hasFinish(draft) &&
+        (part==='clamp'||blocks.some(b=>!classicKinds.includes(b.kind)))))) throw new Error('invalidFile');
+    design[part] = {...body,...(hasFinish(draft)?{adjustment}:{}),...(blocks?{blocks}:{})};
   }
-  return validateCurrent(file)?file:null;
+  return design;
 }
 function lugDefinition(lugs,reading=false) {
   if (!validLugs(lugs)) return null;
@@ -160,26 +146,6 @@ function lugDefinition(lugs,reading=false) {
   return result;
 }
 
-// Store only the added groups, including their original indices. Order matters
-// when recalculating automatic layouts. The underlying v1–v4 rules stay intact.
-function faceFile(design) {
-  const body = {...design}, faces = {};
-  for (const part of ['rail','clamp']) {
-    if (!body[part]?.blocks?.some(b=>isFace(b.kind))) continue;
-    const {blocks,...rest} = body[part];
-    const kept = blocks.filter(b=>!isFace(b.kind));
-    body[part] = kept.length ? {...rest,blocks:kept} : rest;
-    const groups = blocks.flatMap((b,index)=>isFace(b.kind)?[{index,...b}]:[]);
-    if (groups.some(g=>!Array.isArray(g.items)) || !consistent(groups)) return null;
-    faces[part] = canonical(groups);
-  }
-  if (!validateFaces(faces)) return null;
-  const file = designFile(body);
-  if (!file) return null;
-  const {support=file,active,lugs,auxiliaries} = file;
-  return {...withFaces,support,...(lugs?{active,lugs}:{}),...(auxiliaries?{auxiliaries}:{}),faces};
-}
-
 function readFaces(file) {
   if (['reference','rules','catalog'].some(k=>file[k]!==withFaces[k])) throw new Error('version');
   const {support,active,lugs,auxiliaries,faces,...meta} = file;
@@ -189,7 +155,7 @@ function readFaces(file) {
   const aux = auxiliaries===undefined?{}:{auxiliaries};
   const original = lugs!==undefined ? {...withLugs,support,lugs,active,...aux} :
     auxiliaries!==undefined ? {...withAux,support,...aux} : support;
-  const design = parseDesign(JSON.stringify(original));
+  const design = readLegacy(original);
   for (const [part,groups] of Object.entries(faces)) {
     if (!design[part] || !consistent(groups)) throw new Error('invalidFile');
     const blocks = design[part].blocks??[];
@@ -214,7 +180,7 @@ function readTube(file) {
   if (['reference','rules','catalog'].some(k=>meta[k]!==withTube[k])) throw new Error('version');
   if (Object.keys(meta).length!==Object.keys(withTube).length || meta.unit!=='mm' ||
       ![1,2,3,4,5,6,7].includes(definition?.schema) || !validateTube(tube)) throw new Error('invalidFile');
-  const body = parseDesign(JSON.stringify(definition));
+  const body = readLegacy(definition);
   if (!body.rail) throw new Error('invalidFile');
   return {...body,rail:{...body.rail,tube:tubeDefinition(tube)}};
 }
@@ -226,77 +192,98 @@ function zoneDefinition(row) {
   return validateZones(clean)?clean:null;
 }
 
-function designFile(design) {
-  if (design.clamp && Object.hasOwn(design.clamp,'control')) {
-    const {control,...clamp} = design.clamp;
-    const definition = designFile({...design,clamp});
-    return validControl(control) && definition ? {...withControl,definition,control} : null;
+// Finish is independent of the numerical correction. Preserve the historical
+// editing model for a plain component with no custom correction.
+function unpack(file) {
+  const design = {};
+  for (const part of ['rail','clamp']) {
+    if (!file[part]) continue;
+    const {finish,adjustment,...draft} = file[part];
+    if (finish==='auto') draft.adjustment = adjustment;
+    else if (adjustment!==null) Object.assign(draft,{finish,adjustment});
+    design[part] = draft;
   }
-  if (design.clamp && Object.hasOwn(design.clamp,'zones')) {
-    const {zones,...clamp} = design.clamp;
-    const clean = zoneDefinition(zones);
-    const definition = designFile({...design,clamp});
-    return clean && definition ? {...withZones,definition,zones:clean} : null;
-  }
-  if (design.clamp && Object.hasOwn(design.clamp,'tripart')) {
-    const {tripart,...clamp} = design.clamp;
-    if (!validateTripart(tripart) || !consistentTargets(clamp,tripart)) return null;
-    const definition = designFile({...design,clamp});
-    return definition ? {...withTripart,definition,tripart} : null;
-  }
-  if (design.rail && Object.hasOwn(design.rail,'tube')) {
-    const {tube,...rail} = design.rail;
-    if (!tube) return null;
-    const clean = tubeDefinition(tube);
-    const definition = designFile({...design,rail});
-    return clean && definition ? {...withTube,definition,tube:clean} : null;
-  }
-  if (hasFaces(design)) return faceFile(design);
-  if (design.rail && Object.hasOwn(design.rail,'lugs')) {
-    const {rail,auxiliaries,...rest} = design;
-    const {lugs,base,...body} = rail;
-    const rows = lugDefinition(lugs), active = base==='lugs';
-    const hasAux = Object.hasOwn(design,'auxiliaries');
-    if (!rows || (hasAux && !validRequests(auxiliaries))) return null;
-    // Keep the underlying rail rules, including the absence of a v4 finish.
-    const support = designFile({...rest,rail:{...body,base:active?'minimal':base}});
-    return support ? {...withLugs,support,active,lugs:rows,...(hasAux?{auxiliaries}:{})} : null;
-  }
-  if (Object.hasOwn(design,'auxiliaries')) {
-    const {auxiliaries,...rest} = design;
-    if (!validRequests(auxiliaries)) return null;
-    const support = designFile(rest);
-    return support ? {...withAux,support,auxiliaries} : null;
-  }
-  // Future fields must not be silently stripped by the v1–v4 writers.
-  if (Object.keys(design).some(k=>k!=='rail' && k!=='clamp')) return null;
-  const {rail,clamp} = design;
-  if (clamp && !hasFinish(clamp) && Object.hasOwn(clamp,'blocks')) return null;
-  if ([rail,clamp].some(d=>d && hasFinish(d))) return currentFile({rail,clamp});
-  if (!clamp) return rail ? definition(rail) : null;
-  const data = {...assembly,clamp:normalizeClamp(clamp)};
-  if (rail) {
-    const saved = definition(rail);
-    if (!saved) return null;
-    data.rail = saved.rail;
-    if (saved.blocks) data.blocks = saved.blocks;
-  }
-  return validateAssembly(data) ? data : null;
+  if (file.auxiliaries) design.auxiliaries = file.auxiliaries;
+  return design;
 }
+
+function validProject(file) {
+  if (!validateProject(file)) return false;
+  const {rail,clamp,auxiliaries} = file;
+  return (!auxiliaries || validRequests(auxiliaries)) &&
+    (!clamp?.tripart || consistentTargets(clamp,clamp.tripart)) &&
+    [rail,clamp].every(d=>!d?.blocks || consistent(d.blocks));
+}
+
+function component(part,draft) {
+  const {blocks,adjustment,finish,lugs,tube,zones,tripart,control,...body} = draft;
+  const data = part==='rail' ? normalize(body) : normalizeClamp(body);
+  if (!data) return null;
+  data.finish = Object.hasOwn(draft,'finish') ? finish : hasFinish(draft)?'auto':'plain';
+  data.adjustment = adjustment==null ? null : decimal(adjustment);
+  if (adjustment!=null && data.adjustment===null) return null;
+  if (Object.hasOwn(draft,'blocks')) data.blocks = canonical(blocks);
+  if (Object.hasOwn(draft,'lugs')) data.lugs = lugDefinition(lugs);
+  if (Object.hasOwn(draft,'tube')) data.tube = tubeDefinition(tube);
+  if (Object.hasOwn(draft,'zones')) data.zones = zoneDefinition(zones);
+  if (Object.hasOwn(draft,'tripart')) data.tripart = tripart;
+  if (Object.hasOwn(draft,'control')) data.control = control;
+  return data;
+}
+
+function designFile(design) {
+  try {
+    if (!design || Object.keys(design).some(k=>!['rail','clamp','auxiliaries'].includes(k))) return null;
+    const file = {...current};
+    for (const part of ['rail','clamp']) {
+      if (!Object.hasOwn(design,part)) continue;
+      const draft = design[part];
+      if (!draft || Object.values(draft).includes(undefined)) return null;
+      file[part] = component(part,draft);
+    }
+    if (Object.hasOwn(design,'auxiliaries')) {
+      if (!validRequests(design.auxiliaries)) return null;
+      file.auxiliaries = design.auxiliaries;
+    }
+    return validProject(file)?file:null;
+  } catch (error) {
+    if (error instanceof TypeError) return null;
+    throw error;
+  }
+}
+
 export const canSaveDesign = design=>printable(designFile(design))!==null;
 export function serializeDesign(design) {
   const text = printable(designFile(design));
   if (!text) throw new Error('incomplete');
   return text;
 }
+
 export function parseDesign(text) {
   const file = decode(text);
+  let design;
+  if (file.schema===current.schema) {
+    if (['reference','rules','catalog'].some(k=>file[k]!==current[k])) throw new Error('version');
+    if (!validProject(file)) throw new Error('invalidFile');
+    design = unpack(file);
+  } else design = readLegacy(file);
+  // Validate exactly what the editor can save before replacing any state.
+  const converted = designFile(design);
+  if (!converted) throw new Error('invalidFile');
+  if (!printable(converted)) throw new Error('tooLarge');
+  return unpack(converted);
+}
+
+// Older headers are accepted only on input. Every wrapper checks the allowed
+// inner version before descending, including the product of the nested file.
+function readLegacy(file) {
+  if (file?.product!==header.product) throw new Error('foreign');
   if (file.schema===11) {
     const {definition,control,...meta} = file;
     if (['reference','rules','catalog'].some(k=>meta[k]!==withControl[k])) throw new Error('version');
     if (Object.keys(meta).length!==Object.keys(withControl).length || meta.unit!=='mm' ||
         ![3,4,5,6,7,8,9,10].includes(definition?.schema) || !validControl(control)) throw new Error('invalidFile');
-    const body = parseDesign(JSON.stringify(definition));
+    const body = readLegacy(definition);
     if (!body.clamp) throw new Error('invalidFile');
     return {...body,clamp:{...body.clamp,control}};
   }
@@ -305,7 +292,7 @@ export function parseDesign(text) {
     if (['reference','rules','catalog'].some(k=>meta[k]!==withZones[k])) throw new Error('version');
     if (Object.keys(meta).length!==Object.keys(withZones).length || meta.unit!=='mm' ||
         ![3,4,5,6,7,8,9].includes(definition?.schema) || !validateZones(zones)) throw new Error('invalidFile');
-    const body = parseDesign(JSON.stringify(definition));
+    const body = readLegacy(definition);
     if (!body.clamp) throw new Error('invalidFile');
     return {...body,clamp:{...body.clamp,zones:zoneDefinition(zones)}};
   }
@@ -314,7 +301,7 @@ export function parseDesign(text) {
     if (['reference','rules','catalog'].some(k=>meta[k]!==withTripart[k])) throw new Error('version');
     if (Object.keys(meta).length!==Object.keys(withTripart).length || meta.unit!=='mm' ||
         ![3,4,5,6,7,8].includes(definition?.schema) || !validateTripart(tripart)) throw new Error('invalidFile');
-    const body = parseDesign(JSON.stringify(definition));
+    const body = readLegacy(definition);
     if (!body.clamp || !consistentTargets(body.clamp,tripart)) throw new Error('invalidFile');
     return {...body,clamp:{...body.clamp,tripart}};
   }
@@ -328,7 +315,7 @@ export function parseDesign(text) {
         typeof active!=='boolean' || !rows || ![1,2,3,4].includes(support?.schema) || !support.rail ||
         (active && support.rail.base!=='minimal') || (auxiliaries!==undefined && !validRequests(auxiliaries)))
       throw new Error('invalidFile');
-    const design = parseDesign(JSON.stringify(support));
+    const design = readLegacy(support);
     return {...design,rail:{...design.rail,base:active?'lugs':design.rail.base,lugs:rows},
       ...(auxiliaries?{auxiliaries}:{})};
   }
@@ -337,16 +324,9 @@ export function parseDesign(text) {
     const {support,auxiliaries,...meta} = file;
     if (Object.keys(meta).length!==Object.keys(withAux).length || meta.unit!==withAux.unit ||
         ![1,2,3,4].includes(support?.schema) || !validRequests(auxiliaries)) throw new Error('invalidFile');
-    return {...parseDesign(JSON.stringify(support)),auxiliaries};
+    return {...readLegacy(support),auxiliaries};
   }
-  if (file.schema===4) {
-    if (['reference','rules','catalog'].some(k=>file[k]!==latest[k])) throw new Error('version');
-    if (!validateCurrent(file)) throw new Error('invalidFile');
-    const normalized = currentFile(file);
-    if (!normalized || ![file.rail,file.clamp].some(d=>d && hasFinish(d))) throw new Error('invalidFile');
-    const {rail,clamp} = normalized;
-    return {...(rail?{rail}:{}),...(clamp?{clamp}:{})};
-  }
+  if (file.schema===4) return readV4(file);
   if (file.schema!==3) return {rail:readRail(file)};
   if (['reference','rules','catalog'].some(k=>file[k]!==assembly[k])) throw new Error('version');
   if (!validateAssembly(file) || (file.blocks && !consistent(file.blocks))) throw new Error('invalidFile');
@@ -357,7 +337,12 @@ export function parseDesign(text) {
   }
   return design;
 }
-export async function readDesign(file) {
+async function fileText(file) {
   if (file.size>byteLimit) throw new Error('tooLarge');
-  return parseDesign(await file.text());
+  const bytes = await file.arrayBuffer();
+  try { return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch { throw new Error('invalidFile'); }
+}
+export async function readDesign(file) {
+  return parseDesign(await fileText(file));
 }

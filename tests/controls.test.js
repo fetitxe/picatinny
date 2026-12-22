@@ -225,10 +225,10 @@ test('P1-K mounted guide travels independently and never joins the seven physica
   assert.equal(hash(roundtrip(all)),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
 });
 
-test('P1-K v11 wraps v3 to v10, public validation, libraries, rejected references',()=>{
+test('P1-K flat v12, public validation, libraries, rejected references',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const legacy = parseDesign(examples.assembly);
@@ -236,11 +236,12 @@ test('P1-K v11 wraps v3 to v10, public validation, libraries, rejected reference
   const revs = [legacy,design,withStop(design,'left',true),
     {...design,rail:{...design.rail,lugs:defaultLugs()}},{clamp:one({...clamp,clampWidth:'48'},'magnet')},
     {...all,clamp},{clamp:switchLayout(clamp,true)},{clamp:base}];
-  for (const [i,d] of revs.entries()) {
+  for (const d of revs) {
     const changed = {...d,clamp:selectControl(d.clamp,'cam')};
     const project = JSON.parse(serializeDesign(changed));
-    assert.equal(project.definition.schema,3+i);
-    assert.deepEqual(project.definition,JSON.parse(serializeDesign(d)));
+    assert.equal(project.schema,12);
+    const prior = JSON.parse(serializeDesign(d));
+    assert.deepEqual(project,{...prior,clamp:{...prior.clamp,control:'cam'}});
     assert.deepEqual(roundtrip(changed),changed);
     const raw = serializeLibrary([{id:'tri',title:'Camera',tags:[],project}]);
     assert(validate(JSON.parse(raw)),JSON.stringify(validate.errors));
@@ -250,7 +251,7 @@ test('P1-K v11 wraps v3 to v10, public validation, libraries, rejected reference
   }
   const file = JSON.parse(serializeDesign(all));
   for (const change of [f=>f.schema++, f=>f.catalog='unknown', f=>f.unit='cm', f=>f.extra=0,
-    f=>f.control='other',f=>f.control=null,f=>delete f.control,f=>f.definition=file,f=>f.definition=JSON.parse(serializeDesign(newDesign()))]) {
+    f=>f.clamp.control='other',f=>f.clamp.control=null,f=>f.control='knob',f=>f.definition=file,f=>f.definition=JSON.parse(serializeDesign(newDesign()))]) {
     const copy = structuredClone(file);
     change(copy);
     assert.throws(()=>parseDesign(JSON.stringify(copy)),/invalidFile|version/);

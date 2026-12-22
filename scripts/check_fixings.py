@@ -16,7 +16,7 @@ bores = {"M3": 3.4, "M4": 4.5, "M5": 5.5}
 
 def openings(definition, tri, vertices, bottom, thickness):
     area = 0
-    for block in definition.get("blocks", []):
+    for block in definition["rail"].get("blocks", []):
         centers = []
         for point in block["items"]:
             if point["removed"]:

@@ -1,16 +1,16 @@
-import { kinds, screws, rotates, isBand, maxItems, maxCount, active, requested, classicKinds } from './fixing-catalog.js';
+import { kinds, screws, rotates, isBand, maxItems, maxCount, active, requested } from './fixing-catalog.js';
 import { addBlock, removeBlock, appendItem, changeGeneral, changeItem } from './fixings.js';
 import { regenerateDesignBlock } from './assembly.js';
 import { blank } from './rail.js';
 import { coreHalf } from './lugs.js';
-import { faceKinds, isFace, hasFaces } from './face-catalog.js';
+import { faceKinds, isFace } from './face-catalog.js';
 import { floorRemaining } from './face-layout.js';
 import { zoneBottom } from './zones.js';
 import { bridgeLength } from './tube.js';
 import { clearPending,faceSide,shoulder } from './tripart.js';
 import { bodiesFor } from './inventory.js';
 
-import { adjustment, footprint, currentSupport, hasFinish, reserve, closureBand } from './operations.js';
+import { adjustment, footprint, hasFinish, reserve, closureBand } from './operations.js';
 const node = (tag,parent,text,cls) => {
   const part = document.createElement(tag);
   if (text!==undefined) part.textContent = text;
@@ -99,7 +99,7 @@ function drawMap(spec,errors,t,el) {
   }
 }
 
-export function fixingEditor({ startCopy, project, current, update, t, fmt, displayed, resetExample, prefix='' }) {
+export function fixingEditor({ project, current, update, t, fmt, displayed, resetExample, prefix='' }) {
   const el = id=>document.getElementById(prefix+id);
   const button = (parent,id,...args)=>makeButton(parent,prefix+id,...args);
   const advanced = el('advanced');
@@ -116,11 +116,12 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
   const reset = button(pair,'resetAdjustment','',()=>adjust(null));
   const hint = node('p',options,'','hint');
   const finish = node('p',advanced,'','hint');
-  const upgradeQuestion = ()=>t(current().base==='lugs'?'lugUpgrade':'upgradeConfirm');
-  const upgrade = button(advanced,'upgrade','',()=>{
-    if (confirm(upgradeQuestion())) change(currentSupport(current()));
-  });
-  const adjust = adjustment=>change({...current(),adjustment},110);
+  const adjust = adjustment=>{
+    const draft = current();
+    const next = {...draft,adjustment};
+    if (!hasFinish(draft)) next.finish = 'plain';
+    change(next,110);
+  };
   input.oninput = ()=>adjust(input.value);
   input.onblur = ()=>{ input.value = displayed(input.value); };
   function showAdvanced(show) {
@@ -245,14 +246,10 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
   function render({spec,errors}) {
     const blocks = current().blocks || [];
     const draft = current(), modern = hasFinish(draft);
-    expand.hidden = !modern;
-    upgrade.hidden = modern;
-    if (!modern) showAdvanced(false);
     expand.textContent = t('advanced')+' · '+(draft.adjustment==null?t('defaultValue'):displayed(draft.adjustment)+' mm');
-    upgrade.textContent = t('upgrade');
     name.textContent = t('adjustment');
     reset.textContent = t('resetAdjustment');
-    reset.disabled = draft.adjustment===null;
+    reset.disabled = draft.adjustment==null;
     hint.textContent = t('adjustHint');
     finish.textContent = t(draft.base==='lugs'?'lugFinish':modern?'finishHint':'legacyHint');
     input.removeAttribute('aria-invalid');
@@ -269,9 +266,6 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
       for (const k of [...kinds,...faceKinds]) {
         const exists = blocks.some(b=>b.kind===k);
         const choice = button(el(isFace(k)?'faceOptions':'options'),'new-'+k,(exists?'✓ ':'+ ')+t(k),()=>{
-          if (isFace(k)) {
-            if (!project().rail?.tube && !hasFaces(project()) && !startCopy('face')) return;
-          } else if (!modern && (prefix || !classicKinds.includes(k)) && !confirm(upgradeQuestion())) return;
           change(addBlock(current(),k));
           el(k+(isBand(k)||isFace(k)?'-count':'-metric')).focus();
         });

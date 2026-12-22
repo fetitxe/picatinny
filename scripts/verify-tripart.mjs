@@ -104,17 +104,17 @@ try {
   await field('split','1,25');
   await ready();
   const before = await download('save'), p0 = await download('download');
-  await answer(()=>click('tripartite'),false,labels.es.tripartConfirm);
-  assert(await page.isChecked('#bipartite'));
-  same(before,await download('save'));
+  assert(await page.isHidden('#original'));
+  await click('duplicate');
+  await ready();
   const start = performance.now();
-  await answer(()=>click('tripartite'),true,labels.es.tripartConfirm);
+  await click('tripartite');
   await ready();
   report.tripartMs = performance.now()-start;
   await count(4);
   assert(await page.isHidden('#splitFields'));
   assert.equal(await page.locator('#splitDiagram polygon').count(),3);
-  assert.equal(JSON.parse(await download('save')).schema,9);
+  assert.equal(JSON.parse(await download('save')).schema,12);
   await page.click('[data-view=end]');
   await shot('profile');
   await files(['rail',...ids],'mounted_');
@@ -127,10 +127,12 @@ try {
   await click('original');
   await ready();
   same(p0,await download('download'));
-  report.tests.push('cancel, four pieces, return to v4 and exact original ZIP');
+  report.tests.push('explicit copy, four pieces, return to two parts and exact original ZIP');
 
   await tab('clamp');
-  await answer(()=>click('tripartite'),true);
+  await click('duplicate');
+  await ready();
+  await click('tripartite');
   await ready();
   same(mounted,await download('download'));
   await tab('rail');
@@ -164,7 +166,9 @@ try {
   await load(old);
   await ready();
   await tab('clamp');
-  await answer(()=>click('tripartite'),true);
+  await click('duplicate');
+  await ready();
+  await click('tripartite');
   await locked('pendingFace',1);
   await page.locator('#errors button').first().click();
   assert.equal(await page.evaluate(()=>document.activeElement.id),'obj-magnet-p1-assign');
@@ -214,7 +218,7 @@ try {
   await page.locator('#errors button').first().click();
   await click('obj-magnet-p1-assign');
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,7);
+  assert.equal(JSON.parse(await download('save')).schema,12);
   report.tests.push('lost face, conflict reload, cancel, regenerate independently and explicit assignment both ways');
 
   const all = {rail:{...newDesign().rail,base:'expanded',width:'64',value:'12',
@@ -259,7 +263,7 @@ try {
   for (const scope of ['assembly','aux']) {
     await choice('libraryScope',scope);
     const label = await text('entryList');
-    for (const key of [labels.es.tripartite,labels.es.tubeBand,'v9']) assert(label.includes(key),label);
+    for (const key of [labels.es.tripartite,labels.es.tubeBand,'v12']) assert(label.includes(key),label);
   }
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
@@ -267,10 +271,10 @@ try {
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:12}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:13}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
-  report.tests.push('v9 nested library, filtering and unknown version');
+  report.tests.push('v12 flat library, filtering and unknown version');
 
   await tab('clamp');
   await choice('lang','en');
@@ -281,7 +285,7 @@ try {
     await page.tap('#bipartite');
     await ready();
     await count(6);
-    await answer(()=>page.locator('#bipartite').press('ArrowRight'),true);
+    await page.locator('#bipartite').press('ArrowRight');
     await ready();
     await count(7);
     assert(await page.getByRole('radio',{name:labels.en.tripartite}).isChecked());
@@ -299,7 +303,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(full,await download('download'));
-    report.tests.push('v9 WebGL interruption and recovery');
+    report.tests.push('v12 WebGL interruption and recovery');
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('#viewport canvas')));
   assert.equal(page.url(),url);

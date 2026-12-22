@@ -2,6 +2,8 @@
 
 [Acta y lectura de resultados](../../docs/ETAPA-P2-0.md) · [Pruebas de P1](../../docs/ETAPA-P1-12.md) · [Comprobación de STEP](../../docs/ETAPA-P1-11.md)
 
+Para reproducir el ensayo de contratos de P2.0, utiliza la revisión 1928a2f con sus ejemplos originales. Desde P2.1a las mismas entradas y las huellas de P1 se contrastan en [la prueba de migración](../../tests/migration.test.js).
+
 Son experimentos locales. No se importan en los módulos de producción. Escriben sus resultados en `artifacts/p2-0/` dentro de la copia en que se ejecutan. La prueba de transporte escribe también cinco copias desechables de un ejemplo con marcas temporales distintas. No usar archivos personales para esa prueba.
 
 | Script | Qué comprueba | Informe y SHA-256 en Node 24.22.1, Windows x64, revisión base e9c34af |

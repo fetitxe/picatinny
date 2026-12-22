@@ -74,7 +74,7 @@ def surface(path, holes):
 def check(path, project, *, openings=None, directory=root):
     definition = json.loads(project.read_text(encoding="utf-8"))
     rail = definition["rail"]
-    holes = sum(not i["removed"] for b in definition.get("blocks", []) for i in b["items"])
+    holes = sum(not i["removed"] for b in definition["rail"].get("blocks", []) for i in b["items"])
     data, mesh, tri, points = surface(path, holes)
     count = len(tri)
 

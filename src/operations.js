@@ -14,7 +14,7 @@ export const headPocket = 7.4;
 export const bevel = .3;
 export const currentSupport = draft=>({...draft,adjustment:draft.adjustment??null});
 export const isClamp = d=>'clampLength' in d;
-export const hasFinish = d=>'adjustment' in d;
+export const hasFinish = d=>d.finish==='auto' || (d.finish!=='plain' && Object.hasOwn(d,'adjustment'));
 export const short = distance=>distance<minFeature-1e-9;
 
 export function adjustment(draft) {

@@ -154,7 +154,7 @@ try {
     }
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('canvas')));
-  report.tests.push('four editable examples, metadata validation, keyboard, one viewer, replacement guard');
+  report.tests.push('four v12 editable examples, metadata validation, keyboard, one viewer, replacement guard');
 
   await page.setInputFiles('#file',file(conflict));
   await page.locator('#fileNotice.good').waitFor();
@@ -197,7 +197,7 @@ try {
   const saved = await download('saveLibrary');
   const entries = parseLibrary(saved.toString());
   assert.equal(entries.length,6);
-  assert.deepEqual(entries.map(e=>e.project.schema),[1,2,3,4,4,4]);
+  assert.deepEqual(entries.map(e=>e.project.schema),Array(6).fill(12));
   assert.equal(new Set(entries.map(e=>e.id)).size,6);
   assert.deepEqual(entries[4].project,JSON.parse(conflict));
   assert.deepEqual(entries[5].project,entries[4].project);
@@ -232,12 +232,46 @@ try {
   report.tests.push('two conflicts, filters, duplicate, rename, literal text, identical ES/EN bytes, local storage');
 
   await session(true);
+  if (engine==='chrome') {
+    await page.context().setOffline(true);
+    await field('count','7');
+    await ready();
+    assert.equal(await page.evaluate(()=>navigator.onLine),false);
+    const project = JSON.parse(await download('save'));
+    assert.equal(project.schema,12);
+    assert.equal(project.rail.value,'7');
+    const stl = await download('download');
+    assert(stl.length>84 && stl.length===84+50*stl.readUInt32LE(80));
+  }
   await field('count','8');
   await ready();
   await click('sectionView');
   const timing = await text('timing');
   await click('library');
   await click('collectionTab');
+  const historical = JSON.parse(await readFile('tests/fixtures/p2-a.json','utf8'));
+  const mixed = {schema:1,product:'alpha-tactical.picatinny.library',entries:historical.map(({id,project})=>
+    ({id,title:id,tags:['P1'],project}))};
+  const source = JSON.stringify(mixed);
+  await load(source);
+  await count(historical.length);
+  const converted = await download('saveLibrary');
+  assert.equal(converted.toString(),serializeLibrary(mixed.entries));
+  assert(JSON.parse(converted).entries.every(e=>e.project.schema===12 && !e.project.definition && !e.project.support));
+  await load(converted);
+  assert(converted.equals(await download('saveLibrary')));
+  const broken = structuredClone(mixed);
+  broken.entries[10].project.definition.catalog='future';
+  await load(JSON.stringify(broken),labels.es.version);
+  assert((await text('libraryStatus')).startsWith('Entrada 11 · '));
+  assert(converted.equals(await download('saveLibrary')));
+  assert.equal(await page.inputValue('#count'),'8');
+  assert.equal(await text('timing'),timing);
+  if (engine==='chrome') {
+    await page.context().setOffline(false);
+    report.tests.push('offline editing, JSON, STL and collection migration after initial load');
+  }
+  report.tests.push('17 historical projects, conflicts, v12 conversion, invalid nested header and atomic rejection');
   await load(saved);
   await count(6);
   assert(saved.equals(await download('saveLibrary')));
@@ -251,7 +285,7 @@ try {
     [originals[0],'libraryFormat'],
   ];
   for (const [change,code] of [
-    [e=>e.project.schema=5,'version'],
+    [e=>e.project.schema=13,'version'],
     [e=>e.project.rail.blocks[1].items[0].x='bad','invalidFile'],
     [e=>e.id=entries[0].id,'duplicateID'],
     [e=>e.url='https://example.invalid/'+marker,'libraryEntry'],
@@ -314,7 +348,7 @@ try {
   await row(3,'openEntry');
   await ready();
   assert.equal(sha(await download('download')),'c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665');
-  report.tests.push('independent edits, explicit removal, collection replacement and unchanged v4 ZIP');
+  report.tests.push('independent edits, explicit removal, collection replacement and unchanged ZIP');
 
   await click('library');
   await field('librarySearch','foto');

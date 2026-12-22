@@ -1,6 +1,6 @@
 {
   "name": "picatinny",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "private": true,
   "description": "Alpha Tactical · Raíl y Mordaza paramétricos para soportes civiles",
   "type": "module",

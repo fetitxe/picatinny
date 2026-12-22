@@ -121,9 +121,9 @@ tape = ("tape", 0, 0)
 for engine in sys.argv[1:] or ["chrome"]:
     folder = root / engine
     project = json.loads((folder/"picatinny_assembly_mm.json").read_bytes())
-    require(project["schema"] == 7 and len(project["auxiliaries"]) == 2, "assembly")
+    require(project["schema"] == 12 and len(project["auxiliaries"]) == 2, "assembly")
     for support in ["rail", "clamp"]:
-        require([b["kind"] for b in project["faces"][support]] == ["tape", "magnet", "pinlock"], support)
+        require([b["kind"] for b in project[support]["blocks"] if b["kind"] in {"tape", "magnet", "pinlock"}] == ["tape", "magnet", "pinlock"], support)
     check(folder/"tape.stl", [tape], thickness=3)
     check(folder/"combo.stl", [tape, ("magnet", -20.1601, 0), ("magnet", 20.1601, 0)], thickness=4.2)
     check(folder/"receiver.stl", [("pinlock", 0, 0)], thickness=17, width=26)

@@ -165,11 +165,11 @@ test('P1-E limiting lengths and exact slot count transitions',()=>{
   }
 });
 
-test('P1-E v5 contains each previous version intact, library and last removal restore it',()=>{
+test('P1-E stops preserve both components, library and last removal restore their content',()=>{
   for (const text of Object.values(examples)) {
     const before = parseDesign(text), active = both(before), project = JSON.parse(serializeDesign(active));
-    assert.equal(project.schema,5);
-    assert.deepEqual(project.support,JSON.parse(text));
+    assert.equal(project.schema,12);
+    assert.deepEqual(project,{...JSON.parse(text),auxiliaries:active.auxiliaries});
     const [entry] = parseLibrary(serializeLibrary([{id:'test',title:'Tripod',tags:[],project}]));
     assert(matchesEntry(entry,'','aux'));
     assert(matchesEntry(entry,'trip',before.clamp?'assembly':'rail'));

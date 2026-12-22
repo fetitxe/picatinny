@@ -58,7 +58,6 @@
 .fixings [id$=expand][aria-expanded=true]::after { content:'−' }
 .fixings [id$=advanced] .pair { align-items:end; margin-top:10px }
 .fixings [id$=resetAdjustment] { min-height:39px }
-.fixings [id$=upgrade] { margin-top:7px }
 .fixings .detail { line-height:1.55 }
 .fixings .add-options button { flex:1 1 30% }
 .fixings .add-options button:disabled { opacity:.75; background:#e2e8d8 }
