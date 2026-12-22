@@ -1,0 +1,81 @@
+import { maxBlocks, pattern, usesPattern, identify } from './fixing-catalog.js';
+import { isFace } from './face-catalog.js';
+import { coreHalf } from './lugs.js';
+import { minFeature } from './reference.js';
+import { shoulder } from './tripart.js';
+import { dimensions, footprint, surface } from './operations.js';
+import { regenerateDesignBlock } from './assembly.js';
+
+const disabled = code=>({state:'disabled',code});
+const dimension = (field,min)=>({state:'dimension',field,min:Math.ceil((min-1e-9)*10000)/10000});
+const less = (a,b)=>a<b-1e-9;
+
+// Only a necessary condition may disable a free layout. A bounded search
+// cannot prove that manual placement is impossible.
+function clearance(draft,spec,block) {
+  const {base,band,onClamp,tube,tripart,seam,halfGap} = spec;
+  const {dx,dy,face,blind} = footprint(block,block.angle,spec.delta,onClamp);
+  const x = dx+minFeature, y = dy+minFeature;
+  const fixed = usesPattern(block);
+  const [px,py] = fixed ? pattern(block.angle)[0].map(Math.abs) : [0,0];
+  const inner = Math.max(face?0:band,tube?(blind&&!face?tube.half:tube.r):0);
+  if (draft.base==='minimal') {
+    if (!face) return disabled('needWings');
+    if (tube && less(base.max,inner+2*y)) return disabled('needFlat');
+    if (less(base.width,2*y)) return disabled('faceWidth');
+  }
+  if (fixed && less(py,inner+y)) return disabled('patternStrip');
+  if (less(spec.length,2*(px+x))) return dimension(onClamp?'clampLength':'length',2*(px+x));
+  if (spec.zones && !face && less(spec.zones.span,2*x)) return dimension('zoneSpan',2*x);
+  if (face && onClamp) {
+    const stepped = tripart?.active;
+    const inset = stepped ? shoulder.upper : halfGap-Math.abs(seam);
+    if ((!stepped || less(shoulder.neck,y)) && less(base.max,inset+2*y))
+      return dimension('clampWidth',2*(inset+2*y));
+  } else if (face && !tube) {
+    if (less(base.width,2*y)) {
+      if (base.pads) return disabled('faceWidth');
+      return draft.independent ? dimension('positive',2*y+base.min-coreHalf) : dimension('width',2*y);
+    }
+  } else {
+    const need = fixed ? py+y : inner+2*y;
+    if (base.pads) {
+      const pads = base.pads.filter(p=>!less(p.length,2*x));
+      const sides = new Set(base.pads.map(p=>p.side));
+      if (fixed && sides.size<2) return disabled('patternSides');
+      if (!base.pads.length) return disabled('checkInputs');
+      const fit = p=>!less(coreHalf+p.reach,need);
+      for (const sign of sides) {
+        const side = sign<0?'negative':'positive';
+        if (!pads.some(p=>!fixed || p.side===sign)) return dimension('lug-'+side+'-span',2*x);
+        if (!pads.some(p=>(!fixed || p.side===sign) && fit(p))) {
+          const chosen = fixed ? side : pads[0].side<0?'negative':'positive';
+          return dimension('lug-'+chosen+'-reach',need-coreHalf);
+        }
+      }
+    } else if (less((fixed?Math.min:Math.max)(-base.min,base.max),need)) {
+      if (!draft.independent) return dimension(onClamp?'clampWidth':'width',2*need);
+      const negative = fixed ? -base.min<base.max : -base.min>base.max;
+      return dimension(negative?'negative':'positive',need-coreHalf);
+    }
+  }
+  const issue = dimensions(block,spec)[0];
+  if (issue) return issue.min==null ? disabled('checkInputs') :
+    dimension(onClamp?'clampHeight':'thickness',issue.min);
+}
+
+export function offer(design,part,block,spec=surface(design[part])) {
+  const draft = design[part], blocks = draft.blocks??[];
+  if (blocks.length>=maxBlocks) return disabled('groupLimit');
+  if (!spec) return disabled('checkInputs');
+  const issue = dimensions(block)[0];
+  if (issue) return {state:'disabled',...issue,field:null};
+  const limit = clearance(draft,spec,block);
+  if (limit) return limit;
+  const fresh = identify(block,blocks);
+  const next = {...draft,blocks:[...blocks,fresh]};
+  const {candidate,error} = regenerateDesignBlock({...design,[part]:next},part,fresh.id);
+  if (candidate) return {state:'ready',candidate};
+  if (error==='noSpace' && !usesPattern(block)) return {state:'manual',candidate:next,code:'manualOffer'};
+  return disabled(error==='noSpace'?'patternReserved':error);
+}

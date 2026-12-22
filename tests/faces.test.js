@@ -185,21 +185,21 @@ test('P1-G custom receiver loses nominal attribution until complete regeneration
   ok({rail:candidate});
 });
 
-test('P1-G v12 preserves previous settings exactly when the last pocket is removed',()=>{
+test('P1-G v13 preserves previous settings exactly when the last pocket is removed',()=>{
   const stop = withStop(newDesign(),'left',true);
   const lugs = {...stop,rail:{...stop.rail,base:'lugs',lugs:defaultLugs()}};
   for (const d of [...Object.values(examples).map(text=>parseDesign(text)),stop,lugs]) {
     const stored = file({...d,rail:addBlock(d.rail,'tape')});
-    assert.equal(stored.schema,12);
+    assert.equal(stored.schema,13);
     const loaded = read(stored);
     assert.deepEqual({...loaded,rail:removeBlock(loaded.rail,'tape')},d);
   }
 });
 
-test('P1-G v12 strict public schemas, library, interleaved groups, invalid coordinates and versions',()=>{
+test('P1-G v13 strict public schemas, library, interleaved groups, invalid coordinates and versions',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const d = withStop({rail:add({...rail,base:'lugs',lugs:defaultLugs()},['tape','holes','magnet']),
@@ -213,7 +213,7 @@ test('P1-G v12 strict public schemas, library, interleaved groups, invalid coord
   for (const change of [
     f=>f.schema++, f=>f.catalog='future', f=>f.support=stored, f=>f.extra=0, f=>f.unit='in',
     f=>f.faces={}, f=>f.rail.blocks=[], f=>f.rail.blocks[0].angle=12,
-    f=>f.rail.blocks[0].index=1, f=>f.rail.blocks[1].index=0, f=>f.rail.blocks[2].kind='magnet',
+    f=>f.rail.blocks[0].index=1, f=>f.rail.blocks[1].index=0, f=>f.rail.blocks[2].id='magnet',
     f=>f.rail.blocks[1].items[0].angle=90, f=>f.rail.blocks[1].items[1].id='p1',
     f=>f.rail.blocks[2].thread=true, f=>f.rail.blocks[2].count=9, f=>f.rail.blocks[1].span='30',
     f=>f.rail.blocks[1].items[0].x='NaN', f=>f.rail.blocks[0].items[0].removed=true,
@@ -225,7 +225,7 @@ test('P1-G v12 strict public schemas, library, interleaved groups, invalid coord
   assert(!canSaveDesign({rail:move(addBlock(rail,'tape'),'tape','',0)}));
 });
 
-test('P1-G compact UTF-8 v12 within 64 KiB with all 24 groups and 384 edited entries',()=>{
+test('P1-G compact UTF-8 v13 within 64 KiB with all 24 groups and 384 edited entries',()=>{
   const mm = '-999999.9999';
   const lugs = defaultLugs();
   for (const row of Object.values(lugs))

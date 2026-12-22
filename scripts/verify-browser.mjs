@@ -247,12 +247,12 @@ try {
       'AC-11 single STL','AC-12 real file round-trip, draft and invalid import','ES/EN','390x844',
       'example download','WASM interruption and recovery','AC-05 mixed and head collision',
       'AC-06 edits and inventory','AC-07 two conflicts and cancel','AC-08 isolated regeneration and failure',
-      'AC-09 staged recovery and immediate export lock','AC-12 v12 round-trip and invalid block',
+      'AC-09 staged recovery and immediate export lock','AC-12 v13 round-trip and invalid block',
       'AC-01 three inventories','AC-04 split and mounting','AC-09 global export lock',
       'AC-10 tabs, camera and piece selection','AC-11 individual, component and assembly files',
-      'AC-12 v12 conflict recovery and plain finish','AC-05 depths, straps, slots and seats',
+      'AC-12 v13 conflict recovery and plain finish','AC-05 depths, straps, slots and seats',
       'AC-06/07 mixed custom groups and conflict recovery','AC-08/09 isolated reset across components',
-      'AC-11 v12 files','AC-12 v12 duplicate, restore and finish','AC-14 limits, explicit zero and default'] };
+      'AC-11 v13 files','AC-12 v13 duplicate, restore and finish','AC-14 limits, explicit zero and default'] };
     await writeFile(resolve(catalogDir,'browser.json'),JSON.stringify(report,null,2)+'\n');
     await writeFile(resolve(out,'browser.json'),JSON.stringify(report,null,2)+'\n');
     await writeFile(resolve(fixDir,'browser.json'),JSON.stringify(report,null,2)+'\n');

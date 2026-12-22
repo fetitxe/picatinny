@@ -1,9 +1,10 @@
+import { faceKinds } from './fixing-catalog.js';
 import { minFeature, ticks, toMM } from './reference.js';
 import { floorRemaining } from './face-layout.js';
 
 // See docs/FIJACIONES-DE-CARA.md. Every feature is a single reservation,
 // even when its blind tools have different shapes and depths.
-export const faceKinds = Object.freeze(['tape','magnet','pinlock']);
+export { faceKinds };
 export const isFace = kind=>faceKinds.includes(kind);
 export const hasFaces = design=>[design.rail,design.clamp].some(d=>d?.blocks?.some(b=>isFace(b.kind)));
 export const faceFloor = 1;

@@ -5,7 +5,7 @@ import { newDesign } from '../src/project.js';
 import { withStop } from '../src/auxiliary.js';
 import { defaultLugs } from '../src/lugs.js';
 import { addBlock,switchLayout,changeGeneral } from '../src/fixings.js';
-import { kinds } from '../src/fixing-catalog.js';
+import { kinds, circular, createBlock } from '../src/fixing-catalog.js';
 import { faceKinds } from '../src/face-catalog.js';
 import { faceSide } from '../src/tripart.js';
 import { stepTarget } from '../src/step-shapes.js';
@@ -33,6 +33,15 @@ export function* cases() {
   }
   const families = [...kinds,...faceKinds];
   const wide = {...expanded,value:'10',width:'84',thickness:'20'};
+  for (const kind of circular) {
+    const rail = addBlock(wide,{...createBlock('amps'),kind,angle:90});
+    yield ['pattern-'+kind,{rail}];
+  }
+  for (const kind of ['holes','ties','magnet']) {
+    const twice = base=>addBlock(addBlock(base,kind),kind);
+    yield ['repeat-rail-'+kind,{rail:twice(wide)}];
+    yield ['repeat-clamp-'+kind,{clamp:twice({...basic,clampLength:'100',clampWidth:'76',clampHeight:'27'})}];
+  }
   for (const [i,a] of families.entries()) for (const b of families.slice(i+1)) {
     const body = {...basic,clampLength:'180',clampWidth:'76',clampHeight:'27'};
     yield ['rail-'+a+'-'+b,{rail:[a,b].reduce(addBlock,wide)}];

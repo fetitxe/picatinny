@@ -153,17 +153,17 @@ export function locate(rail,clamp) {
 
 // Work on a snapshot without the target block. An unsuccessful proposal
 // must never destroy the user's original layout or move another group.
-export function regenerateDesignBlock(design,part,kind) {
+export function regenerateDesignBlock(design,part,key) {
   const draft = design[part];
-  const rest = {...draft,blocks:draft.blocks.filter(b=>b.kind!==kind)};
+  const rest = {...draft,blocks:draft.blocks.filter(b=>b.id!==key)};
   const {spec,clamp,auxiliaries} = resolveDesign({...design,[part]:rest});
   if ((design.rail && !spec) || (design.clamp && !clamp?.cuts)) return {error:'checkInputs'};
   const blocked = cut=>part==='rail' && auxiliaries.some(p=>blocksStop(cut,p));
-  if (!spec || !clamp) return regeneration(draft,kind,blocked);
+  if (!spec || !clamp) return regeneration(draft,key,blocked);
   const mounts = positions(spec,clamp);
   if (!mounts.length) return {error:'mountBlocked'};
   for (const {x} of mounts) {
-    const proposal = regeneration(draft,kind,cut=>part==='rail' ? blocked(cut) || blocksMount(cut,x,clamp) :
+    const proposal = regeneration(draft,key,cut=>part==='rail' ? blocked(cut) || blocksMount(cut,x,clamp) :
       spec.cuts.some(p=>p.headHeight===undefined && blocksApproach(cut,p,x)));
     if (proposal.error!=='noSpace') return proposal;
   }

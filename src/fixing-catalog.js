@@ -11,7 +11,10 @@ export const amps = Object.freeze([1496,1181].map(n=>toMM(fromThou(n))));
 export const maxCount = 8, maxItems = 16;
 export const classicKinds = ['amps','holes','ties'];
 export const kinds = [...classicKinds,'slots','countersink','counterbore','nuts','inserts','straps'];
-export const isBand = kind=>kind==='ties'||kind==='straps';
+export const faceKinds = Object.freeze(['tape','magnet','pinlock']);
+export const maxBlocks = 12;
+export const circular = Object.freeze(['holes','countersink','counterbore','nuts','inserts']);
+export const isBand = kind=>kind==='band'||kind==='ties'||kind==='straps';
 export const rotates = kind=>isBand(kind)||kind==='slots'||kind==='tape';
 
 // ISO 10642 envelope, ISO 4032 envelope and CNC Kitchen short series.
@@ -23,15 +26,15 @@ export const seats = Object.freeze({
 });
 
 export function createBlock(kind) {
-  const block = { kind, mode:'auto', items:[] };
+  const block = { id:kind, kind, mode:'auto', items:[] };
   switch (kind) {
     case 'tape': return {...block,count:1,angle:0,span:'30'};
     case 'magnet': return {...block,count:2};
     case 'pinlock': return {...block,count:1};
-    case 'amps': return { ...block, metric:'M4', angle:0 };
+    case 'amps': return { ...block, kind:'holes', metric:'M4', count:4, pattern:'amps', angle:0 };
     case 'holes': return { ...block, metric:'M4', count:2 };
-    case 'ties': return { ...block, count:2, angle:0, span:'5.2', gap:'1.8' };
-    case 'straps': return { ...block, count:2, angle:0, span:'13', gap:'2' };
+    case 'ties': return { ...block, kind:'band', preset:'t50r', count:2, angle:0, span:'5.2', gap:'1.8' };
+    case 'straps': return { ...block, kind:'band', preset:'custom', count:2, angle:0, span:'13', gap:'2' };
     case 'slots': return { ...block, metric:'M4', count:2, angle:0, travel:'4' };
     case 'countersink': case 'counterbore': case 'nuts': case 'inserts':
       return { ...block, metric:'M4', count:2 };
@@ -39,7 +42,23 @@ export function createBlock(kind) {
   }
 }
 
-export const requested = block => block.kind==='amps' ? 4 : block.count;
+export const usesPattern = b=>b.pattern==='amps'||b.kind==='amps';
+export const requested = block => usesPattern(block) ? 4 : block.count;
+// Presets are creation shortcuts. Neither the type nor the order identifies a group.
+export const variant = b =>b.kind==='band' ? (b.preset==='t50r'?'ties':'straps') : b.kind;
+export function identify(block,blocks) {
+  const ids = new Set(blocks.map(b=>b.id));
+  if (blocks.length>=maxBlocks) throw new Error('groupLimit');
+  const base = block.id;
+  let id = base, n = 1;
+  while (ids.has(id)) id = base+'-'+(++n);
+  return {...block,id};
+}
+
+export function upgradeBlock({kind,...old}) {
+  if (kind==='amps' || isBand(kind)) return {...createBlock(kind),...old};
+  return {id:kind,kind,...old};
+}
 export const active = block => block.items.filter(i=>!i.removed);
 
 export function pattern(angle) {

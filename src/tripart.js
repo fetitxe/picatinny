@@ -1,3 +1,4 @@
+import { faceKinds } from './fixing-catalog.js';
 import { minFeature, toMM, topWidth } from './reference.js';
 
 // Half widths in Y and ordinates in Z. These are digital conventions, not
@@ -52,20 +53,20 @@ export function lipConflict(spec,p,floor) {
 
 // Pending references always come from the other layout. Returning to it
 // restores that association. Other manual points retain their local X/Y.
-export function clearPending(draft,kind,id) {
+export function clearPending(draft,block,id) {
   if (!draft.tripart?.pending.length) return draft;
   const {tripart,...rest} = draft;
-  const pending = tripart.pending.filter(p=>p.kind!==kind || (id && p.id!==id));
+  const pending = tripart.pending.filter(p=>p.block!==block || (id && p.id!==id));
   if (pending.length===tripart.pending.length) return draft;
   return tripart.active || pending.length ? {...rest,tripart:{...tripart,pending}} : rest;
 }
 
 export function consistentTargets(clamp,tripart) {
   const keys = new Set();
-  return tripart.pending.every(({kind,id,side})=>{
-    const key = kind+'-'+id;
-    const block = clamp.blocks?.find(b=>b.kind===kind);
-    if (keys.has(key) || block?.mode!=='manual' || !block.items.some(i=>i.id===id) ||
+  return tripart.pending.every(({block:target,id,side})=>{
+    const key = target+':'+id;
+    const block = clamp.blocks?.find(b=>b.id===target);
+    if (keys.has(key) || block?.mode!=='manual' || !faceKinds.includes(block.kind) || !block.items.some(i=>i.id===id) ||
         (tripart.active && side===0)) return false;
     keys.add(key);
     return true;

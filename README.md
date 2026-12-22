@@ -4,7 +4,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión local · P2.1a · 0.19.0.** Todos los proyectos se abren y guardan en la [definición v12](public/project-v12.schema.json). La conversión es automática y local, también para cada ficha de la biblioteca. GitHub Pages sigue en P1. Conserva los archivos originales si prevés volver a esa versión. Consulta las [pruebas de migración](docs/ETAPA-P2-1a.md).
+**Versión local · P2.1b · 0.20.0.** El Raíl y la Mordaza permiten repetir y reordenar fijaciones. El editor comprueba el espacio antes de añadirlas. Abre proyectos v1–v13 y guarda cada proyecto o ficha de biblioteca en [v13](public/project-v13.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-1b.md).
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
@@ -33,6 +33,20 @@ Abre [la versión local](http://127.0.0.1:4186/picatinny/). Cambia la longitud o
 
 En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.json). Pulsa **Editar centros** y modifica un punto. Al estrechar la base, los puntos personalizados se mantienen. Si hay conflictos, pulsa cada diagnóstico para corregirlo o usa **Regenerar** en el bloque correspondiente. Consulta las [referencias, reglas y límites](docs/FIJACIONES.md).
 
+### Añadir y repetir fijaciones
+
+En el Raíl abre **Fijaciones**. En la Mordaza usa **Fijaciones del objeto**. Puedes añadir hasta doce bloques por componente, incluso varios de la misma variante. Las flechas cambian el orden de la lista y conservan los centros.
+
+| Familia | Qué elegir |
+|---|---|
+| Tornillería | Elige métrica y variante. Los taladros circulares admiten una cantidad o el patrón de cuatro puntos AMPS. Para oblongos ajusta el recorrido y la orientación. |
+| Paso de cinta | Brida T50R de 5,2 × 1,8 mm o correa de 13 × 2 mm como medidas iniciales del hueco. Cambiar el preajuste de un bloque existente conserva sus medidas y vuelve a comprobar los límites. |
+| Alojamientos de cara | Cinta adhesiva, imán de disco o preparación ARRI. Comprueba el fondo en la vista inferior del Raíl o superior de la Mordaza. |
+
+Si **Añadir bloque** está desactivado, lee el motivo. **Revisar medida** lleva al campo que debes ajustar. Si el editor ofrece **Añadir para editar**, el reparto automático no encontró una solución completa. Añade puntos a mano o cambia los parámetros. Un bloque incompatible ya creado permanece editable y se puede guardar en un borrador.
+
+Para comprobarlo, elige una base ampliada de 60 mm y doce ranuras. Añade dos bloques de pasantes M4. En el segundo, coloca P1 sobre P1 del primero. El diagnóstico identifica ambos bloques. Regenera solo el segundo y comprueba que el primero conserva sus centros.
+
 ## Probar la Mordaza y el conjunto
 
 Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza → Añadir Mordaza** en el proyecto inicial. Desplaza la división, comprueba los contactos en **Perfil** y selecciona cada mitad en el visor o en **Piezas**. **Mostrar y centrar todo** hace visibles todas las piezas y mantiene el modo de inspección. Puedes crear una Mordaza sola en su pestaña cuando aún no está presente o quitar el Raíl de un conjunto.
@@ -55,7 +69,7 @@ Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza �
 
 1. En **Mordaza → División transversal**, selecciona **Tripartida**. La división de la bipartida queda guardada. El esquema identifica A en −Y, C en el centro y B en +Y.
 2. En **Explosionada** se separan los laterales y C sigue centrado. Vuelve a **Montada** y activa **Sección → X** en la posición que indique el montaje. Con seis ranuras y las medidas iniciales, introduce −5,0038 mm. En **Perfil** se ve el canal abierto bajo C. Con el tornillo inicial, la cabeza entra por A y la tuerca se sustituye por B tras retirar el tornillo.
-3. En **Cara superior de la Mordaza**, añade un imán y establece una sola posición. Si un apoyo personalizado pierde su cara, pulsa el diagnóstico y revisa la pieza de destino. Puedes asignarlo, modificar Y o regenerar todo ese grupo. Si atraviesa una junta, primero coloca el apoyo en una sola pieza.
+3. En **Fijaciones del objeto → Alojamientos de cara**, añade un imán y establece una sola posición. Si un apoyo personalizado pierde su cara, pulsa el diagnóstico y revisa la pieza de destino. Puedes asignarlo, modificar Y o regenerar todo ese grupo. Si atraviesa una junta, primero coloca el apoyo en una sola pieza.
 4. Comprueba los tres STL del ZIP de la Mordaza. Añadir el Raíl inicial produce cuatro archivos en el conjunto. Usa **Duplicar** antes de editar si quieres volver al original durante la sesión.
 
 El [estudio de la sección y el acceso](docs/P1-8-ESTUDIO.md) explica los márgenes y las limitaciones de estas comprobaciones digitales.
@@ -71,8 +85,8 @@ El tubo discontinuo del esquema y los herrajes son referencias de control. Elige
 
 ### Probar los alojamientos de cara
 
-1. En el Raíl inicial de seis ranuras añade **Cinta adhesiva**. Pulsa **Ver desde abajo** para inspeccionar el rebaje de 30 × 12,4 × 0,3 mm. El largo y la orientación se pueden cambiar.
-2. Añade **Imán de disco**. Al espesor inicial de 3 mm le falta fondo. Sube el espesor a 4,2 mm y comprueba los dos alojamientos de Ø10,3 × 3,2 mm. Las dimensiones de la base siempre las eliges tú.
+1. En el Raíl inicial de seis ranuras elige **Alojamientos de cara → Cinta adhesiva** y pulsa **Añadir bloque**. Pulsa **Ver desde abajo** para inspeccionar el rebaje de 30 × 12,4 × 0,3 mm. El largo y la orientación se pueden cambiar.
+2. Elige **Imán de disco**. Al espesor inicial de 3 mm le falta fondo. Sube el espesor a 4,2 mm, pulsa **Añadir bloque** y comprueba los dos alojamientos de Ø10,3 × 3,2 mm. Las dimensiones de la base siempre las eliges tú.
 3. En otro proyecto, elige base ampliada de 26 mm de ancho, espesor de 17 mm y **Preparación ARRI ⅜″**. Pulsa **Ver desde abajo**. Se reserva una cara plana de Ø22 mm para ocho localizadores y un pretaladro central de Ø7,9375 × 16 mm. **El STL sale sin rosca**. Requiere mecanizado y verificación posterior.
 4. Para probarla por arriba, usa una Mordaza sola de 46 × 48 × 27 mm con división centrada. Añade la preparación, elige cantidad 2 y pulsa **Ver desde arriba**. Cada mitad tiene una preparación independiente y su propio STL.
 
@@ -102,7 +116,7 @@ Consulta el [montaje y las limitaciones](docs/ETAPA-P1-4.md). Sigue pendiente el
 
 ## Recorrer los ocho ejemplos
 
-En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v12. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
+En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v13. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
 
 | Proyecto | Qué probar |
 |---|---|
@@ -113,7 +127,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v12. La
 | [Mordaza con pomo](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
 | [Conjunto de siete piezas](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
 
-Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v12. La colección mantiene su esquema v1 y convierte todas las entradas a v12 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
+Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v13. La colección mantiene su esquema v1 y convierte todas las entradas a v13 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
 
 ## Usar la biblioteca
 
@@ -128,7 +142,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 En la compilación local, el selector junto al botón de descarga cambia el formato para el conjunto, los grupos y las piezas. **STL** es el valor inicial. **STEP** carga el motor CAD bajo petición, unos 23 MB en bruto. Puedes cancelar durante la carga o entre piezas. Si falla, selecciona STL o vuelve a intentar con una pieza. Una descarga de varias piezas genera un ZIP. Descomprímelo e importa los archivos en el mismo sistema de coordenadas, sin centrado individual. Los cortes de inspección, las separaciones visuales y los herrajes de referencia quedan fuera.
 
-**Guardar JSON** descarga siempre un proyecto v12, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** descarga siempre un proyecto v13, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -159,6 +173,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Mordaza tripartida continua de P1.8](docs/ETAPA-P1-8.md) · prueba P1-I, cierre, cambio de cara, JSON v9 y resultados de `npm run verify:tripart`.
 - [Exportación STEP de P1.11](docs/ETAPA-P1-11.md) · prueba P1-L, matriz de cobertura, límites y reproducción de los lectores externos.
 - [Accionamientos de P1.10](docs/ETAPA-P1-10.md) · prueba P1-K, trayectorias, reservas, JSON v11 y resultados de `npm run verify:controls`.
+- [Migración de P2.1a](docs/ETAPA-P2-1a.md) y [familias y disponibilidad de P2.1b](docs/ETAPA-P2-1b.md) · archivos históricos, edición independiente y pruebas.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
 ## Dependencias

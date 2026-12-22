@@ -1,7 +1,8 @@
 import validate from './generated/validate1.js';
 import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
-import validateProject from './generated/validate12.js';
+import validateV12 from './generated/validate12.js';
+import validateProject from './generated/validate13.js';
 import validateV4 from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
@@ -13,7 +14,7 @@ import { defaultClamp } from './assembly.js';
 import { validRequests } from './auxiliary.js';
 import { validLugs, lugSides } from './lugs.js';
 import { blank, normalize, ticks } from './rail.js';
-import { pattern, requested, rotates, isBand, classicKinds } from './fixing-catalog.js';
+import { pattern, requested, rotates, isBand, classicKinds, upgradeBlock, usesPattern } from './fixing-catalog.js';
 import { revision, toMM } from './reference.js';
 
 export const byteLimit = 65536;
@@ -22,7 +23,8 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
-const current = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
+const current = { ...header,schema:13,rules:'project-2',catalog:'civil-9' };
+const flat = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
 const withFinish = { ...header,schema:4,rules:'supports-1',catalog:'civil-2' };
 const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
 const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
@@ -43,8 +45,8 @@ export const restoreDefaults = design=>({
 
 // Automatic anchors are retained to keep independent groups stationary.
 // Check identity, inventory and pattern invariants, then recheck geometry at use.
-function consistent(blocks) {
-  if (new Set(blocks.map(b=>b.kind)).size!==blocks.length) return false;
+function consistent(blocks,historical=true) {
+  if (new Set(blocks.map(b=>historical?b.kind:b.id)).size!==blocks.length) return false;
   return blocks.every(b=>{
     if (new Set(b.items.map(i=>i.id)).size!==b.items.length) return false;
     if (!rotates(b.kind) && b.items.some(i=>i.angle!==0)) return false;
@@ -54,7 +56,7 @@ function consistent(blocks) {
     return b.items.every((item,index)=>{
       if (item.id!=='p'+(index+1) || item.removed) return false;
       if (rotates(b.kind)) return item.angle===b.angle;
-      if (b.kind!=='amps') return true;
+      if (!usesPattern(b)) return true;
       const [x,y] = pattern(b.angle)[index];
       return Number(item.x)===x && Number(item.y)===y;
     });
@@ -207,12 +209,30 @@ function unpack(file) {
   return design;
 }
 
+// Legacy types were unique per component. Use their keys once, then keep
+// those identifiers through variant changes, reordering and regeneration.
+function identifyGroups(design) {
+  for (const draft of [design.rail,design.clamp]) {
+    if (draft?.blocks) draft.blocks = draft.blocks.map(upgradeBlock);
+    if (draft?.tripart) draft.tripart = {...draft.tripart,
+      pending:draft.tripart.pending.map(({kind,id,side})=>({block:kind,id,side}))};
+  }
+  return design;
+}
+
+function readFlat(file) {
+  if (['reference','rules','catalog'].some(k=>file[k]!==flat[k])) throw new Error('version');
+  if (!validateV12(file) || (file.auxiliaries && !validRequests(file.auxiliaries)) ||
+      [file.rail,file.clamp].some(d=>d?.blocks && !consistent(d.blocks))) throw new Error('invalidFile');
+  return unpack(file);
+}
+
 function validProject(file) {
   if (!validateProject(file)) return false;
   const {rail,clamp,auxiliaries} = file;
   return (!auxiliaries || validRequests(auxiliaries)) &&
     (!clamp?.tripart || consistentTargets(clamp,clamp.tripart)) &&
-    [rail,clamp].every(d=>!d?.blocks || consistent(d.blocks));
+    [rail,clamp].every(d=>!d?.blocks || consistent(d.blocks,false));
 }
 
 function component(part,draft) {
@@ -266,7 +286,7 @@ export function parseDesign(text) {
     if (['reference','rules','catalog'].some(k=>file[k]!==current[k])) throw new Error('version');
     if (!validProject(file)) throw new Error('invalidFile');
     design = unpack(file);
-  } else design = readLegacy(file);
+  } else design = identifyGroups(file.schema===flat.schema?readFlat(file):readLegacy(file));
   // Validate exactly what the editor can save before replacing any state.
   const converted = designFile(design);
   if (!converted) throw new Error('invalidFile');
@@ -302,7 +322,7 @@ function readLegacy(file) {
     if (Object.keys(meta).length!==Object.keys(withTripart).length || meta.unit!=='mm' ||
         ![3,4,5,6,7,8].includes(definition?.schema) || !validateTripart(tripart)) throw new Error('invalidFile');
     const body = readLegacy(definition);
-    if (!body.clamp || !consistentTargets(body.clamp,tripart)) throw new Error('invalidFile');
+    if (!body.clamp) throw new Error('invalidFile');
     return {...body,clamp:{...body.clamp,tripart}};
   }
   if (file.schema===8) return readTube(file);

@@ -5,6 +5,18 @@
 .add-options button, .fix-actions button { flex:auto; min-height:34px }
 .fixings .sample { padding:5px 0; margin-top:4px; background:none; text-decoration:underline; text-underline-offset:3px; text-align:left }
 .fixings svg { display:block; width:100%; max-height:190px; background:#f7f8f5; border-radius:8px; margin-top:12px }
+.add-options .pair, .add-options .hint { width:100% }
+.add-options .pair { margin-bottom:5px }
+.fixings .pair label:has(select) { align-content:end }
+@media (max-width:460px) {
+  .add-options label:has(select:is(#family,#obj-family,#variant,#obj-variant)),
+  .fix-group label:has(select:is([id$=-kind],[id$=-preset])) { grid-column:1 / -1 }
+}
+.add-options[data-state=dimension] .hint, .add-options[data-state=manual] .hint { color:#795219 }
+.add-options button[id$=addFixing]:enabled { color:white; background:#425630 }
+.add-options button[id$=addFixing]:enabled:hover { background:#344325 }
+.fix-group .order { display:flex; gap:4px }
+.fix-group .order button { padding:5px 10px }
 .fixings svg .base { fill:#e0e7d6; stroke:#647452 }
 .fixings svg .strip { fill:#bdc5b6 }
 .fixings svg .datum { stroke:#647452; stroke-width:.7; stroke-dasharray:3 3 }
@@ -16,8 +28,6 @@
 .fixings .face-title h3 { font-size:13px; margin:0 }
 .fixings .face-title button { background:transparent; color:#275675; text-decoration:underline; text-underline-offset:3px }
 .fixings .face-title button[aria-pressed=true] { background:#e9f0f4; text-decoration:none }
-.fixings .faces button { background:#e9f0f4; color:#244b64 }
-.fixings .faces button:enabled:hover { background:#d6e5ed }
 .fixings svg :is(.tape,.magnet,.pinlock) { fill:#c4e7f7; stroke:#175379; stroke-width:.9 }
 .fixings svg .pinlock.reserve { fill:#eaf5fa; fill-opacity:.65 }
 .fixings svg .control-tube { fill:#73a89633; stroke:#487161; stroke-dasharray:4 2 }

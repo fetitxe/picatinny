@@ -1,0 +1,212 @@
+{
+  "gallery": {
+    "rail": {
+      "ids": [
+        "rail"
+      ],
+      "hash": "726241ea00ba33f123969bc34a1d7d0b4d681f1f815459c066a87c7111b36f1a"
+    },
+    "fixings": {
+      "ids": [
+        "rail"
+      ],
+      "hash": "725a205d80c070fd9675de397be02a1718d106c67bcd0bf9ab3329125c4a5cb2"
+    },
+    "assembly": {
+      "ids": [
+        "rail",
+        "clamp_a",
+        "clamp_b"
+      ],
+      "hash": "76ae3b06c1339550c0fcdb1e130abafeba1b63d61695b5a71b1a4891eb2106e4"
+    },
+    "project": {
+      "ids": [
+        "rail",
+        "clamp_a",
+        "clamp_b"
+      ],
+      "hash": "c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665"
+    },
+    "lugs": {
+      "ids": [
+        "rail"
+      ],
+      "hash": "109005a0a4abd093653e6f39298fd9e9143cdbf1b01f059f5a9e28dffc087b1e"
+    },
+    "faces": {
+      "ids": [
+        "rail"
+      ],
+      "hash": "6c85e706e7f5c5e7f68d584a604b749e45772b63bf4a7cee0c8ce6ff9a74acd1"
+    },
+    "knob": {
+      "ids": [
+        "clamp_a",
+        "clamp_b"
+      ],
+      "hash": "c4b5b794654a8c15cb5041c7b3afa1dc45103392e93178d4de301959cea9a2d3"
+    },
+    "complete": {
+      "ids": [
+        "rail",
+        "tube_bridge",
+        "clamp_left",
+        "clamp_center",
+        "clamp_right",
+        "stop_left",
+        "stop_right"
+      ],
+      "hash": "8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47"
+    }
+  },
+  "probes": {
+    "minimal": {
+      "amps": [
+        "noSpace"
+      ],
+      "holes": [
+        "noSpace"
+      ],
+      "ties": [
+        "noSpace"
+      ],
+      "slots": [
+        "noSpace"
+      ],
+      "countersink": [
+        "noSpace"
+      ],
+      "counterbore": [
+        "seatDepth"
+      ],
+      "nuts": [
+        "seatDepth"
+      ],
+      "inserts": [
+        "seatDepth"
+      ],
+      "straps": [
+        "noSpace"
+      ],
+      "tape": [],
+      "magnet": [
+        "faceBase"
+      ],
+      "pinlock": [
+        "faceBase"
+      ]
+    },
+    "expanded": {
+      "amps": [],
+      "holes": [],
+      "ties": [],
+      "slots": [],
+      "countersink": [],
+      "counterbore": [],
+      "nuts": [],
+      "inserts": [],
+      "straps": [],
+      "tape": [],
+      "magnet": [],
+      "pinlock": []
+    },
+    "lugs": {
+      "amps": [],
+      "holes": [],
+      "ties": [],
+      "slots": [],
+      "countersink": [],
+      "counterbore": [
+        "seatDepth"
+      ],
+      "nuts": [
+        "seatDepth"
+      ],
+      "inserts": [
+        "seatDepth"
+      ],
+      "straps": [],
+      "tape": [],
+      "magnet": [
+        "faceBase"
+      ],
+      "pinlock": [
+        "faceBase"
+      ]
+    },
+    "tube": {
+      "amps": [
+        "noSpace"
+      ],
+      "holes": [
+        "noSpace"
+      ],
+      "ties": [
+        "noSpace"
+      ],
+      "slots": [
+        "noSpace"
+      ],
+      "countersink": [
+        "noSpace"
+      ],
+      "counterbore": [
+        "noSpace"
+      ],
+      "nuts": [
+        "noSpace"
+      ],
+      "inserts": [
+        "noSpace"
+      ],
+      "straps": [
+        "noSpace"
+      ],
+      "tape": [
+        "faceSpace"
+      ],
+      "magnet": [
+        "faceSpace"
+      ],
+      "pinlock": [
+        "faceBase"
+      ]
+    },
+    "wings": {
+      "amps": [
+        "noSpace"
+      ],
+      "holes": [],
+      "ties": [],
+      "slots": [],
+      "countersink": [],
+      "counterbore": [],
+      "nuts": [],
+      "inserts": [],
+      "straps": [],
+      "tape": [],
+      "magnet": [],
+      "pinlock": []
+    }
+  },
+  "center": {
+    "holes": [
+      "profileConflict"
+    ],
+    "inserts": [
+      "profileConflict"
+    ],
+    "counterbore": [
+      "profileConflict"
+    ],
+    "countersink": [
+      "profileConflict"
+    ],
+    "magnet": [],
+    "tape": [],
+    "pinlock": [
+      "faceSeam"
+    ]
+  }
+}

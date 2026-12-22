@@ -4,7 +4,7 @@
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-**Local build · P2.1a · 0.19.0.** The editor opens projects v1–v12 and saves every project in [v12](../public/project-v12.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [migration report](ETAPA-P2-1a.md) in Spanish.
+**Local build · P2.1b · 0.20.0.** The editor opens projects v1–v13 and saves every project in [v13](../public/project-v13.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [fastening and migration report](ETAPA-P2-1b.md) in Spanish.
 
 **Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
 
@@ -28,6 +28,16 @@ Download the project and collection separately. Keep the original files if you p
 3. Add a Clamp from its tab. Move the split to vary the two continuous halves. The single M4 closure uses a slot for longitudinal location. Hardware is excluded from downloads.
 4. Switch to the top or profile view, drag to rotate, right-drag to pan and use the wheel to zoom. Select a part in the scene or list. Isolate it, then use **Show and center all** to return to the complete project.
 5. Save JSON to keep the project. Open the saved file to resume. A duplicate lets you try edits while keeping the original in memory. Save any work you want to keep before leaving.
+
+## Add and edit fastening groups
+
+Use the Rail or Clamp fastening panel. Select the family and variant, then **Add group**. You can repeat a variant and use the arrows to reorder up to twelve groups per component. Each group keeps its own points.
+
+- **Fasteners** offers screw sizes and seats. Choose a quantity or a four-point AMPS layout for circular holes. Oblong slots have adjustable travel and orientation.
+- **Band passage** starts with a 5.2 × 1.8 mm T50R cable tie opening or a 13 × 2 mm strap opening. Changing the preset on an existing group keeps its dimensions and checks them against the new limits.
+- **Face recesses** offers adhesive tape, disc magnets and ARRI preparation. Check the floor on the underside of the Rail or the upper face of the Clamp.
+
+If the action is disabled, read the reason. **Review size** focuses the field without changing it. **Add for editing** creates an empty group when the search found no complete layout. Add points manually or adjust the parameters. A change of base keeps custom points editable. Choose **Regenerate** to replace only the selected layout after confirmation.
 
 ## Download geometry
 
@@ -79,8 +89,8 @@ The dashed circle represents a reference cylinder. Tube and hardware are exclude
 
 ## Try face pockets
 
-1. On the initial six-slot Rail, choose **Adhesive tape**. Select **View from below**. The recess starts at 30 × 12.4 × 0.3 mm. You can edit the length and choose 0° or 90°.
-2. Add **Disc magnet**. The initial base is too thin for the two Ø10.3 × 3.2 mm pockets. Set its thickness to 4.2 mm to leave a 1 mm floor.
+1. On the initial six-slot Rail, choose **Face recesses → Adhesive tape** and select **Add group**. Select **View from below**. The recess starts at 30 × 12.4 × 0.3 mm. You can edit the length and choose 0° or 90°.
+2. Select **Disc magnet**. The initial base is too thin for the two Ø10.3 × 3.2 mm pockets. Set its thickness to 4.2 mm to leave a 1 mm floor and select **Add group**.
 3. Start a fresh Rail, expand the base to 26 mm wide and set a thickness of 17 mm. Add **ARRI ⅜″ preparation**. Look from below for four holes, four radial slots and the Ø7.9375 × 16 mm pilot. The editor reserves a Ø22 mm contact area. **The STL is unthreaded.** Machine and measure the interface before use.
 4. For a Clamp alone, set length to 46 mm, width to 48 mm and height to 27 mm. Leave the split centred. Choose two ARRI preparations, then **View from above**. Each half gets one preparation and a separate STL.
 
@@ -115,12 +125,12 @@ The inspection modes are alternatives. A new model revision opens assembled. Cha
 3. Search by title or tag and filter by component type. **Duplicate** creates another entry. **Edit details** changes the title and tags. To keep a design variant, open a copy, edit it and add the current project again.
 4. **Download collection** includes all entries, even those hidden by filters. Use **Open collection** to load the file in another session. Loading the collection leaves the project in the editor untouched.
 
-Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v12 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
+Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v13 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
 
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a two-piece Clamp yields five files, or six with the tube bridge. A three-piece Clamp adds one more. Hardware is excluded.
-- **Save JSON** always downloads a v12 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
+- **Save JSON** always downloads a v13 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

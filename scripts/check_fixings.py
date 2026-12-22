@@ -22,7 +22,7 @@ def openings(definition, tri, vertices, bottom, thickness):
             if point["removed"]:
                 continue
             x, y = float(point["x"]), float(point["y"])
-            rect = block["kind"] == "ties"
+            rect = block["kind"] == "band"
             if rect:
                 w, h = float(block["span"]), float(block["gap"])
                 if point["angle"] == 90:
@@ -50,7 +50,7 @@ def openings(definition, tri, vertices, bottom, thickness):
                     centers.append((close.max(axis=0)+close.min(axis=0))/2)
             require(worst<=atol, "opening deviation")
             errors.append(worst)
-        if block["kind"] == "amps" and block["mode"] == "auto":
+        if block.get("pattern") == "amps" and block["mode"] == "auto":
             spacing = np.array([1.496, 1.181])*25.4
             if block["angle"] == 90:
                 spacing = spacing[::-1]

@@ -1,3 +1,4 @@
+import { addFixing, selectFixing } from './choose-fixing.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -9,13 +10,14 @@ export async function verifyFixings({page,out,ready,blocked,field,has,save,load,
   const accept = ()=>page.once('dialog',d=>d.accept());
   const read = async name=>JSON.parse(await readFile(resolve(out,name+'.json'),'utf8'));
   const checkWidth = async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await click('new-amps');
-  await blocked();
+  await selectFixing(page,'amps');
+  assert(await page.isDisabled('#addFixing'));
   await has('width','15.6718');
   await page.check('[name=base][value=expanded]');
   await field('width','50');
+  await addFixing(page,'amps');
   await ready();
-  await click('new-ties');
+  await addFixing(page,'ties');
   await ready();
   await checkWidth();
   await field('length','');
@@ -138,7 +140,7 @@ export async function verifyFixings({page,out,ready,blocked,field,has,save,load,
   await ready();
   assert.deepEqual(attempted,[]);
   page.off('download',listener);
-  await click('new-holes');
+  await addFixing(page,'holes');
   await ready();
   await page.selectOption('#holes-metric','M5');
   await ready();

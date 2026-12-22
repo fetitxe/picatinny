@@ -225,10 +225,10 @@ test('P1-K mounted guide travels independently and never joins the seven physica
   assert.equal(hash(roundtrip(all)),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
 });
 
-test('P1-K flat v12, public validation, libraries, rejected references',()=>{
+test('P1-K flat v13, public validation, libraries, rejected references',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const legacy = parseDesign(examples.assembly);
@@ -239,7 +239,7 @@ test('P1-K flat v12, public validation, libraries, rejected references',()=>{
   for (const d of revs) {
     const changed = {...d,clamp:selectControl(d.clamp,'cam')};
     const project = JSON.parse(serializeDesign(changed));
-    assert.equal(project.schema,12);
+    assert.equal(project.schema,13);
     const prior = JSON.parse(serializeDesign(d));
     assert.deepEqual(project,{...prior,clamp:{...prior.clamp,control:'cam'}});
     assert.deepEqual(roundtrip(changed),changed);

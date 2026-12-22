@@ -14,7 +14,7 @@ const wasm = await init();
 wasm.setup();
 const wide = () => ({ ...blank(),base:'expanded',width:'50' });
 const mixed = () => addBlock(addBlock(wide(),'amps'),'ties');
-const group = (d,k)=>d.blocks.find(b=>b.kind===k);
+const group = (d,k)=>d.blocks.find(b=>b.id===k);
 const codes = d=>resolveProject(d).errors.map(e=>e.code);
 const resize = (d,changes)=>changeSupport(d,{...d,...changes});
 const restore = d=>parseProject(serialize(d));
@@ -51,7 +51,7 @@ test('AC-05 mixed example, mirrored centers and three groups in one mesh',()=>{
   assert.equal(Number(a.y),-Number(b.y));
   assert.deepEqual(removeBlock(d,'holes'),mixed());
   assert.deepEqual(removeBlock(removeBlock(mixed(),'ties'),'amps'),wide());
-  assert.throws(()=>addBlock(d,'ties'),/invalidFile/);
+  assert.equal(addBlock(d,'ties').blocks.at(-1).id,'ties-2');
   assert.throws(()=>addBlock(d,'other'),/invalidFile/);
 });
 
@@ -163,7 +163,7 @@ test('AC-08 no solution or incomplete reservation never moves a sibling or repla
   assert.deepEqual(regeneration(empty,'amps'),{error:'checkInputs'});
   const small = resize(customize(),{base:'minimal'});
   const saved = serialize(small);
-  for (const b of small.blocks) assert.deepEqual(regeneration(small,b.kind),{error:'noSpace'});
+  for (const b of small.blocks) assert.deepEqual(regeneration(small,b.id),{error:'noSpace'});
   assert.equal(serialize(small),saved);
 });
 
@@ -199,8 +199,8 @@ test('AC-12 automatic, manual, conflict, language and independent copies round-t
     assert.notEqual(d.blocks[0].items[0].x,'200');
   }
   assert.equal(restore(changeItem(mixed(),'ties','p1',{x:'3,25'})).blocks[1].items[0].x,'3.25');
-  assert.equal(JSON.parse(serialize(blank())).schema,12);
-  assert.equal(JSON.parse(serialize(mixed())).schema,12);
+  assert.equal(JSON.parse(serialize(blank())).schema,13);
+  assert.equal(JSON.parse(serialize(mixed())).schema,13);
 });
 
 test('AC-12 reject foreign IDs, revisions, incomplete catalog and forged automatic patterns',()=>{
@@ -219,9 +219,9 @@ test('AC-12 reject foreign IDs, revisions, incomplete catalog and forged automat
 test('AC-12 largest editable inventory can be saved even in conflict',()=>{
   let d = addBlock(mixed(),'holes');
   for (const b of d.blocks) {
-    while (group(d,b.kind).items.length<maxItems) d = appendItem(d,b.kind);
-    for (const item of group(d,b.kind).items)
-      d = changeItem(d,b.kind,item.id,{x:'-999999.9999',y:'-999999.9999'});
+    while (group(d,b.id).items.length<maxItems) d = appendItem(d,b.id);
+    for (const item of group(d,b.id).items)
+      d = changeItem(d,b.id,item.id,{x:'-999999.9999',y:'-999999.9999'});
   }
   assert.ok(Buffer.byteLength(serialize(d))<=byteLimit);
   assert.deepEqual(restore(d),d);

@@ -1,3 +1,4 @@
+import { addFixing } from './choose-fixing.mjs';
 import assert from 'node:assert/strict';
 import { paceDownload } from './download-pacing.mjs';
 import { mkdir,readFile,writeFile } from 'node:fs/promises';
@@ -92,13 +93,15 @@ try {
   await click('duplicate');
   await ready();
   const started = performance.now();
-  await click('new-tape');
+  await addFixing(page,'tape');
   await ready();
   report.faceMs = performance.now()-started;
   assert.equal(await value('tape-span'),'30');
   assert.equal(await page.locator('#map .tape').count(),1);
   await railFile('tape');
-  await click('new-magnet');
+  await field('thickness','4,2');
+  await addFixing(page,'magnet');
+  await field('thickness','3');
   assert((await page.textContent('#magnet-sizes')).includes(labels.es.faceMinimum));
   await locked('faceBase',1);
   await page.click('#errors button');
@@ -111,7 +114,7 @@ try {
   await count(1);
   const combo = await railFile('combo');
   const saved = await download('save','picatinny_rail_mm.json','combo.json');
-  assert.equal(JSON.parse(saved).schema,12);
+  assert.equal(JSON.parse(saved).schema,13);
   await click('original');
   await ready();
   same(initial,await download('save'));
@@ -121,8 +124,8 @@ try {
   await answer(()=>click('magnet-remove'),true);
   await answer(()=>click('tape-remove'),true);
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,12);
-  report.tests.push('v12 copy, tape, insufficient floor, magnet, original and identical reload');
+  assert.equal(JSON.parse(await download('save')).schema,13);
+  report.tests.push('v13 copy, tape, insufficient floor, magnet, original and identical reload');
 
   const rail = {...newDesign().rail,base:'lugs',lugs:defaultLugs(),thickness:'7'};
   const mixed = addBlock(addBlock(addBlock(rail,'holes'),'tape'),'magnet');
@@ -169,7 +172,7 @@ try {
   await field('thickness','17');
   await click('duplicate');
   await ready();
-  await click('new-pinlock');
+  await addFixing(page,'pinlock');
   await ready();
   assert.equal(await page.locator('#map .pinlock:not(.reserve)').count(),9);
   assert((await text('warnings')).includes(labels.es.machineReceiver));
@@ -202,7 +205,13 @@ try {
   await ready();
   await click('duplicate');
   await ready();
-  await click('obj-new-pinlock');
+  await field('clampHeight','27');
+  await field('clampWidth','48');
+  await field('clampLength','46');
+  await addFixing(page,'pinlock','obj-');
+  await field('clampWidth','36');
+  await field('clampLength','24');
+  await field('clampHeight','18');
   await locked('faceRoof',1);
   await page.click('#errors button');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'clampHeight');
@@ -270,7 +279,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(zip,await download('download'));
-    report.tests.push('v12 WebGL recovery, JSON accessible while geometry export is locked');
+    report.tests.push('v13 WebGL recovery, JSON accessible while geometry export is locked');
   }
   report.tests.push('all families on both faces, two stops, section, explosion, five individual files and identical ZIP');
 
@@ -280,14 +289,14 @@ try {
   await field('entryTitle','Private faces 47931');
   await click('applyEntry');
   await choice('libraryScope','aux');
-  assert.match(await text('entryList'),/Alojamientos de cara.*v12/);
+  assert.match(await text('entryList'),/Alojamientos de cara.*v13/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:13}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:14}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(zip,await download('download'));
   report.tests.push('library, filtering, unknown version keeps valid project');

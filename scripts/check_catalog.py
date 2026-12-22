@@ -1,4 +1,4 @@
-"""Check v4 test exports without calling JavaScript or repairing STL geometry."""
+"""Check catalog test exports without calling JavaScript or repairing STL geometry."""
 import json
 import math
 import sys
@@ -10,7 +10,7 @@ from check_rail import area, floor, intersections, require, side, surface
 
 root = Path("artifacts/stage5")
 folders = sorted((root/"models").glob("*/project.json"))
-require(len(folders) == 59, "generate catalog cases first")
+require(len(folders) == 73, "generate catalog cases first")
 # Medium clearance, countersunk diameter, head diameter and height, nut
 # flats and height, short insert hole and depth. See docs/CATALOGO.md.
 sizes = {"M3": (3.4, 6.72, 5.5, 3, 5.5, 2.4, 4, 4),
@@ -49,7 +49,7 @@ def opening(tri, block, item, adjust, origin, width, top, bottom):
     d, sink, head, k, flats, nut, hole, depth = sizes[block.get("metric", "M4")]
     r = (d+adjust)/2
     z = bottom+.004
-    band = kind in ("ties", "straps")
+    band = kind == "band"
     if band:
         dx, dy = float(block["span"])/2, float(block["gap"])/2
     elif kind == "inserts":
@@ -103,6 +103,10 @@ def opening(tri, block, item, adjust, origin, width, top, bottom):
 def check(path, support, sign, center):
     cuts = [(b, p) for b in support.get("blocks", []) for p in b["items"]
             if not p["removed"] and (not sign or float(p["y"])*sign > 0)]
+    for block in support.get('blocks', []):
+        if block.get('pattern') == 'amps':
+            x, y = (1.496*12.7, 1.181*12.7) if block['angle'] == 0 else (1.181*12.7, 1.496*12.7)
+            near([(float(p['x']), float(p['y'])) for p in block['items']], [(-x, y), (x, y), (-x, -y), (x, -y)])
     channels = sum({"inserts": 0, "nuts": 2}.get(b["kind"], 1) for b, _ in cuts)
     _, mesh, tri, _ = surface(path, channels+int(bool(sign)))
     if sign:

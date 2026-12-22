@@ -1,6 +1,6 @@
 # Fijaciones del Raíl · Primera distribución
 
-Esta página recoge el catálogo inicial de la etapa 3. Consulta el [catálogo de la etapa 5](CATALOGO.md) para las variantes de ambos componentes, las reservas y el ajuste avanzado.
+La [selección de P2.1b](ETAPA-P2-1b.md) permite repetir y reordenar bloques y aplicar AMPS a las variantes circulares. Esta página recoge el catálogo inicial de la etapa 3. Consulta el [catálogo de la etapa 5](CATALOGO.md) para las variantes de ambos componentes, las reservas y el ajuste avanzado.
 
 Para explorar el caso mixto, pulsa **Probar AMPS y bridas en una base de 50 mm** o abre [el ejemplo JSON](../public/example-fixings.json). El ejemplo tiene seis ranuras, cuatro pasantes M4 y dos pasos de cinta. Elegir el ejemplo sustituye la configuración y pide confirmación si hay ediciones pendientes. Añadir un bloque individual conserva la base actual.
 
@@ -30,7 +30,7 @@ Se exige un mínimo numérico de 0,01 mm en bordes, franja y separaciones. Si la
 
 ## Cómo editar sin perder puntos · V-01 a V-04
 
-1. **Añadir.** Se admite un bloque de cada clase en esta etapa. El patrón tiene cuatro puntos. Pasantes y Bridas permiten de uno a ocho puntos solicitados por bloque. Se empieza con dos. Cada elemento se identifica por su bloque y su código, por ejemplo Bridas P2.
+1. **Añadir.** Se admiten hasta doce bloques por componente. El patrón tiene cuatro puntos. Pasantes y Bridas permiten de uno a ocho puntos solicitados por bloque. Se empieza con dos. Cada elemento se identifica por su bloque y su código, por ejemplo Bridas P2.
 2. **Distribuir.** AMPS se centra en el cuerpo. Los demás grupos buscan primero un reparto equilibrado entre los laterales disponibles. Después prueban otras posiciones interiores, márgenes y espacios junto a reservas existentes. La búsqueda es determinista y acotada. Si falla, el bloque automático queda sin puntos, mantiene la cantidad solicitada y muestra un error. Se puede ajustar la superficie, cambiar sus generales o añadir centros manualmente. El resultado no demuestra que sea imposible otro reparto.
 3. **Personalizar.** Pulsa **Editar centros** y modifica un punto, retíralo o añade otro. El bloque completo pasa a personalizado. Los puntos iniciales llevan prefijo P y las altas llevan U. Una baja conserva identidad y datos para poder recuperarla. Una alta propone una sola posición sin mover los demás. Si no encuentra sitio, empieza en el origen con un conflicto explícito. Se admiten hasta 16 registros por bloque contando las bajas.
 4. **Cambiar generales.** Un cambio en la longitud útil o en los laterales recalcula los grupos automáticos en orden de creación, reservando primero los personalizados. La métrica o sección del paso sigue determinando sus dimensiones. Los centros y giros personalizados se conservan. La orientación general se aplicará al regenerar. Cambiar la cantidad nunca rellena huecos de un grupo personalizado. Si el inventario difiere, ajusta la cantidad, recupera o retira puntos o añade los que falten. En AMPS se exigen cuatro y se advierte que los centros personalizados pueden diferir del patrón.

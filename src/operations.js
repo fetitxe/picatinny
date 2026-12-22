@@ -83,7 +83,7 @@ export function dimensions(block,spec) {
   if (isFace(kind)) return faceIssues(block,spec);
   const issues = [];
   if (isBand(kind)) {
-    const min = kind==='ties' ? [strap.width,strap.thickness] : [0,0];
+    const min = block.preset==='t50r' ? [strap.width,strap.thickness] : [0,0];
     for (const [key,index] of [['span',0],['gap',1]]) {
       const size = ticks(block[key]);
       if (size===null || short(toMM(size)-min[index]))

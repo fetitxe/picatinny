@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import { mkdir,readFile,writeFile } from 'node:fs/promises';
+import { preview } from 'vite';
+import { chromium,webkit } from 'playwright';
+import { addFixing,selectFixing } from './choose-fixing.mjs';
+import { parseDesign,serializeDesign } from '../src/project.js';
+import { labels } from '../src/rail-strings.js';
+import { paceDownload } from './download-pacing.mjs';
+
+const engine = process.env.RAIL_BROWSER || 'chrome';
+const out = 'artifacts/p2-1b/'+engine;
+await mkdir(out,{recursive:true});
+const url = 'http://127.0.0.1:4216/picatinny/';
+const server = await preview({preview:{host:'127.0.0.1',port:4216,strictPort:true}});
+let browser;
+try {
+  browser = engine==='webkit'?await webkit.launch():await chromium.launch({
+    channel:engine,args:['--enable-unsafe-swiftshader'],
+  });
+  const errors = [],checks = [];
+  const page = await browser.newPage({viewport:{width:1440,height:1000},hasTouch:true,acceptDownloads:true});
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.route('**/*',route=>{
+    const r = route.request(),href = r.url();
+    if (href.startsWith('blob:') || (href.startsWith(url) && r.method()==='GET' && !/[?#]/.test(href)))
+      return route.continue();
+    errors.push(href);
+    return route.abort();
+  });
+  const ready = ()=>page.waitForSelector('#download:enabled');
+  const click = id=>page.click('#'+id);
+  const input = (id,val)=>page.fill('#'+id,String(val));
+  const select = (id,val)=>page.selectOption('#'+id,val);
+  const focus = ()=>page.evaluate(()=>document.activeElement.id);
+  const base = key=>page.check('[name=base][value='+key+']');
+  const answer = async(id,yes)=>{
+    page.once('dialog',d=>yes?d.accept():d.dismiss());
+    await click(id);
+  };
+  const load = async project=>{
+    await page.setInputFiles('#file',{name:'draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
+    await page.waitForSelector('#fileNotice.good');
+  };
+  const download = async(id='save')=>{
+    await paceDownload(engine);
+    const event = page.waitForEvent('download');
+    await click(id);
+    return readFile(await (await event).path());
+  };
+  const save = async()=>JSON.parse(await download());
+  async function fit(width,lang) {
+    await page.setViewportSize({width,height:844});
+    await select('lang',lang);
+    assert.equal(await page.textContent('#family option:checked'),labels[lang].fastener);
+    assert.equal(await page.textContent('label:has(#new-pattern) > span'),labels[lang].fixLayout);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert(await page.evaluate(()=>{
+      const keys = [...document.querySelectorAll('[id]')].map(e=>e.id);
+      return new Set(keys).size===keys.length;
+    }));
+    await page.locator('#options').screenshot({path:out+'/picker-'+lang+'-'+width+'.png'});
+  }
+  await page.goto(url);
+  await ready();
+  await selectFixing(page,'holes');
+  assert(await page.isDisabled('#addFixing'));
+  assert.equal(await page.textContent('#fixReason'),labels.es.needWings);
+  await input('count',2);
+  await selectFixing(page,'tape');
+  assert(await page.isDisabled('#addFixing'));
+  await input('new-span','');
+  assert.equal(await page.textContent('#fixReason'),labels.es.decimal);
+  await input('new-span','16,5');
+  assert(await page.isEnabled('#addFixing'));
+  await selectFixing(page,'holes');
+  await input('count',6);
+  await base('expanded');
+  assert(await page.isDisabled('#addFixing'));
+  await click('fixField');
+  assert.equal(await focus(),'width');
+  assert.equal(await page.inputValue('#width'),'26');
+  await input('width',60);
+  await input('thickness',9);
+  await input('count',12);
+  await addFixing(page,'holes');
+  await addFixing(page,'holes');
+  await ready();
+  for (const width of [320,390,1440]) for (const lang of ['es','en']) await fit(width,lang);
+  checks.push('base guard, linked dimension, 320/390/1440 ES/EN and unique DOM ids');
+  const first = await save();
+  const [a,b] = first.rail.blocks;
+  assert.equal(b.id,'holes-2');
+  await click('holes-2-edit');
+  await input('holes-2-p1-x',a.items[0].x);
+  await input('holes-2-p1-y',a.items[0].y);
+  const issue = page.locator('#errors button').filter({hasText:'Through holes #2 P1'}).first();
+  assert.match(await issue.textContent(),/Through holes #1 P1/);
+  assert(await page.isDisabled('#download'));
+  assert.equal(await page.locator('#map .bad').count(),4);
+  await issue.click();
+  assert.equal(await focus(),'holes-2-p1-x');
+  await click('holes-2-raiseBlock');
+  assert.equal(await page.locator('#groups h3').first().textContent(),'Through holes #2');
+  const draft = await save();
+  assert.deepEqual(draft.rail.blocks[1],a);
+  await base('minimal');
+  assert(await page.isDisabled('#addFixing'));
+  assert(await page.isEnabled('#holes-2-p1-x'));
+  assert.deepEqual((await save()).rail.blocks[0],draft.rail.blocks[0]);
+  await load(draft);
+  await answer('holes-2-regenerate',false);
+  assert.deepEqual(await save(),draft);
+  await answer('holes-2-regenerate',true);
+  await ready();
+  assert.deepEqual((await save()).rail.blocks,[b,a]);
+  await answer('holes-2-remove',true);
+  assert.deepEqual((await save()).rail.blocks,[a]);
+  checks.push('collision, highlight, focus, manual edit on incompatible base, reload, reorder, cancel, regenerate, remove');
+  await select('holes-kind','counterbore');
+  await select('holes-pattern','amps');
+  await select('holes-angle','90');
+  await ready();
+  const pat = (await save()).rail.blocks[0];
+  assert.deepEqual([pat.id,pat.kind,pat.pattern,pat.items.length],['holes','counterbore','amps',4]);
+  await addFixing(page,'ties');
+  await addFixing(page,'straps');
+  await ready();
+  await input('straps-span',4);
+  await select('straps-preset','ties');
+  assert(await page.isDisabled('#download'));
+  await page.click('#errors button');
+  assert.equal(await focus(),'straps-span');
+  await select('straps-preset','straps');
+  await ready();
+  const bands = await save();
+  assert.deepEqual(bands.rail.blocks.slice(1).map(b=>[b.kind,b.preset,b.span]),[['band','t50r','5.2'],['band','custom','4']]);
+  const stl = await download('download');
+  await load(bands);
+  await ready();
+  assert(stl.equals(await download('download')));
+  checks.push('switch seats, AMPS, preset limits, rectangular passages and identical STL after reload');
+  const historical = JSON.parse(await readFile('tests/fixtures/p2-1a.json','utf8'));
+  for (const {project} of historical) {
+    await load(project);
+    assert.deepEqual(await save(),JSON.parse(serializeDesign(parseDesign(JSON.stringify(project)))));
+  }
+  assert(await page.isDisabled('#download'));
+  await page.click('#errors button:first-child');
+  assert.equal(await focus(),'obj-magnet-p1-y');
+  await input('clampWidth',60);
+  await input('clampLength',80);
+  await addFixing(page,'magnet','obj-');
+  await click('obj-magnet-2-raiseBlock');
+  assert.deepEqual((await save()).clamp.tripart.pending,[{block:'magnet',id:'p1',side:0}]);
+  checks.push('v12 conversion, pending face preserved when adding a second upper recess');
+  await click('fresh');
+  await base('expanded');
+  await input('count',1);
+  await input('width',36);
+  await addFixing(page,'holes');
+  await ready();
+  assert.equal(await page.getAttribute('#options','data-state'),'manual');
+  await click('addFixing');
+  assert.equal(await focus(),'holes-2-add');
+  await click('holes-2-add');
+  assert.equal(await focus(),'holes-2-u1-x');
+  assert(await page.isDisabled('#download'));
+  checks.push('manual placement offered, no partial auto placement, invalid export locked');
+  assert.deepEqual(errors,[]);
+  console.log(engine,browser.version(),checks);
+  await writeFile(out+'/checks.json',JSON.stringify({engine,version:browser.version(),checks,errors},null,2));
+} finally {
+  await browser?.close();
+  await server.close();
+}

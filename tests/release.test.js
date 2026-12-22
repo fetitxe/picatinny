@@ -31,17 +31,17 @@ test('P1-M eight bilingual gallery entries match their portable files, support a
   }
 });
 
-test('P1-M all eleven project versions migrate together, validate and reload identically',()=>{
+test('P2-B all thirteen project versions migrate together, validate and reload identically',()=>{
   const ajv=new Ajv2020({strict:true});
   const schema=name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  const versions=JSON.parse(readFileSync('tests/fixtures/p2-a.json','utf8'));
-  const entries=Array.from({length:11},(_,index)=>{
+  const versions=JSON.parse(readFileSync('tests/fixtures/p2-a.json','utf8')).slice(0,11);
+  versions.push(JSON.parse(readFileSync('tests/fixtures/p2-1a.json','utf8'))[1],{project:JSON.parse(gallery.fixings)});
+  const entries=Array.from({length:13},(_,index)=>{
     const v=index+1, name=(['rail','rail','assembly'][index]??'project')+'-v'+v;
     ajv.addSchema(schema(name),name+'.schema.json');
     assert.equal(versions[index].project.schema,v);
     return {id:'sample-'+v,title:'v'+v,tags:[],project:versions[index].project};
   });
-  ajv.addSchema(schema('project-v12'),'project-v12.schema.json');
   const validate=ajv.compile(schema('library-v1'));
   const raw={product:'alpha-tactical.picatinny.library',schema:1,entries};
   assert(validate(raw),JSON.stringify(validate.errors));
@@ -49,11 +49,11 @@ test('P1-M all eleven project versions migrate together, validate and reload ide
   assert(validate(JSON.parse(text)),JSON.stringify(validate.errors));
   assert.deepEqual(parseLibrary(text),parseLibrary(JSON.stringify(raw)));
   for(const [i,e] of parseLibrary(text).entries()) {
-    assert.equal(e.project.schema,12);
+    assert.equal(e.project.schema,13);
     assert.deepEqual(parseDesign(JSON.stringify(e.project)),parseDesign(JSON.stringify(entries[i].project)));
   }
   const future=JSON.parse(text);
-  future.entries.at(-1).project.schema=13;
+  future.entries.at(-1).project.schema=14;
   assert(!validate(future));
   assert.throws(()=>parseLibrary(JSON.stringify(future)));
   assert.equal(serializeLibrary(parseLibrary(text)),text);

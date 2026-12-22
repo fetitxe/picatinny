@@ -1,8 +1,8 @@
 {
   "product": "alpha-tactical.picatinny",
-  "schema": 12,
+  "schema": 13,
   "reference": "mil-std-1913-1995-cn1-1999",
-  "rules": "project-1",
+  "rules": "project-2",
   "catalog": "civil-9",
   "unit": "mm",
   "rail": {
@@ -24,6 +24,7 @@
     "adjustment": null,
     "blocks": [
       {
+        "id": "tape",
         "kind": "tape",
         "mode": "auto",
         "items": [
@@ -40,6 +41,7 @@
         "span": "30"
       },
       {
+        "id": "magnet",
         "kind": "magnet",
         "mode": "auto",
         "items": [

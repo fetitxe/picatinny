@@ -1,0 +1,114 @@
+import { circular,createBlock,faceKinds,maxCount,rotates,screws,usesPattern,variant } from './fixing-catalog.js';
+import { offer } from './availability.js';
+
+const families = Object.freeze({fastener:[...circular,'slots'],passage:['ties','straps'],recess:faceKinds});
+export function groupName(t,blocks,key) {
+  const block = blocks?.find(b=>b.id===key);
+  if (!block) return '';
+  const label = b=>usesPattern(b) ? (b.kind==='holes'?'':t(b.kind)+' · ')+t('amps') : t(variant(b));
+  const same = blocks.filter(b=>label(block)===label(b))
+    .sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
+  return label(block)+(same.length>1?' #'+(same.indexOf(block)+1):'');
+}
+
+export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}) {
+  const parent = el('options'), part = prefix?'clamp':'rail';
+  const fields = node('div',parent,undefined,'pair');
+  const controls = [];
+  let spec,proposal,previous,option;
+  function select(id,title) {
+    const label = node('label',fields);
+    const caption = node('span',label);
+    const input = node('select',label);
+    input.id = prefix+id;
+    controls.push({input,caption,title});
+    input.onchange = ()=>render(spec);
+    return input;
+  }
+  const family = select('family','family');
+  const choice = select('variant','variant');
+  const metric = select('new-metric','metric');
+  const layout = select('new-pattern','fixLayout');
+  const angle = select('new-angle','angle');
+  const count = select('new-count','quantity');
+  const sizes = ['span','gap','travel'].map(key=>{
+    const label = node('label',fields);
+    const caption = node('span',label);
+    const wrap = node('span',label,undefined,'input');
+    const input = node('input',wrap);
+    input.id = prefix+'new-'+key;
+    input.inputMode = 'decimal';
+    input.autocomplete = 'off';
+    input.oninput = ()=>render(spec);
+    input.onblur = ()=>{ input.value = displayed(input.value); };
+    node('small',wrap,'mm');
+    return {key,label,caption,input};
+  });
+  function options(input,list,initial=list[0]) {
+    const value = input.value;
+    input.replaceChildren();
+    for (const k of list) {
+      const text = input===metric||input===count?k:input===angle?k+'°':t(k)+(k==='ties'?' · T50R':'');
+      node('option',input,text).value = k;
+    }
+    input.value = list.includes(value)?value:initial;
+  }
+  const reason = node('p',parent,'','hint');
+  reason.id = prefix+'fixReason';
+  reason.setAttribute('role','status');
+  const review = button(parent,'fixField','',()=>document.getElementById(proposal.field).focus());
+  const create = button(parent,'addFixing','',()=>add(proposal));
+  create.setAttribute('aria-describedby',reason.id);
+  function render(surface) {
+    spec = surface;
+    const language = document.documentElement.lang;
+    const signature = [language,...controls.map(c=>c.input.value)].join('/');
+    if (signature!==previous) {
+      options(family,Object.keys(families));
+      options(choice,families[family.value]);
+      options(metric,Object.keys(screws),'M4');
+      options(layout,['byCountPattern','amps']);
+      options(angle,['0','90']);
+      options(count,Array.from({length:maxCount},(_,i)=>String(i+1)));
+      for (const {caption,title} of controls) caption.textContent = t(title);
+      if (family.value==='passage') choice.previousSibling.textContent = t('preset');
+      previous = [language,...controls.map(c=>c.input.value)].join('/');
+    }
+    const kind = choice.value;
+    const pattern = circular.includes(kind) && layout.value==='amps';
+    const b = pattern ? {...createBlock('amps'),kind} : createBlock(kind);
+    metric.parentElement.hidden = !b.metric;
+    layout.parentElement.hidden = !circular.includes(kind);
+    angle.parentElement.hidden = !rotates(kind)&&!pattern;
+    count.parentElement.hidden = pattern;
+    if (option!==kind) {
+      count.value = String(createBlock(kind).count);
+      for (const {key,input} of sizes) input.value = displayed(b[key]??'');
+      option = kind;
+    }
+    for (const {key,label,caption,input} of sizes) {
+      label.hidden = !(key in b);
+      if (label.hidden) continue;
+      caption.textContent = t(kind==='tape'?'tapeSpan':key);
+      if (document.activeElement!==input) input.value = displayed(input.value);
+      b[key] = input.value;
+    }
+    if (!pattern) b.count = Number(count.value);
+    if (b.metric) b.metric = metric.value;
+    if ('angle' in b) b.angle = Number(angle.value);
+    proposal = offer(project(),part,b,spec);
+    const {state,code,field,min} = proposal;
+    parent.dataset.state = state;
+    reason.hidden = state==='ready';
+    review.hidden = !field;
+    if (field) {
+      const name = field.startsWith('lug-') ?
+        t(field.includes('negative')?'lugNegative':'lugPositive')+' · '+t(field.endsWith('span')?'lugSpan':'lugReach') : t(field);
+      reason.textContent = t('minimumFor').replace('{field}',name).replace('{min}',fmt(min));
+      review.textContent = t('reviewSize');
+    } else reason.textContent = code?t(code).replace('{min}',fmt(min)).replace('{max}',fmt(proposal.max)):'';
+    create.textContent = '+ '+t(state==='manual'?'manualAdd':'addFixing');
+    create.disabled = !proposal.candidate;
+  }
+  return render;
+}

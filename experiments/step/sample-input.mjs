@@ -6,7 +6,7 @@ import init from 'manifold-3d';
 
 const example = name=>parseDesign(readFileSync(new URL('../../public/example-'+name+'.json',import.meta.url),'utf8'));
 const rail = example('fixings');
-rail.rail.blocks = rail.rail.blocks.filter(b=>b.kind==='amps');
+rail.rail.blocks = rail.rail.blocks.filter(b=>b.pattern==='amps');
 export const designs = {rail,clamp_a:example('project')};
 
 export async function reference() {

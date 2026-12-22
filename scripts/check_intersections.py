@@ -64,7 +64,7 @@ if __name__ == "__main__":
     else:
         root = Path("artifacts/stage"+str(stage))
         files = sorted((root / "models").glob("*/*.stl" if stage>=4 else "*.stl"))
-        count = {2:48,3:20,4:72,5:93}[stage]
+        count = {2:48,3:20,4:72,5:114}[stage]
     if len(files) != count:
         raise ValueError("run the corresponding model verification first")
     failed = {}

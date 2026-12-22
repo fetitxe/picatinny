@@ -20,7 +20,7 @@ const model = design=>generateDesign(wasm,design);
 const bytes = (design,id='assembly')=>Buffer.from(exportFile(design,model(design),id).data);
 const codes = d=>resolveDesign(d).errors.map(e=>e.code);
 const copy = d=>parseDesign(serializeDesign(d));
-const block = (d,k)=>d.blocks.find(b=>b.kind===k);
+const block = (d,k)=>d.blocks.find(b=>b.id===k);
 const bad = (d,code)=>{
   assert.ok(codes(d).includes(code),JSON.stringify(resolveDesign(d).errors));
   assert.throws(()=>model(d),/dimensions/);
@@ -171,7 +171,7 @@ test('AC-05 travel and strap size reject non-positive, inverted or excessive dim
   }
 });
 
-test('AC-12 v12 duplication, reset, invalid files, and maximum edited inventory',()=>{
+test('AC-12 v13 duplication, reset, invalid files, and maximum edited inventory',()=>{
   const d = sample(), dup = duplicateDesign(d);
   dup.clamp.blocks[0].items[0].x='0';
   dup.rail.adjustment = '0.2';

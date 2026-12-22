@@ -1,3 +1,4 @@
+import { groupName } from './fixing-picker.js';
 import { version } from '../package.json';
 import { createRunner } from './runner.js';
 import { createViewer } from './viewer.js';
@@ -298,10 +299,10 @@ function showErrors() {
   list.replaceChildren();
   const canSave = canSaveDesign(design);
   el('save').disabled = !canSave;
-  const message = ({kind,id,field,code,min,max,other,otherId,component,lug,zone})=>
+  const message = ({kind,block,id,field,code,min,max,other,otherBlock,otherId,component,lug,zone})=>
     (kind||field.endsWith('adjustment')?t(component||'rail')+' · ':'')+
-    (zone?zones.title(field):lug?lugs.fieldName({lug,field}):t(kind || field.replace(/^obj-/,'')))+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
-      +(other?' '+t(other)+' '+otherId.toUpperCase()+'.':'');
+    (zone?zones.title(field):lug?lugs.fieldName({lug,field}):block?groupName(t,design[component||'rail'].blocks,block):t(kind || field.replace(/^obj-/,'')))+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
+      +(other?' '+(otherBlock?groupName(t,design[component||'rail'].blocks,otherBlock):t(other))+' '+otherId.toUpperCase()+'.':'');
   el('warnings').replaceChildren(...resolution.warnings.map(issue=>{
     const p = document.createElement('p');
     p.textContent = message(issue);

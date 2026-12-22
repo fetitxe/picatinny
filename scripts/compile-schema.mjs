@@ -27,11 +27,13 @@ for (const version of [1,2,3,4]) {
   // sides. Avoid Ajv's CommonJS-only helper for uniqueItems on objects.
   delete tripart.properties.tripart.properties.pending.uniqueItems;
   await generate('validateTripart.js',standaloneCode(ajv,ajv.compile(tripart.properties.tripart)));
-  const project = await load('project-v12.schema.json');
-  // validRequests and consistentTargets enforce uniqueness on stable keys.
-  delete project.properties.auxiliaries.uniqueItems;
-  delete project.properties.clamp.properties.tripart.properties.pending.uniqueItems;
-  await generate('validate12.js',standaloneCode(ajv,ajv.compile(project)));
+  for (const version of [12,13]) {
+    const project = await load('project-v'+version+'.schema.json');
+    // validRequests and consistentTargets enforce uniqueness on stable keys.
+    delete project.properties.auxiliaries.uniqueItems;
+    delete project.properties.clamp.properties.tripart.properties.pending.uniqueItems;
+    await generate('validate'+version+'.js',standaloneCode(ajv,ajv.compile(project)));
+  }
   const zones = await load('project-v10.schema.json');
   await generate('validateZones.js',standaloneCode(ajv,ajv.compile(zones.properties.zones)));
 }

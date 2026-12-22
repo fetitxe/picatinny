@@ -7,7 +7,7 @@ import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
 import { zoneConflict } from './zones.js';
 import { controlCut } from './controls.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
-import { createBlock, requested, active, pattern, rotates, maxItems } from './fixing-catalog.js';
+import { createBlock, requested, active, pattern, rotates, maxItems, identify, usesPattern, circular } from './fixing-catalog.js';
 
 import { adjustment, corners, footprint, dimensions, hasFinish,
   protectedY, closureBand, closureZ, headPocket, reserve, short, surface } from './operations.js';
@@ -15,14 +15,14 @@ export { protectedY };
 
 const round = value => String(Math.sign(value)*Math.round(Math.abs(value)*SCALE+1e-8)/SCALE);
 const point = (id,x,y,angle=0) => ({ id, x:round(x), y:round(y), angle, removed:false });
-const replace = (draft,block) => ({...draft,blocks:draft.blocks.map(b=>b.kind===block.kind?block:b)});
+const replace = (draft,block) => ({...draft,blocks:draft.blocks.map(b=>b.id===block.id?block:b)});
 
 function readCuts(block,spec) {
   if (dimensions(block).length) return [];
   return active(block).flatMap(item=>{
     const x = ticks(item.x), y = ticks(item.y);
     if (x===null || y===null) return [];
-    return [{ kind:block.kind,id:item.id,x:toMM(x),y:toMM(y),...footprint(block,item.angle,spec?.delta,spec?.onClamp) }];
+    return [{ kind:block.kind,block:block.id,id:item.id,pattern:block.pattern,preset:block.preset,x:toMM(x),y:toMM(y),...footprint(block,item.angle,spec?.delta,spec?.onClamp) }];
   });
 }
 
@@ -171,7 +171,7 @@ function* candidates(spec,shape,count,obstacles) {
 function place(spec,block,reserved,count) {
   const shape = {kind:block.kind,...footprint(block,block.angle,spec.delta,spec.onClamp)};
   const items = [], used = [...reserved], fallback = [];
-  const positions = block.kind==='amps' ? pattern(block.angle) : candidates(spec,shape,count,reserved);
+  const positions = usesPattern(block) ? pattern(block.angle) : candidates(spec,shape,count,reserved);
   function tryPoint(x,y,preferInterior) {
     const item = point('p'+(items.length+1),x,y,rotates(block.kind)?block.angle:0);
     const cut = { ...shape,x:Number(item.x),y:Number(item.y) };
@@ -185,7 +185,7 @@ function place(spec,block,reserved,count) {
     used.push(cut);
   }
   for (const [x,y] of positions) {
-    tryPoint(x,y,block.kind!=='amps');
+    tryPoint(x,y,!usesPattern(block));
     if (items.length===count) return items;
   }
   for (const [x,y] of fallback) {
@@ -238,70 +238,90 @@ export function switchLayout(draft,active) {
     const {kind} = block;
     if (block.mode!=='manual' || !isFace(kind)) continue;
     for (const {id,y} of block.items) {
-      if (tripart?.pending.some(p=>p.kind===kind && p.id===id)) continue;
+      if (tripart?.pending.some(p=>p.block===block.id && p.id===id)) continue;
       const pos = toMM(ticks(y));
       const side = faceSide(before,pos);
       // On the old split itself there was no valid face to begin with.
       if (active && !side) continue;
-      if (!side || side!==faceSide(after,pos)) pending.push({kind,id,side});
+      if (!side || side!==faceSide(after,pos)) pending.push({block:block.id,id,side});
     }
   }
   return active || pending.length ? {...rest,tripart:{active,pending}} : rest;
 }
 
-export function addBlock(draft,kind) {
+export function addBlock(draft,option) {
   const blocks = draft.blocks || [];
-  if (blocks.some(b=>b.kind===kind)) throw new Error('invalidFile');
-  return { ...draft,blocks:[...blocks,generate(surface(draft),createBlock(kind),blocks)] };
+  const block = identify(typeof option==='string'?createBlock(option):option,blocks);
+  return {...draft,blocks:[...blocks,generate(surface(draft),block,blocks)]};
 }
-export function removeBlock(draft,kind) {
+export function moveBlock(draft,key,step) {
+  const blocks = [...draft.blocks], i = blocks.findIndex(b=>b.id===key);
+  if (i<0 || Math.abs(step)!==1 || !blocks[i+step]) return draft;
+  [blocks[i],blocks[i+step]] = [blocks[i+step],blocks[i]];
+  return {...draft,blocks};
+}
+export function removeBlock(draft,key) {
   const {blocks,...rail} = draft;
-  const rest = blocks.filter(b=>b.kind!==kind);
-  return clearPending(rest.length ? {...rail,blocks:rest} : rail,kind);
+  const rest = blocks.filter(b=>b.id!==key);
+  return clearPending(rest.length ? {...rail,blocks:rest} : rail,key);
 }
-export function changeGeneral(draft,kind,changes) {
-  const block = { ...draft.blocks.find(b=>b.kind===kind),...changes };
+export function changeGeneral(draft,key,changes) {
+  const current = draft.blocks.find(b=>b.id===key);
+  if (!current || 'id' in changes || 'items' in changes || 'mode' in changes) throw new Error('invalidFile');
+  const block = {...current,...changes};
+  if (block.kind!==current.kind && !(circular.includes(current.kind) && circular.includes(block.kind)))
+    throw new Error('invalidFile');
+  if (changes.pattern==='amps') {
+    if (!circular.includes(block.kind)) throw new Error('invalidFile');
+    block.count = 4;
+    block.angle ??= 0;
+  }
+  if (changes.pattern===null) {
+    delete block.pattern;
+    delete block.angle;
+  }
   if (block.mode==='manual') return replace(draft,block);
-  return replace(draft,generate(surface(draft),block,draft.blocks.filter(b=>b.kind!==kind)));
+  return replace(draft,generate(surface(draft),block,draft.blocks.filter(b=>b.id!==key)));
 }
-export function changeItem(draft,kind,id,changes) {
-  const block = draft.blocks.find(b=>b.kind===kind);
+export function changeItem(draft,key,id,changes) {
+  const block = draft.blocks.find(b=>b.id===key);
+  if ('id' in changes || !block?.items.some(i=>i.id===id)) throw new Error('invalidFile');
   const items = block.items.map(i=>i.id===id?{...i,...changes}:i);
   let next = replace(draft,{ ...block,mode:'manual',items });
   if ('y' in changes) {
     const pos = ticks(changes.y), spec = surface(next);
-    const old = next.tripart?.pending.find(p=>p.kind===kind && p.id===id);
+    const old = next.tripart?.pending.find(p=>p.block===key && p.id===id);
     if (old && spec && pos!==null && old.side!==0 && faceSide(spec,toMM(pos))===old.side) {
-      const cut = readCuts(next.blocks.find(b=>b.kind===kind),spec).find(p=>p.id===id);
-      if (cut && !short(faceMargins(spec,cut).profile)) next = clearPending(next,kind,id);
+      const cut = readCuts(next.blocks.find(b=>b.id===key),spec).find(p=>p.id===id);
+      if (cut && !short(faceMargins(spec,cut).profile)) next = clearPending(next,key,id);
     }
   }
   return next;
 }
-export function appendItem(draft,kind) {
-  const block = draft.blocks.find(b=>b.kind===kind);
+export function appendItem(draft,key) {
+  const block = draft.blocks.find(b=>b.id===key);
   if (block.items.length>=maxItems) return draft;
   const spec = surface(draft);
   // An explicit addition never redistributes the existing items.
-  const single = kind==='amps'?{ ...block,kind:'holes' }:block;
+  const single = {...block,pattern:undefined};
   const [suggestion] = spec && !dimensions(block).length
     ? place(spec,single,draft.blocks.flatMap(b=>readCuts(b,spec)),1) : [];
   let n = 1;
   while (block.items.some(i=>i.id==='u'+n)) n++;
-  const item = { ...(suggestion || point('',0,0,rotates(kind)?block.angle:0)),id:'u'+n };
+  const item = { ...(suggestion || point('',0,0,rotates(block.kind)?block.angle:0)),id:'u'+n };
   return replace(draft,{ ...block,mode:'manual',items:[...block.items,item] });
 }
 
 // Prepare a complete replacement. The caller must confirm before committing.
-export function regeneration(draft,kind,excluded) {
+export function regeneration(draft,key,excluded) {
   const spec = surface(draft);
-  const block = draft.blocks.find(b=>b.kind===kind);
-  const others = draft.blocks.filter(b=>b.kind!==kind);
-  if (!spec || dimensions(block,spec).length || others.some(b=>readCuts(b,spec).length!==active(b).length))
+  const block = draft.blocks.find(b=>b.id===key);
+  const others = draft.blocks.filter(b=>b.id!==key);
+  if (!spec || !block || dimensions(block,spec).length || others.some(b=>readCuts(b,spec).length!==active(b).length))
     return { error:'checkInputs' };
   const clean = generate({...spec,excluded},block,others);
   if (!clean.items.length) return { error:'noSpace' };
-  return { candidate:clearPending(replace(draft,clean),kind) };
+  return { candidate:clearPending(replace(draft,clean),key) };
 }
 
 export function resolveProject(draft) {
@@ -314,13 +334,14 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
   if (error) errors.push(error);
   const warnings = [], cuts = [];
   for (const block of draft.blocks || []) {
-    const {kind,items} = block;
-    const group = { kind,field:kind+'-regenerate' };
-    const limits = dimensions(block,spec);
+    const {kind,items,id:key} = block;
+    const group = {kind,block:key,field:key+'-regenerate'};
+    const limits = dimensions(block,spec).map(issue=>({...issue,block:key,
+      field:issue.field.replace(kind+'-',key+'-')}));
     errors.push(...limits);
     for (const item of items) for (const axis of ['x','y']) {
       if (ticks(item[axis])===null)
-        errors.push({kind,id:item.id,field:kind+'-'+item.id+'-'+axis,code:'decimal'});
+        errors.push({kind,block:key,id:item.id,field:key+'-'+item.id+'-'+axis,code:'decimal'});
     }
     if (block.mode==='auto' && !items.length && !limits.length && spec)
       errors.push({...group,code:isFace(kind)?'faceSpace':'noSpace'});
@@ -328,7 +349,7 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
     if (block.mode==='manual') {
       if (active(block).length!==requested(block))
         errors.push({...group,code:'inventory',min:active(block).length,max:requested(block)});
-      if (kind==='amps') warnings.push({...group,code:'customPattern'});
+      if (usesPattern(block)) warnings.push({...group,code:'customPattern'});
       if (rotates(kind) && active(block).some(i=>i.angle!==block.angle))
         warnings.push({...group,code:'individualAngles'});
     }
@@ -337,29 +358,29 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
   if (spec) {
     spec.cuts = cuts;
     for (const [index,p] of cuts.entries()) {
-      const {kind,id} = p;
-      const element = {kind,id,field:kind+'-'+id+'-x'};
-      if (draft.tripart?.pending.some(r=>r.kind===kind && r.id===id))
-        errors.push({...element,field:kind+'-'+id+'-assign',code:'pendingFace'});
-      if (lipConflict(spec,p,faceFloor)) errors.push({...element,field:kind+'-'+id+'-y',code:'lipConflict'});
+      const {kind,id,block:key} = p;
+      const element = {kind,id,block:key,field:key+'-'+id+'-x'};
+      if (draft.tripart?.pending.some(r=>r.block===key && r.id===id))
+        errors.push({...element,field:key+'-'+id+'-assign',code:'pendingFace'});
+      if (lipConflict(spec,p,faceFloor)) errors.push({...element,field:key+'-'+id+'-y',code:'lipConflict'});
       const {edge,profile,pad} = margins(spec,p);
       const zoneIssue = zoneConflict(spec,p,faceFloor);
       if (zoneIssue) errors.push({...element,code:zoneIssue});
       const blocked = tubeConflict(spec.tube,reserve(spec,p));
-      if (blocked) errors.push({...element,field:kind+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
+      if (blocked) errors.push({...element,field:key+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
       if (short(pad)) errors.push({...element,code:p.face?'faceGap':'lugFootprint'});
       else if (short(edge)) {
         const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';
-        errors.push({...element,field:kind+'-'+id+'-'+axis,code:'edgeConflict'});
+        errors.push({...element,field:key+'-'+id+'-'+axis,code:'edgeConflict'});
       }
-      if (short(profile)) errors.push({...element,field:kind+'-'+id+'-y',code:p.face?'faceSeam':'profileConflict'});
+      if (short(profile)) errors.push({...element,field:key+'-'+id+'-y',code:p.face?'faceSeam':'profileConflict'});
       if (!short(Math.min(edge,profile)) && Math.min(edge,profile)<.25)
         warnings.push({...element,code:'nearEdge'});
       for (let j=0;j<index;j++) {
         const q = cuts[j];
         if (short(distance(spec,p,q)))
-          errors.push({...element,code:'collision',other:q.kind,otherId:q.id});
+          errors.push({...element,code:'collision',other:q.kind,otherBlock:q.block,otherId:q.id});
       }
     }
   }

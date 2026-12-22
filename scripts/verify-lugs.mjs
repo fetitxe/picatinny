@@ -1,3 +1,4 @@
+import { addFixing } from './choose-fixing.mjs';
 import assert from 'node:assert/strict';
 import { paceDownload } from './download-pacing.mjs';
 import { mkdir,readFile,writeFile } from 'node:fs/promises';
@@ -100,7 +101,7 @@ try {
   assert.equal(await page.locator('#map .lug').count(),4);
   const bare = await railFile('bare');
   const saved = await download('save','picatinny_rail_mm.json','bare.json');
-  assert.equal(JSON.parse(saved).schema,12);
+  assert.equal(JSON.parse(saved).schema,13);
   assert.equal(JSON.parse(saved).rail.base,'lugs');
   assert.deepEqual(JSON.parse(saved).rail.lugs,defaultLugs());
   await click('original');
@@ -109,9 +110,9 @@ try {
   await load(saved);
   await ready();
   same(bare,await download('download'));
-  report.tests.push('v12 explicit copy, original, uncut solid and identical reload');
+  report.tests.push('v13 explicit copy, original, uncut solid and identical reload');
 
-  await click('new-amps');
+  await addFixing(page,'amps');
   await ready();
   assert.equal(await page.locator('#map circle.amps:not(.reserve)').count(),4);
   await shot('amps');
@@ -151,13 +152,13 @@ try {
   await click('applyEntry');
   await choice('libraryScope','aux');
   assert.equal(await page.locator('#entryList article').count(),1);
-  assert.match(await text('entryList'),/Orejetas.*v12/);
+  assert.match(await text('entryList'),/Orejetas.*v13/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
-  report.tests.push('v12 in library, lugs plus stops');
+  report.tests.push('v13 in library, lugs plus stops');
 
   await load(saved);
   await ready();
@@ -165,7 +166,7 @@ try {
   await ready();
   await railFile('positive');
   await choice('lug-positive-count',1);
-  await click('new-holes');
+  await addFixing(page,'holes');
   await ready();
   await click('holes-edit');
   assert.equal(await value('holes-p1-x'),'-4,5');
@@ -225,7 +226,7 @@ try {
 
   await load(saved);
   await ready();
-  await click('new-holes');
+  await addFixing(page,'holes');
   await ready();
   await click('holes-edit');
   await field('holes-p1-x','0');

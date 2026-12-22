@@ -114,7 +114,7 @@ try {
   await count(4);
   assert(await page.isHidden('#splitFields'));
   assert.equal(await page.locator('#splitDiagram polygon').count(),3);
-  assert.equal(JSON.parse(await download('save')).schema,12);
+  assert.equal(JSON.parse(await download('save')).schema,13);
   await page.click('[data-view=end]');
   await shot('profile');
   await files(['rail',...ids],'mounted_');
@@ -218,7 +218,7 @@ try {
   await page.locator('#errors button').first().click();
   await click('obj-magnet-p1-assign');
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,12);
+  assert.equal(JSON.parse(await download('save')).schema,13);
   report.tests.push('lost face, conflict reload, cancel, regenerate independently and explicit assignment both ways');
 
   const all = {rail:{...newDesign().rail,base:'expanded',width:'64',value:'12',
@@ -263,7 +263,7 @@ try {
   for (const scope of ['assembly','aux']) {
     await choice('libraryScope',scope);
     const label = await text('entryList');
-    for (const key of [labels.es.tripartite,labels.es.tubeBand,'v12']) assert(label.includes(key),label);
+    for (const key of [labels.es.tripartite,labels.es.tubeBand,'v13']) assert(label.includes(key),label);
   }
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
@@ -271,10 +271,10 @@ try {
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:13}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:14}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
-  report.tests.push('v12 flat library, filtering and unknown version');
+  report.tests.push('v13 flat library, filtering and unknown version');
 
   await tab('clamp');
   await choice('lang','en');
@@ -303,7 +303,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(full,await download('download'));
-    report.tests.push('v12 WebGL interruption and recovery');
+    report.tests.push('v13 WebGL interruption and recovery');
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('#viewport canvas')));
   assert.equal(page.url(),url);

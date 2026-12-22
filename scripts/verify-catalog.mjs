@@ -6,7 +6,7 @@ import { blank } from '../src/rail.js';
 import { defaultClamp,resolveDesign } from '../src/assembly.js';
 import { generateDesign } from '../src/assembly-geometry.js';
 import { addBlock, changeGeneral, changeItem } from '../src/fixings.js';
-import { kinds, isBand, rotates } from '../src/fixing-catalog.js';
+import { kinds, isBand, rotates, circular, createBlock } from '../src/fixing-catalog.js';
 import { serializeDesign,parseDesign } from '../src/project.js';
 import { exportFile } from '../src/exports.js';
 
@@ -54,6 +54,16 @@ for (const [part,base] of Object.entries({rail,clamp})) {
       }
     }
   }
+}
+// The hardware and the four centre positions are independent. Compare
+// all seats and both components, including repeated free groups.
+for (const [part,base] of Object.entries({rail,clamp})) {
+  for (const kind of circular) {
+    const pattern = {...createBlock('amps'),kind,angle:90};
+    await check(part+'-pattern-'+kind,{[part]:addBlock(base,pattern)});
+  }
+  for (const kind of ['holes','ties'])
+    await check(part+'-repeat-'+kind,{[part]:addBlock(addBlock(base,kind),kind)});
 }
 const project = parseDesign(await readFile('public/example-project.json','utf8'));
 await check('project',project);

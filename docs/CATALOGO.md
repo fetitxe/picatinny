@@ -1,19 +1,21 @@
-# Fijaciones y ajustes · Picatinny 0.5.0
+# Fijaciones y ajustes · Picatinny
+
+El [editor de P2.1b](ETAPA-P2-1b.md) agrupa esta selección en Tornillería y Paso de cinta. Los [alojamientos de cara](FIJACIONES-DE-CARA.md) forman una familia independiente.
 
 ## Primer recorrido
 
-Abre el [ejemplo v4](../public/example-project.json) con **Abrir JSON**. En el Raíl se ven dos avellanados y dos oblongos. En **Mordaza**, selecciona la mitad A y aíslala. El canal rectangular del lateral desemboca bajo el pasante vertical. El otro agujero superior tiene fondo ciego para un inserto. **Mostrar y centrar todo** devuelve la escena a la posición montada.
+Abre el [ejemplo de conjunto](../public/example-project.json) con **Abrir JSON**. En el Raíl se ven dos avellanados y dos oblongos. En **Mordaza**, selecciona la mitad A y aíslala. El canal rectangular del lateral desemboca bajo el pasante vertical. El otro agujero superior tiene fondo ciego para un inserto. **Mostrar y centrar todo** devuelve la escena a la posición montada.
 
 Para personalizar una distribución utiliza **Editar centros**. Las posiciones se miden desde el centro longitudinal de cada componente y el plano Y = 0 del perfil. En la Mordaza X = 0 coincide con el eje de cierre. Desplazar el conjunto a otra ranura conserva los centros locales. El esquema en planta muestra las zonas protegidas en gris y las reservas de acceso con trazo discontinuo.
 
 ## Catálogo de elementos · F-01 a F-05, R-05, M-05 y M-06
 
-Cada componente admite desde cero hasta nueve bloques distintos, uno por opción. AMPS agrupa cuatro pasantes. Los demás bloques admiten entre uno y ocho puntos activos y hasta dieciséis registros contando las bajas. La orientación general o individual es de 0° o 90° cuando procede. Se reutilizan las reglas de [distribución, conservación y recuperación](FIJACIONES.md). El catálogo de elementos de cierre se mantiene separado.
+Cada componente admite hasta doce bloques, incluso repetidos. AMPS distribuye cuatro puntos en una variante circular. Los demás bloques admiten entre uno y ocho puntos activos y hasta dieciséis registros contando las bajas. La orientación general o individual es de 0° o 90° cuando procede. Se reutilizan las reglas de [distribución, conservación y recuperación](FIJACIONES.md). El catálogo de elementos de cierre se mantiene separado.
 
 | Opción | Operación geométrica | Qué revisar |
 |---|---|---|
 | Pasantes | Taladro vertical de paso medio | Huella y altura de la cabeza comercial |
-| AMPS | Cuatro pasantes a las distancias publicadas de la RAM-B-347U | Al mover un centro se avisa de que el patrón es personalizado |
+| AMPS | Cuatro centros a las distancias publicadas de la RAM-B-347U | Al mover un centro se avisa de que el patrón es personalizado |
 | Oblongos | Extremos semicirculares unidos por un tramo recto | El recorrido entre centros suma de 0,01 a 100 mm al diámetro. Inicial de 4 mm. Reserva para la cabeza durante todo el desplazamiento |
 | Avellanados | Taladro con entrada cónica de 90° | El diámetro exterior sigue la envolvente ISO 10642 con margen diametral de 0,2 mm |
 | Cabezas cilíndricas | Pasante y rebaje concéntrico de fondo plano | A la cabeza DIN 912 se añaden 0,4 mm de diámetro y 0,2 mm de profundidad |
@@ -54,7 +56,7 @@ El generador protege el canal completo frente a otros bloques y evita que una br
 
 En el Raíl se usa la cara superior de las alas de la base ampliada y se protege la banda central de ±10,6045 mm. En la Mordaza, la zona útil empieza fuera de ±10,9045 mm. Para el cierre se reserva en X la semianchura máxima del alojamiento hexagonal, 7,2/√3 mm a cada lado. Son reservas conservadoras para todo el espesor. La búsqueda automática es acotada y puede quedar una solución manual aunque falle la búsqueda. Nunca se amplía una pieza para forzar una distribución.
 
-Las reservas se comprueban antes de generar la malla. Al regenerar un bloque montado se consideran también los centros admisibles del Raíl, las piezas independientes y los accesos del cierre. Ante un fallo o cancelación se mantiene el original. Una corrección manual preserva el resto de centros. Un error en cualquier pestaña bloquea todos los STL y ZIP. Los conflictos que tengan una representación numérica válida se pueden guardar y volver a abrir.
+Las reservas se comprueban antes de generar la malla. Al regenerar un bloque montado se consideran también los centros admisibles del Raíl, las piezas independientes y los accesos del cierre. Ante un fallo o cancelación se mantiene el original. Una corrección manual preserva el resto de centros. Un error geométrico en cualquier pestaña bloquea los STL, STEP y ZIP. Los conflictos que tengan una representación numérica válida se pueden guardar y volver a abrir.
 
 **Ajuste avanzado · V-06.** Se guarda por componente. Se suma una sola vez al diámetro del pasante de fijación y al ancho de los oblongos. El recorrido del oblongo permanece constante. Los límites son −0,20 y +0,40 mm. El botón de retorno recupera la regla de 0 mm. El avellanado conserva la boca y el ángulo. Su profundidad hasta el pasante resulta de la mitad de la diferencia de diámetros. Los alojamientos cilíndricos, canales de tuerca, pasos de cinta, insertos, cierre M4, planos de apoyo y perfil se mantienen. El ajuste no compensa automáticamente el proceso de impresión.
 
@@ -64,7 +66,6 @@ Las reservas se comprueban antes de generar la malla. Al regenerar un bloque mon
 
 - **Nuevo** inicia un Raíl independiente. **Duplicar** conserva el original en memoria y abre una copia editable. **Volver al original** recupera sus decisiones, incluidos los conflictos. Hay una sola copia activa. Guardar cada versión mediante descarga antes de cerrar o sustituir el proyecto.
 - **Restablecer todo** solicita confirmación y recupera los valores iniciales de los componentes presentes, sin bloques añadidos. **Regenerar** actúa exclusivamente sobre un bloque y mantiene sus valores generales.
-- El [esquema v4](../public/project-v4.schema.json) emplea reglas `supports-1` y catálogo `civil-2`. Cada componente contiene sus propios bloques y ajuste. `null` representa el valor predeterminado y `"0"` una corrección cero explícita. El tamaño máximo de lectura pasa a 64 KiB para admitir los registros activos y retirados de ambos componentes.
-- Los archivos v1 a v3 conservan su interpretación al abrirlos. En un conjunto mixto, la ausencia de `adjustment` identifica un componente que conserva las reglas de acabado anteriores. El editor pide confirmación antes de adoptar el acabado v4 en un componente antiguo. Las modificaciones del otro componente se conservan.
+- El [esquema vigente v13](../public/project-v13.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
 
 Los [resultados y las instrucciones de prueba](ETAPA-5.md) separan la verificación digital de las comprobaciones físicas pendientes.

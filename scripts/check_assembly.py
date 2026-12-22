@@ -41,7 +41,7 @@ def position(rail, clamp, blocks):
             continue
         overlap = False
         for group in blocks:
-            require(group["kind"] == "ties", "unexpected fixture")
+            require(group["kind"] == "band" and group["preset"] == "t50r", "unexpected fixture")
             for point in group["items"]:
                 if point["removed"]:
                     continue

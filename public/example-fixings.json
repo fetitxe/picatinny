@@ -1,8 +1,8 @@
 {
   "product": "alpha-tactical.picatinny",
-  "schema": 12,
+  "schema": 13,
   "reference": "mil-std-1913-1995-cn1-1999",
-  "rules": "project-1",
+  "rules": "project-2",
   "catalog": "civil-9",
   "unit": "mm",
   "rail": {
@@ -24,7 +24,8 @@
     "adjustment": null,
     "blocks": [
       {
-        "kind": "amps",
+        "id": "amps",
+        "kind": "holes",
         "mode": "auto",
         "items": [
           {
@@ -57,10 +58,13 @@
           }
         ],
         "metric": "M4",
+        "count": 4,
+        "pattern": "amps",
         "angle": 0
       },
       {
-        "kind": "ties",
+        "id": "ties",
+        "kind": "band",
         "mode": "auto",
         "items": [
           {
@@ -78,6 +82,7 @@
             "removed": false
           }
         ],
+        "preset": "t50r",
         "count": 2,
         "angle": 0,
         "span": "5.2",
