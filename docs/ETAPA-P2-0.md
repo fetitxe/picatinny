@@ -66,8 +66,8 @@ En P1 se sondearon **60 combinaciones** de cinco bases por doce opciones, una op
 
 ### Lectura de las referencias
 
-- **picatinny_extremos_para_tope.jpg** muestra frentes compactos redondeados, dos alojamientos sobre el eje y largos distintos. El pequeño esquema de giro no identifica por sí mismo el tipo de anclaje ni da sus medidas. La foto tampoco demuestra la altura de un tope eficaz.
-- **picatinny_extremos_suavizados.jpg** muestra dos cabezas sobre el eje y un extremo más largo con estrechamiento progresivo y una cavidad superior. La vista oblicua no permite determinar si el asiento es cónico, la profundidad del fondo ni el radio real. Separar el perfil exterior del posible vaciado.
+- **picatinny_extremos_para_tope.jpg**. En las cinco longitudes se distingue un frente compacto, ancho y redondeado en planta. De perfil se aprecia una cara inclinada que sube desde un borde inferior hasta un pequeño plano superior. El extremo opuesto es corto. Dos aberturas circulares interrumpen la zona ranurada en el eje. El esquema sugiere un giro, pero no identifica el anclaje. Ni el rótulo de ranuras ni la silueta permiten deducir cuántas posiciones quedan disponibles o si el frente sobresale lo suficiente para detener la Mordaza.
+- **picatinny_extremos_suavizados.jpg**. Un extremo termina cerca de una cabeza y el otro se prolonga en una punta baja. Los lados parecen casi rectos y convergentes, con transiciones cortas y una punta estrecha truncada de esquinas suaves. La cavidad superior parece tener fondo, pared posterior y borde perimetral. Su función y profundidad son desconocidas. Conviene estudiar el exterior macizo primero y valorar el vaciado aparte. Las dos cabezas circulares con hexágono interior ocupan parte del ancho de las ranuras. La foto no revela la cara inferior de las cabezas, el tipo de asiento o su altura exacta.
 
 Los dos archivos originales se revisaron localmente. Se excluyen del repositorio y de la distribución. No se han extraído cotas de píxeles.
 
@@ -77,19 +77,31 @@ En fotografía, [SmallRig BUN2484](https://www.smallrig.com/smallrig-low-profile
 
 La [guía de diseño CNC de Protolabs](https://www.protolabs.com/resources/design-for-machining-toolkit/) explica la influencia de radios, acceso a las herramientas y chaflanes en el mecanizado. Propongo resolver el contorno en planta con planos y arcos, manteniendo el acabado menor donde sea compatible. Esto evita introducir un editor de redondeos por arista o un vaciado profundo sin necesidad. Continúa vigente la [referencia del producto](REFERENCIAS.md).
 
-### Tres terminaciones estudiadas
+### Tres contornos en planta
 
 Se probaron prolongaciones libres de 2, 5 y 10 mm en ambos lados con el mismo Raíl base. Se conservaron los centros de ranura. La prueba [de geometría](../experiments/p2-0/geometry.mjs) aplica herramientas de corte a mallas de P1 en memoria.
 
 | Contorno en planta | Observación | Recomendación |
 |---|---|---|
 | Dos esquinas circulares | Se mantiene parte del frente recto y se elimina poca envolvente. | Candidato compacto, especialmente para proteger una cara de tope. Requiere comprobar la cara real con la Mordaza. |
-| Estrechamiento recto | Sencillo, con un cambio brusco de dirección en el arranque. | Probeta comparativa y alternativa de mecanizado. |
-| Dos arcos tangentes por lado | Arranca paralelo al cuerpo y termina paralelo al extremo más estrecho. El cambio de curvatura se produce en la unión de arcos. | Primera opción propuesta para el extremo libre suave. Derivar el estrechamiento de la longitud disponible. |
+| Estrechamiento recto | Sencillo, con un cambio brusco de dirección en el arranque. | Primera opción para estudiar el extremo libre de la segunda imagen, añadiendo caída en altura y suavizando las uniones. |
+| Dos arcos tangentes por lado | Arranca paralelo al cuerpo y termina paralelo al extremo más estrecho. El cambio de curvatura se produce en la unión de arcos. | Alternativa de comparación. La perspectiva de la segunda foto no justifica dar prioridad a esta curva. |
 
 Las **18 probetas** dieron una malla cerrada y conectada. Las herramientas no invadieron el volumen interior de control, que termina 0,001 mm antes del límite del cuerpo. Al comparar dos volúmenes recortados por separado se detectaron redondeos de hasta 0,000811 mm³. Se añadió la prueba directa de intersección igual a cero y se aplicó al volumen el presupuesto absoluto de P1 de 0,001 mm³. Los arcos del experimento son aproximaciones discretas.
 
-**Decisión funcional recomendada.** Mantener «Sin extremo» intacto para el tope desmontable. En «Libre» ofrecer la transición suave y conservar la recta histórica. En «Con tope» preservar la cara interior y altura que detienen el movimiento, redondeando solo el exterior tras validar esa variante. Una terminación estrechada pierde parte de los flancos útiles. El [posicionamiento actual](../src/assembly.js) cuenta toda la prolongación libre como apoyo. Antes de habilitar los perfiles se debe descontar el tramo que pierde sección, comprobar la trayectoria de inserción y recalcular la posición admisible sin mover personalizaciones. El rebaje decorativo queda aplazado. La prueba no acredita un tope ni un deslizamiento físico.
+### Altura y función de cada extremo
+
+Las 18 probetas anteriores recortan en planta a toda altura. Faltaba comprobar qué ocurre al inclinar la cara exterior. El [ensayo complementario](../experiments/p2-0/photo-review.mjs) compara la sección original, una rampa exterior y la misma rampa con estrechamiento lateral. Se tomaron los valores iniciales de P1 de 5 mm de prolongación y 2 mm de resalte en «Con tope». Se conservaron los 2 mm interiores de prolongación y se recortaron los 3 mm restantes con planos de prueba. Estas medidas son controles de laboratorio.
+
+Se situó el borde de la Mordaza a 1 mm antes del inicio de la prolongación y a 1 y 4 mm dentro de ella. Se comprobaron ambos lados, las cuatro variantes de Mordaza sin herrajes, dos funciones y tres geometrías. De las **144 posiciones estáticas**, 96 quedaron libres de intersección volumétrica dentro del umbral de 0,0001 mm³ y las 48 que invadían el resalte presentaron interferencia. A 1 mm se conservó el volumen de intersección original. A 4 mm se redujo al inclinar la cara, aunque siguió habiendo interferencia. La prueba distingue la función del resalte en P1. Quedan por comprobar el recorrido continuo, los redondeos y el montaje real.
+
+**Recomendación por lado para P2.1e**
+
+- **Sin extremo** conserva el corte actual y el acceso del tope desmontable.
+- **Con tope** toma de la primera foto el frente compacto y la pendiente exterior. Mantener la cara interior de retención y su altura. Redondear el contorno externo solo donde quede material suficiente. Recortar una prolongación libre por sí solo no crea una barrera para una Mordaza que ya puede pasar.
+- **Libre** conserva la recta histórica y permite estudiar la forma alargada de la segunda foto. Empezar por laterales convergentes, descenso superior y punta truncada con enlaces redondeados. Exigir paso libre en toda la trayectoria. Si falta longitud, informar del conflicto sin alargar la pieza.
+
+El [posicionamiento actual](../src/assembly.js) considera toda la prolongación libre como apoyo. Descontar los tramos que pierdan la sección necesaria y comprobar las zonas de apoyo reales. Conservar las ranuras, los extremos guardados, las personalizaciones y el límite de la [base inferior](../src/rail-geometry.js) en el cuerpo. Copiar el borde inferior aparente de la primera foto podría prolongar la base e invadir el paso de los labios. Queda fuera de esta propuesta.
 
 ### Perforaciones en Y = 0
 
@@ -99,7 +111,20 @@ Se compararon M3, M4 y M5, en ranura y entre ranuras, para asiento cilíndrico y
 
 **Propuesta.** Comenzar por alojamientos cilíndricos centrados M3 y M4 con control del borde, cabeza, fondo anular, herramienta y recorrido de montaje. El eje X se deduce dentro de estaciones admisibles y se puede corregir. Mostrar qué ranuras afecta cada reserva antes de aceptar una combinación. Una ranura afectada se excluye como localizador hasta verificar la coexistencia con el vástago, el tope y las zonas de apoyo. El caso M5 avellanado en la primera o última ranura de un cuerpo de pasos completos sin sobrante deja un radio de entrada de 5,7 mm frente a 5,0038 mm disponibles al borde. Debe quedar en conflicto. Nunca reducir diámetro o agrandar longitud silenciosamente.
 
-Comparar en P2.1c la geometría con y sin los dos tornillos, sus trayectorias, la inserción del objeto y la extracción. Incluir cuerpos de una y dos ranuras, sobrante, topes, accesibilidad y ausencia de estación válida. La aceptación de la ranura debe basarse en la geometría restante. Quedan pendientes los avellanados finales, el STEP analítico y el contraste físico.
+### Dos fijaciones centrales y paso transversal
+
+«En el centro» fija **Y = 0**. Las dos aberturas de cada imagen ocupan posiciones X diferentes. La perspectiva no fija su separación, simetría ni índice de ranura. La prueba coloca deliberadamente las cabezas en la primera y última ranura para comprobar el caso que coincide con las posiciones del [tope desmontable](../src/auxiliary.js). Con una sola ranura ambas posiciones coinciden y no forman un par.
+
+Se probaron **12 configuraciones** con dos perforaciones sobre bases mínimas planas de 2, 5 y 13 ranuras, M3 y M4 con asiento cilíndrico y dos alturas de referencia. Se verificaron las mallas cortadas y **80 posiciones** del vástago transversal M4 y de su envolvente de paso, comunes a la Mordaza y al tope desmontable. Cada cabeza se representa mediante su cilindro exterior. Las medidas siguientes se deducen del catálogo y la geometría P1, con Z = 0 en las crestas.
+
+| Plano de referencia del asiento | Cara superior de la cabeza | Al vástago en la misma ranura | A la envolvente de paso |
+|---|---|---|---|
+| Crestas | −0,2 mm | Solape de 1,05 mm | Solape de 1,30 mm |
+| Fondo de ranura | −3,1972 mm | Separación de 1,9472 mm | Separación de 1,6972 mm |
+
+El corte por sí solo dejó pasar ambas envolventes. Al añadir las dos cabezas altas aparecieron interferencias en 12 de las 80 posiciones, siempre en las ranuras ocupadas. En la probeta de dos ranuras con cabezas altas no quedaba paso transversal. Rebajar la cabeza despejó el paso en estas muestras, pero se retiró más material. Aún hay que verificar el asiento, el apoyo restante, los accesos y la localización antes de admitir la combinación.
+
+En P2.1c mostrar por separado el número de ranuras del cuerpo y las posiciones admisibles para cada cierre o tope. Calcularlas con el conjunto real, sin restar siempre dos ni recolocar una fijación manual. Comparar montaje y extracción con y sin tornillos, cortes entre ranuras, sobrante, herramienta y ausencia de estación válida. Quedan pendientes los avellanados finales, el STEP analítico y el contraste físico.
 
 ## 4. Orejetas y franja continua
 
@@ -210,6 +235,7 @@ node experiments/lugs/verify-extended.mjs
 node experiments/p2-0/contracts.mjs
 node experiments/p2-0/plates.mjs
 node experiments/p2-0/geometry.mjs
+node experiments/p2-0/photo-review.mjs
 node experiments/p2-0/file-transport.mjs
 ```
 
