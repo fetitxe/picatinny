@@ -4,7 +4,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión local · P2.1e · 0.23.0.** El Raíl permite elegir un perfil recto o suave en cada extremo. El editor abre proyectos v1–v16 y guarda cada proyecto o ficha de biblioteca en [v16](public/project-v16.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-1e.md).
+**Versión local · P2.2 · 0.24.0.** La Mordaza bipartida continua admite una escuadra lateral integrada en A. El editor abre proyectos v1–v17 y guarda cada proyecto o ficha de biblioteca en [v17](public/project-v17.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-2.md).
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
@@ -132,9 +132,17 @@ Consulta el [montaje y las limitaciones](docs/ETAPA-P1-4.md). Sigue pendiente el
 2. Pulsa **Sección** y elige **Planta**. Con **Z** y **Conservar −Z**, escribe **3,6** mm y aísla la mitad A. El ámbar señala el material que corta el plano. Se ven la entrada lateral de la tuerca y el taladro. Sube a **10** mm para comparar el pasante con el alojamiento ciego.
 3. Pulsa **Montada** o usa **Esc** desde el visor o los controles de inspección para recuperar todas las piezas centradas. Las descargas conservan la geometría completa y su posición nominal.
 
+### Orientar un poste óptico a 90°
+
+Abre el [ejemplo de escuadra con dos topes](docs/ejemplo-p2-2.json) o elige **Mordaza → Escuadra lateral → Integrar en A** con la bipartida continua y el cierre convencional. La pared queda centrada a lo largo de X y enrasada con el exterior −Y de A. Empieza maciza, con 20 mm de longitud, 20 mm de altura sobre la cara superior y 4 mm de espesor. Si sobresale o invade un chaflán, acórtala o alarga la Mordaza.
+
+Activa **Pasante M4 para poste óptico** para perforar desde dentro. El diámetro inicial es 4,5 mm y admite la corrección de los pasantes. Edita X desde el centro y Z hacia arriba desde la cara superior. **Centrar de nuevo** sustituye solo el punto y pide confirmación. Desactivar la pared o el pasante conserva sus datos. Si cambias de arquitectura, puedes guardar el conflicto y recuperar el punto al volver.
+
+Para la comprobación digital se cierra primero la Mordaza. El extremo M4 del [Newport M-SP-1](https://www.newport.com/p/M-SP-1) apoya en el exterior y el tornillo entra desde dentro. Retira el poste antes de abrir. Comprueba en las piezas reales la ausencia de espárrago, la profundidad de rosca, la longitud de tornillo y el acceso. El poste y el recorrido recto de Ø8 mm son referencias del visor. El ZIP de la Mordaza solo incluye A y B.
+
 ## Recorrer los ocho ejemplos
 
-En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v16. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
+En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v17. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
 
 | Proyecto | Qué probar |
 |---|---|
@@ -145,7 +153,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v16. La
 | [Mordaza con pomo](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
 | [Conjunto de siete piezas](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
 
-Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v16. La colección mantiene su esquema v1 y convierte todas las entradas a v16 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
+Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v17. La colección mantiene su esquema v1 y convierte todas las entradas a v17 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
 
 ## Usar la biblioteca
 
@@ -160,7 +168,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 En la compilación local, el selector junto al botón de descarga cambia el formato para el conjunto, los grupos y las piezas. **STL** es el valor inicial. **STEP** carga el motor CAD bajo petición, unos 23 MB en bruto. Puedes cancelar durante la carga o entre piezas. Si falla, selecciona STL o vuelve a intentar con una pieza. Una descarga de varias piezas genera un ZIP. Descomprímelo e importa los archivos en el mismo sistema de coordenadas, sin centrado individual. Los cortes de inspección, las separaciones visuales y los herrajes de referencia quedan fuera.
 
-**Guardar JSON** descarga siempre un proyecto v16, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** descarga siempre un proyecto v17, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -192,6 +200,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Exportación STEP de P1.11](docs/ETAPA-P1-11.md) · prueba P1-L, matriz de cobertura, límites y reproducción de los lectores externos.
 - [Accionamientos de P1.10](docs/ETAPA-P1-10.md) · prueba P1-K, trayectorias, reservas, JSON v11 y resultados de `npm run verify:controls`.
 - [Fijación central de P2.1c](docs/ETAPA-P2-1c.md) · alturas, posiciones disponibles y pruebas de acceso.
+- [Escuadra lateral de P2.2](docs/ETAPA-P2-2.md) · instalación, acceso y comprobaciones de STL y STEP.
 - [Extremos independientes de P2.1e](docs/ETAPA-P2-1e.md) · perfiles, apoyos y recorrido de montaje.
 - [Orejetas sobre franja ampliada de P2.1d](docs/ETAPA-P2-1d.md) · prueba de apoyo continuo, límites y canales laterales.
 - [Migración de P2.1a](docs/ETAPA-P2-1a.md) y [familias y disponibilidad de P2.1b](docs/ETAPA-P2-1b.md) · archivos históricos, edición independiente y pruebas.

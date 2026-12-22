@@ -110,6 +110,30 @@ def inspect(path, ref):
     require(euler == ref["euler"], ("Euler", euler, ref["euler"]))
     match_axes(cylinders, ref["cylinders"])
     match_axes(cones, [[x, y, z-r] for x, y, r, z in ref["cones"]])
+    if ref.get("wall"):
+        w = ref["wall"]
+        hits = IntCurvesFace_ShapeIntersector()
+        hits.Load(solid, 1e-7)
+
+        def along_y(x, z):
+            hits.Perform(gp_Lin(gp_Pnt(x, 0, z), gp_Dir(0, 1, 0)), -100, 100)
+            require(hits.IsDone(), "wall")
+            return sorted(hits.WParameter(i+1) for i in range(hits.NbPnt()))
+
+        x0, z0 = w["origin"], w["roof"]
+        for sign in (-1, 1):
+            x = x0+sign*(w["length"]/2-.3)
+            for h in (.1, w["height"]/2, w["height"]-.1):
+                close(along_y(x, z0+h), [w["y"], w["inner"]])
+            hits.Perform(gp_Lin(gp_Pnt(x, (w["y"]+w["inner"])/2, 0), gp_Dir(0, 0, 1)), -100, 200)
+            levels = sorted(hits.WParameter(i+1) for i in range(hits.NbPnt()))
+            require(hits.IsDone() and len(levels) >= 2 and levels[-2] < z0, "wall joint")
+            close([levels[-1]], [z0+w["height"]])
+        if "hole" in w:
+            p = w["hole"]
+            close(along_y(x0+p["x"], p["z"]), [])
+            for sign in (-1, 1):
+                close(along_y(x0+p["x"]+sign*(p["radius"]+.1), p["z"]), [w["y"], w["inner"]])
     if ref["grooves"]:
         hits = IntCurvesFace_ShapeIntersector()
         hits.Load(solid, 1e-7)

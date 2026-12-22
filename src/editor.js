@@ -24,6 +24,7 @@ import { sides, withStop } from './auxiliary.js';
 import { defaultLugs } from './lugs.js';
 import { lugEditor } from './lug-editor.js';
 import { tubeEditor } from './tube-editor.js';
+import { bracketEditor } from './bracket-editor.js';
 import { zoneEditor } from './zone-editor.js';
 import { selectControl,nameOf } from './controls.js';
 
@@ -74,6 +75,7 @@ const fixings = fixingEditor({ project:()=>design,current:()=>design.rail,update
 });
 
 const changeClamp = (clamp,edited=true,delay=0)=>update({...design,clamp},edited,delay);
+const renderBracket = bracketEditor({current:()=>design,update:changeClamp,t,displayed,measure});
 const zones = zoneEditor({current:()=>design.clamp,update:changeClamp,t,fmt,displayed,measure});
 const objectFixings = fixingEditor({ project:()=>design,current:()=>design.clamp,update:changeClamp,t,fmt,displayed,prefix:'obj-' });
 
@@ -162,6 +164,7 @@ function travel() {
   viewer?.travel(enabled,Number(range.value));
 }
 el('showControl').onchange = travel;
+el('showPost').onchange = e=>viewer?.travel(e.target.checked,0);
 el('controlTravel').oninput = travel;
 function presentControl(active) {
   const {clamp} = design, {drive} = resolution.clamp??{};
@@ -201,6 +204,7 @@ function presentClamp() {
   el('splitFields').hidden = active;
   zones.render(resolution.clamp);
   presentControl(active);
+  renderBracket();
   for (const key of clampKeys) {
     const field = el(key);
     field.removeAttribute('aria-invalid');
@@ -412,10 +416,11 @@ function translate() {
   paint();
 }
 
-function loseViewer() { step.reset(); unavailable = true; el('controlPreview').hidden = true; paint(); }
+function loseViewer() { step.reset(); unavailable = true; el('controlPreview').hidden = el('postPreview').hidden = true; paint(); }
 function displayModel(model) {
   parts.setModel(model);
   const {clamp,mount} = resolution;
+  if (clamp?.wall?.hole) return viewer.setGuide(clamp.wall,mount?.x??0,el('showPost').checked,0);
   if (!clamp?.drive) return;
   const axis = mount?.slot??mount?.x??clamp.zones?.locator.x??0;
   viewer.setGuide(clamp.drive,axis,el('showControl').checked,Number(el('controlTravel').value));
@@ -430,7 +435,10 @@ function restoreViewer() {
 }
 try { viewer = createViewer(el('viewport'),el('axes'),{ onRotate:pressed,onLost:loseViewer,onPick:parts.pick,
   onRestore:restoreViewer,onMount:inspection.mount,
-  onGuide:available=>{ el('controlPreview').hidden = !available; },
+  onGuide:(available,post)=>{
+    el('controlPreview').hidden = !available || !!post;
+    el('postPreview').hidden = !available || !post;
+  },
   onVisibility:state=>{ inspection.visibility(state); showTiming(); } }); }
 catch { unavailable = true; }
 const runner = createRunner(
@@ -456,7 +464,7 @@ function update(next, edited=true, delay=0) {
   }
   if (!edited || design.clamp?.control!==next.clamp?.control) {
     el('controlTravel').value = 0;
-    el('showControl').checked = true;
+    el('showControl').checked = el('showPost').checked = true;
   }
   design = next;
   if (!edited) context = design.rail?'rail':'clamp';

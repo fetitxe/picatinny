@@ -4,7 +4,7 @@
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-**Local build · P2.1e · 0.23.0.** The editor opens projects v1–v16 and saves every project in [v16](../public/project-v16.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [Rail end report](ETAPA-P2-1e.md) in Spanish.
+**Local build · P2.2 · 0.24.0.** The editor opens projects v1–v17 and saves every project in [v17](../public/project-v17.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [bracket report](ETAPA-P2-2.md) in Spanish.
 
 **Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
 
@@ -68,6 +68,14 @@ Download the [example assembly](https://fetitxe.github.io/picatinny/example-proj
 To keep edits, correct each conflict manually. Regenerating a group replaces its entire custom distribution with a fresh automatic one after confirmation. Other groups keep their edits. If the replacement fails, the original stays in place. All geometry downloads remain locked while a calculation is pending or an error remains.
 
 The advanced correction applies to the full through-hole diameter or slot width. It starts at zero. The profile, M4 closure, seating geometry and inserts are protected. The exterior finish is automatic. No setting compensates for an unmeasured printer or material.
+
+## Mount an optical post at 90°
+
+Open the [bracket example](ejemplo-p2-2.json) or choose **Clamp → Side bracket → Integrate into A** with the continuous two-piece Clamp and the standard closure. The solid wall starts at 20 mm long, 20 mm high above the body and 4 mm thick. It is centred along X and flush with the outer −Y face. Shorten it or lengthen the Clamp if the foot would extend beyond A or overlap a chamfer.
+
+Enable the optional M4 hole for a 4.5 mm bore with the through-hole adjustment. X starts at the centre and Z at the top of A. **Re-centre** asks before replacing only the manual point. Turning off the wall or the hole retains your settings. You can save a layout conflict and restore the point by switching back.
+
+Close the Clamp first. Seat the M4 end of the [Newport M-SP-1](https://www.newport.com/p/M-SP-1) against the outside and fasten from inside. Remove the post before opening. Verify stud removal, available thread depth, screw length and access on the actual parts. The post and straight Ø8 mm tool path are temporary guides. The Clamp ZIP contains just A and B.
 
 ## Try the Clamp controls
 
@@ -143,12 +151,12 @@ The inspection modes are alternatives. A new model revision opens assembled. Cha
 3. Search by title or tag and filter by component type. **Duplicate** creates another entry. **Edit details** changes the title and tags. To keep a design variant, open a copy, edit it and add the current project again.
 4. **Download collection** includes all entries, even those hidden by filters. Use **Open collection** to load the file in another session. Loading the collection leaves the project in the editor untouched.
 
-Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v16 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
+Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v17 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
 
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a two-piece Clamp yields five files, or six with the tube bridge. A three-piece Clamp adds one more. Hardware is excluded.
-- **Save JSON** always downloads a v16 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
+- **Save JSON** always downloads a v17 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

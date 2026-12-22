@@ -115,7 +115,7 @@ full = ["rail", "tube_bridge", *ids, "stop_left", "stop_right"]
 for engine in sys.argv[1:] or ["chrome"]:
     folder = root / engine
     project = json.loads((folder/"picatinny_assembly_mm.json").read_bytes())
-    require(project["schema"] == 16 and project["clamp"]["tripart"] == {"active": True, "pending": []}, "layout")
+    require(project["schema"] == 17 and project["clamp"]["tripart"] == {"active": True, "pending": []}, "layout")
     require(project["rail"]["tube"]["x"] == "-22", "tube")
     require(len(project["auxiliaries"]) == 2, "stops")
     for part, sign in zip(ids, [-1, 0, 1]):

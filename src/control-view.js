@@ -1,9 +1,27 @@
+import { post } from './bracket.js';
 import * as THREE from 'three';
 import { cam,knob,hexHead } from './controls.js';
 import { closureZ } from './operations.js';
 
 // A temporary inspection guide in assembly coordinates. It never joins
 // the list of selectable parts or the buffers shared with the exporter.
+export function postGuide(w,x) {
+  const root=new THREE.Group();
+  function add(radius,start,end,options) {
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,end-start,64),
+      new THREE.MeshStandardMaterial(options));
+    mesh.position.y=(start+end)/2;
+    root.add(mesh);
+  }
+  add(post.radius,w.y-post.length,w.y,{color:0xe7983a,roughness:.5});
+  add(post.tool,w.inner,-w.y+8,{color:0xffbb60,transparent:true,opacity:.35,depthWrite:false});
+  const origin=new THREE.Vector3(x+w.hole.x,0,w.hole.z);
+  const box=new THREE.Box3().setFromObject(root).translate(origin);
+  return {root,origin,box,post:true,turn(){},dispose(){
+    for (const mesh of root.children) {mesh.geometry.dispose();mesh.material.dispose();}
+  }};
+}
+
 export function controlGuide(drive,x) {
   const root = new THREE.Group();
   const pivot = new THREE.Group();

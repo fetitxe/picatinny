@@ -1,3 +1,4 @@
+import { resolveBracket,wallPath } from './bracket.js';
 import { endRules } from './ends.js';
 import { blocksPin, touchesGroove } from './axial.js';
 import { section, toMM, topWidth, SCALE } from './reference.js';
@@ -110,7 +111,8 @@ function blocksMount(cut,x,clamp) {
   let dx = Math.abs(cut.x-x)-clamp.length/2;
   // A vertical band outside the clamp may still cross a nut's service path.
   if (cut.headHeight===undefined) {
-    if (!clamp.drive && (clamp.tripart?.active || clamp.zones)) {
+    if (wallPath(clamp.wall,cut,x,clamp.top)) return true;
+    if (!clamp.drive && (clamp.tripart?.active || clamp.zones || clamp.wall)) {
       const radius = cut.y<0 ? c.head/2 : c.nutFlats/Math.sqrt(3);
       if (Math.abs(cut.x-x-(clamp.zones?.locator.x??0))-cut.dx-radius<minFeature-1e-9) return true;
     }
@@ -191,6 +193,13 @@ export function regenerateDesignBlock(design,part,key) {
   return best??{error:'noSpace'};
 }
 
+export function regenerateBracket(design) {
+  const b=design.clamp?.bracket;
+  if (!b?.enabled || !b.through || !b.point) return;
+  const candidate={...design,clamp:{...design.clamp,bracket:{...b,point:null}}};
+  if (!resolveDesign(candidate).errors.length) return candidate;
+}
+
 export function resolveDesign(design) {
   const {rail,clamp} = design;
   if (!rail && !clamp) throw new Error('invalidFile');
@@ -201,6 +210,13 @@ export function resolveDesign(design) {
     for (const key of ['errors','warnings']) resolved[key].push(...obj[key].map(issue=>
       ({...issue,component:'clamp',field:issue.field==='clampHeight'?issue.field:'obj-'+issue.field})));
     if (resolved.clamp && obj.spec) Object.assign(resolved.clamp,obj.spec);
+    if (clamp.bracket?.enabled) {
+      resolveBracket(clamp,obj.spec,resolved.errors);
+      const wall=obj.spec?.wall;
+      if (wall && obj.spec.corners.some(c=>c.side<0) &&
+          (obj.spec.length-wall.length)/2<bevel+minFeature-1e-9)
+        resolved.errors.push({component:'clamp',field:'wallLength',code:'wallSupport'});
+    }
     if (resolved.clamp?.drive?.key==='cam') {
       const over = washerFlight(resolved.clamp,c.z,bevel);
       if (over>0) resolved.warnings.push({field:'control',code:'washerOver',min:over});
@@ -213,7 +229,8 @@ export function resolveDesign(design) {
         const axial = blocked && locate({...resolved.spec,cuts:resolved.spec.cuts.filter(p=>p.kind!=='axial')},resolved.clamp);
         const cause = blocked && drive && resolved.spec.cuts.map(p=>controlObstacle(drive,p,
           blocked.slot??blocked.x,c.z)).find(Boolean);
-        resolved.errors.push(axial ? {kind:'axial',block:'axial',field:'axial-datum',code:'axialMount'} : cause ? {component:'clamp',field:'control',code:cause} :
+        const wallBlocked=resolved.clamp.wall && locate(resolved.spec,{...resolved.clamp,wall:null});
+        resolved.errors.push(wallBlocked ? {component:'clamp',field:'wallEnabled',code:'wallAccess'} : axial ? {kind:'axial',block:'axial',field:'axial-datum',code:'axialMount'} : cause ? {component:'clamp',field:'control',code:cause} :
           blocked ? {field:'clampWidth',code:'mountBlocked'} :
           {field:'clampLength',code:'noMount'});
       }

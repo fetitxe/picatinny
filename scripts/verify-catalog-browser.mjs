@@ -55,7 +55,7 @@ export async function verifyCatalog({page,out,ready,blocked,field,has,shot}) {
   await field('adjustment','0,4');
   await has('adjustment','0,4');
   const custom = await json('custom');
-  assert.equal(custom.schema,16);
+  assert.equal(custom.schema,17);
   assert.equal(custom.rail.adjustment,'0.4');
   assert.equal(custom.rail.blocks[2].items[0].angle,90);
   await click('fresh');
@@ -155,15 +155,15 @@ export async function verifyCatalog({page,out,ready,blocked,field,has,shot}) {
   assert.equal(defaults.rail.thickness,'3');
   assert.equal(defaults.clamp.clampLength,'24');
   assert(!defaults.clamp.blocks && !defaults.rail.blocks);
-  const bad = {...project,schema:17};
-  await page.setInputFiles('#file',{name:'v16.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
+  const bad = {...project,schema:18};
+  await page.setInputFiles('#file',{name:'v17.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
   await page.locator('#fileNotice:not(.good)').filter({hasText:'Unsupported'}).waitFor();
   assert.deepEqual(await json('unchanged'),defaults);
   await load('../../../public/example-assembly.json');
   await ready();
   await click('clampTab');
   const plain = await json('legacy');
-  assert.equal(plain.schema,16);
+  assert.equal(plain.schema,17);
   assert.equal(plain.clamp.finish,'plain');
   assert.equal(await page.locator('#obj-upgrade').count(),0);
   await field('clampWidth','48');

@@ -17,7 +17,8 @@ const controls = process.argv.includes('controls');
 const axial = process.argv.includes('axial');
 const strip = process.argv.includes('strip');
 const ends = process.argv.includes('ends');
-const dir = ends ? 'artifacts/p2-1e/' : strip ? 'artifacts/p2-1d/' : axial ? 'artifacts/p2-1c/' : controls ? 'artifacts/p1-10/' : zones ? 'artifacts/p1-9/' : tripart ? 'artifacts/p1-8/' : tube ? 'artifacts/p1-7/' : faces ? 'artifacts/p1-6/' : lugs ? 'artifacts/p1-5/' : auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/'
+const bracket = process.argv.includes('bracket');
+const dir = bracket ? 'artifacts/p2-2/' : ends ? 'artifacts/p2-1e/' : strip ? 'artifacts/p2-1d/' : axial ? 'artifacts/p2-1c/' : controls ? 'artifacts/p1-10/' : zones ? 'artifacts/p1-9/' : tripart ? 'artifacts/p1-8/' : tube ? 'artifacts/p1-7/' : faces ? 'artifacts/p1-6/' : lugs ? 'artifacts/p1-5/' : auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/'
   : assembly ? 'artifacts/stage4/' : fixings ? 'artifacts/stage3/' : 'artifacts/stage2/';
 const engine = await readFile('artifacts/stage2/tmp/kiri-engine.js');
 const sha256 = createHash('sha256').update(engine).digest('hex');
@@ -37,7 +38,7 @@ try {
   const diagnostics = [];
   page.on('console',msg=>diagnostics.push(msg.text().slice(0,240)));
   const results = [];
-  const samples = ends ? [['mixed',[75.0456,21.209,14.3218]]] : strip ? [['amps',[60.0456,38,16.3218]]] : axial ? [['between',[60.0456,21.209,12.3218]]] : controls ? ['knob','cam'].flatMap(key=>[18,22,26,34].flatMap((half,i)=>{
+  const samples = bracket ? [['clamp_a',[24,17.7,38]],['clamp_b',[24,17.7,18]]] : ends ? [['mixed',[75.0456,21.209,14.3218]]] : strip ? [['amps',[60.0456,38,16.3218]]] : axial ? [['between',[60.0456,21.209,12.3218]]] : controls ? ['knob','cam'].flatMap(key=>[18,22,26,34].flatMap((half,i)=>{
     const side = [24,half-(i%2?6.6:.3),18];
     const parts = i%2?[['left',side],['center',[24,15,12.6]],['right',side]]:[['a',side],['b',side]];
     return parts.map(([part,size])=>[key+i+'_clamp_'+part,size]);

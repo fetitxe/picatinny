@@ -1,3 +1,4 @@
+import { post } from './bracket.js';
 import { closure as c, resolveDesign, crossSections, clampSections } from './assembly.js';
 import { shoulder,faceSide } from './tripart.js';
 import { zoneRules } from './zones.js';
@@ -85,8 +86,13 @@ export function controlHalf(spec,index,x,analytic=false) {
     volume -= spec.zones.free*area;
     volume += surface.corners.length*bevel**2/2*(zoneRules.relief-spec.bottom);
   }
+  const w = side<0 && spec.wall;
+  if (w) {
+    const area = !w.hole ? 0 : analytic ? disk(w.hole.radius) : integrals(circle(w.hole.radius,0)).area;
+    volume += w.thickness*(w.length*w.height-area);
+  }
   return {min:[x-spec.length/2,side<0?-span:inner,spec.bottom],
-    max:[x+spec.length/2,side<0?inner:span,spec.top],volume};
+    max:[x+spec.length/2,side<0?inner:span,w?.top??spec.top],volume};
 }
 
 export function controlCenter(spec,x,analytic=false) {
@@ -153,7 +159,7 @@ function withSolids({Manifold},x,generate) {
 function clampParts(wasm,spec,x,rail,charge) {
   const axis = x+(spec.zones?.locator.x??0);
   return withSolids(wasm,axis,({Manifold,own,alongX,alongY,separate})=>{
-    const sweep = spec.tripart?.active || spec.zones;
+    const sweep = spec.tripart?.active || spec.zones || spec.wall;
     const end = spec.width/2+1;
     const gaps = (spec.zones?.gaps??[]).map(([a,b])=>{
       const lo = a===-spec.length/2?a-1:a, hi = b===spec.length/2?b+1:b;
@@ -166,8 +172,14 @@ function clampParts(wasm,spec,x,rail,charge) {
     const entries = bodiesFor(spec);
     const bodies = clampSections(spec).map((section,i)=>{
       const {side} = entries[i];
-      const body = alongX(section,x-spec.length/2,x+spec.length/2);
+      let body = alongX(section,x-spec.length/2,x+spec.length/2);
       const tools = cuttersFor(Manifold,own,halfSurface(spec,side),spec.top,x);
+      if (side<0 && spec.wall) {
+        const {length,height,thickness,y,inner,hole}=spec.wall;
+        const wall=own(own(Manifold.cube([length,thickness,height])).translate([x-length/2,y,spec.top]));
+        body=own(Manifold.union(body,wall));
+        if (hole) tools.push(alongY(circle(hole.radius,hole.z).map(([u,z])=>[u+hole.x,z]),y-1,inner+1));
+      }
       if (side && (side>0 || !drive)) tools.unshift(seats[side<0?0:1]);
       return own(Manifold.difference([body,through,...tools,...gaps]));
     });
@@ -175,7 +187,7 @@ function clampParts(wasm,spec,x,rail,charge) {
       const {id,side} = entries[i];
       for (let j=0;j<i;j++) separate(body,bodies[j]);
       const expected = side ? controlHalf(spec,side<0?0:1,x) : controlCenter(spec,x);
-      return verifySolid(body,id,expected,Math.abs(side)+channels(halfSurface(spec,side)),charge);
+      return verifySolid(body,id,expected,Math.abs(side)+channels(halfSurface(spec,side))+(side<0 && spec.wall?.hole?1:0),charge);
     });
     // Nominal hardware envelopes and direct outside insertion paths. Keep them
     // out of the part inventory and the STL files.
@@ -192,6 +204,15 @@ function clampParts(wasm,spec,x,rail,charge) {
       }
       if (rail) separate(rail,through);
       return meshes;
+    }
+    if (spec.wall?.hole) {
+      const {y,inner,hole}=spec.wall;
+      const path=(r,a,b)=>alongY(circle(r,hole.z).map(([u,z])=>[u+hole.x,z]),a,b);
+      const approach=path(post.tool,inner,end+post.length);
+      const object=path(post.radius,y-post.length,y);
+      const screw=path(c.diameter/2,y,inner);
+      for (const target of [...bodies,...(rail?[rail]:[])])
+        for (const test of [approach,object,screw]) separate(target,test);
     }
     const reach = sweep ? end+c.length+c.headHeight : end;
     const shaft = alongY(circle(c.diameter/2,c.z),sweep?-reach:-c.seat,c.length-c.seat);

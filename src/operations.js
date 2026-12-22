@@ -1,3 +1,4 @@
+import { resolveBracket } from './bracket.js';
 import { exitEdge } from './lugs.js';
 import { axialSeat } from './axial.js';
 import { section, toMM } from './reference.js';
@@ -38,11 +39,13 @@ export function surface(draft) {
   const [length,width,thickness] = dims.map(toMM);
   const zones = resolveZones(draft);
   if (draft.zones?.enabled && !zones) return;
-  return {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
+  const spec = {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
     ...(draft.control?{control:draft.control}:{}),
     ...(zones?{zones}:{}),
     ...(draft.tripart?{tripart:draft.tripart}:{}),
     seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
+  const wall=resolveBracket(draft,spec);
+  return wall?{...spec,wall}:spec;
 }
 
 export function footprint(block,angle,delta=0,upper=false) {

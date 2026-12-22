@@ -79,9 +79,14 @@ function rail(ops,spec) {
 function clampBody(ops,spec,{id,side,origin:[x]}) {
   const i = bodiesFor(spec).findIndex(p=>p.id===id);
   if (i<0) throw new Error('unsupported');
-  const body = alongX(ops,clampSections(spec)[i],x-spec.length/2,spec.length);
+  let body = alongX(ops,clampSections(spec)[i],x-spec.length/2,spec.length);
   const axis = x+(spec.zones?.locator.x??0), end = spec.width/2+1;
   const tools = [ops.cylinder([axis,-end,closure.z],[0,1,0],closure.bore/2,2*end)];
+  if (side<0 && spec.wall) {
+    const {length,height,thickness,y,hole}=spec.wall;
+    body=ops.fuse(body,[ops.box([x-length/2,y,spec.top],[length,thickness,height])]);
+    if (hole) tools.push(ops.cylinder([x+hole.x,y-1,hole.z],[0,1,0],hole.radius,thickness+2));
+  }
   if (side<0 && !spec.drive)
     tools.push(ops.cylinder([axis,-end,closure.z],[0,1,0],closure.headPocket/2,end-closure.seat));
   if (side>0) {

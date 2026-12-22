@@ -1,3 +1,4 @@
+import { wallConflict } from './bracket.js';
 import { axialIssue } from './axial.js';
 import { toMM, SCALE, section } from './reference.js';
 import { padMargin, exitEdge } from './lugs.js';
@@ -54,6 +55,7 @@ function distance(spec,a,b) {
   return separation(reserve(spec,a),reserve(spec,b));
 }
 function fits(spec,p,others) {
+  if (wallConflict(spec,p)) return false;
   if (p.flats && exitEdge(spec.base,p)===null) return false;
   if (p.kind==='axial' && axialIssue(spec,p)) return false;
   const {edge,profile} = margins(spec,p);
@@ -401,6 +403,7 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
       if (zoneIssue) errors.push({...element,code:zoneIssue});
       const blocked = tubeConflict(spec.tube,reserve(spec,p));
       if (blocked) errors.push({...element,field:key+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
+      if (wallConflict(spec,p)) errors.push({...element,code:'wallFixing'});
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
       if (p.flats && exitEdge(spec.base,p)===null) errors.push({...element,code:'lugMouth'});
       if (short(pad)) errors.push({...element,code:p.face?'faceGap':'lugFootprint'});

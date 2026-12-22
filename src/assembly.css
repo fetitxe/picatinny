@@ -14,10 +14,13 @@
 #splitFields { align-items:end }
 #zoneDrawing:not([hidden]) { display:block; width:100%; margin-top:10px; background:#f2f4ef; border-radius:8px }
 #zoneDrawing text { fill:#364133; font:600 11px system-ui; text-anchor:middle }
-#zoneSettings .heading { margin:12px 0 6px; flex-wrap:wrap; gap:4px }
-#zoneMode { font-weight:600; color:#4d5d3b; font-size:13px }
-#zoneReset { background:#eef1e8; color:#45582f; font-size:12px; padding:7px; border-radius:6px }
-#zoneNotice:empty, #zoneCenters:empty, #zoneDetails:empty { display:none }
+#bracket label:has(input[type=checkbox]) { clear:both; display:flex; align-items:center; gap:8px; cursor:pointer }
+#bracket input[type=checkbox] { margin:0; accent-color:var(--alpha-olive); width:16px; height:16px }
+#wallFields { margin:12px 0 }
+#wallPointSettings .heading, #zoneSettings .heading { margin:12px 0 6px; flex-wrap:wrap; gap:4px }
+#wallMode, #zoneMode { font-weight:600; color:#4d5d3b; font-size:13px }
+#wallReset, #zoneReset { background:#eef1e8; color:#45582f; font-size:12px; padding:7px; border-radius:6px }
+#wallNotice:empty, #zoneNotice:empty, #zoneCenters:empty, #zoneDetails:empty { display:none }
 .fixings svg .zone-gap { fill:#f9edda; stroke:#bb9861; stroke-width:.5; stroke-dasharray:3 2 }
 .point button[id$="-assign"] { width:100%; margin-top:8px; padding:7px; color:#644019; background:#fff0d9; border:1px solid #d5ac71; font-size:13px }
 #resetSplit, .parts button { background:#eef1e8; color:#45582f; font-size:12.5px; padding:8px 10px; min-height:32px; border-radius:6px }

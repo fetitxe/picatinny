@@ -30,6 +30,8 @@ jobs:
       - run: npm run verify:strip
       - run: npm run verify:end-models
       - run: npm run verify:ends
+      - run: npm run verify:bracket-models
+      - run: npm run verify:bracket
       - run: npm run verify:library
       - run: npm run verify:auxiliary
       - run: npm run verify:lugs

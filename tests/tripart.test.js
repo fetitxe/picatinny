@@ -154,10 +154,10 @@ test('P1-I two simultaneous conflicts, failed regeneration, atomic replacement a
   assert.equal(hash({clamp:clean}),hash({clamp:addBlock(one(wide,'magnet'),'holes')}));
 });
 
-test('P1-I flat v16, public validation, libraries, rejected references',()=>{
+test('P1-I flat v17, public validation, libraries, rejected references',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const legacy = parseDesign(examples.assembly);
@@ -168,7 +168,7 @@ test('P1-I flat v16, public validation, libraries, rejected references',()=>{
   for (const d of revs) {
     const changed = {...d,clamp:switchLayout(d.clamp,true)};
     const project = JSON.parse(serializeDesign(changed));
-    assert.equal(project.schema,16);
+    assert.equal(project.schema,17);
     const prior = JSON.parse(serializeDesign(d));
     assert.deepEqual(project,{...prior,clamp:{...prior.clamp,tripart:changed.clamp.tripart}});
     assert.deepEqual(roundtrip(changed),changed);

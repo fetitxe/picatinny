@@ -63,7 +63,9 @@ async function measure(profile,browser,limited,monitor) {
   await memory('start');
   for (let i=0;i<6;i++) {
     const then = performance.now();
-    const [item] = await Promise.all([page.waitForEvent('download',{timeout:15000}),page.click('#download')]);
+    // The STEP worker has a 60 s deadline. A 15 s mesh deadline here
+    // discards successful CAD measurements on the single-core profile.
+    const [item] = await Promise.all([page.waitForEvent('download',{timeout:60000}),page.click('#download')]);
     assert.equal(item.suggestedFilename(),'picatinny_assembly_step_mm.zip');
     assert((await readFile(await item.path())).length>900000);
     times.push(performance.now()-then);
