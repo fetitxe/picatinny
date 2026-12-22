@@ -1,3 +1,4 @@
+import { resolveHook,hookSupport,hookConflict } from './hook.js';
 import { resolveBracket,wallPath } from './bracket.js';
 import { endRules } from './ends.js';
 import { blocksPin, touchesGroove } from './axial.js';
@@ -111,8 +112,8 @@ function blocksMount(cut,x,clamp) {
   let dx = Math.abs(cut.x-x)-clamp.length/2;
   // A vertical band outside the clamp may still cross a nut's service path.
   if (cut.headHeight===undefined) {
-    if (wallPath(clamp.wall,cut,x,clamp.top)) return true;
-    if (!clamp.drive && (clamp.tripart?.active || clamp.zones || clamp.wall)) {
+    if (hookConflict(clamp.hook,cut,x) || wallPath(clamp.wall,cut,x,clamp.top)) return true;
+    if (!clamp.drive && (clamp.tripart?.active || clamp.zones || clamp.wall || clamp.hook)) {
       const radius = cut.y<0 ? c.head/2 : c.nutFlats/Math.sqrt(3);
       if (Math.abs(cut.x-x-(clamp.zones?.locator.x??0))-cut.dx-radius<minFeature-1e-9) return true;
     }
@@ -193,6 +194,13 @@ export function regenerateDesignBlock(design,part,key) {
   return best??{error:'noSpace'};
 }
 
+export function regenerateHook(design) {
+  const b=design.clamp?.hook;
+  if (!b?.enabled || b.x===null) return;
+  const candidate={...design,clamp:{...design.clamp,hook:{...b,x:null}}};
+  if (!resolveDesign(candidate).errors.length) return candidate;
+}
+
 export function regenerateBracket(design) {
   const b=design.clamp?.bracket;
   if (!b?.enabled || !b.through || !b.point) return;
@@ -210,6 +218,11 @@ export function resolveDesign(design) {
     for (const key of ['errors','warnings']) resolved[key].push(...obj[key].map(issue=>
       ({...issue,component:'clamp',field:issue.field==='clampHeight'?issue.field:'obj-'+issue.field})));
     if (resolved.clamp && obj.spec) Object.assign(resolved.clamp,obj.spec);
+    if (clamp.hook?.enabled) {
+      const h=resolveHook(clamp,obj.spec,resolved.errors);
+      if (h && !hookSupport(h,obj.spec,bevel))
+        resolved.errors.push({component:'clamp',field:clamp.hook.x===null?'hookLength':'hookX',code:'hookSupport'});
+    }
     if (clamp.bracket?.enabled) {
       resolveBracket(clamp,obj.spec,resolved.errors);
       const wall=obj.spec?.wall;
@@ -229,8 +242,10 @@ export function resolveDesign(design) {
         const axial = blocked && locate({...resolved.spec,cuts:resolved.spec.cuts.filter(p=>p.kind!=='axial')},resolved.clamp);
         const cause = blocked && drive && resolved.spec.cuts.map(p=>controlObstacle(drive,p,
           blocked.slot??blocked.x,c.z)).find(Boolean);
+        const hookBlocked=resolved.clamp.hook && locate(resolved.spec,{...resolved.clamp,hook:null});
         const wallBlocked=resolved.clamp.wall && locate(resolved.spec,{...resolved.clamp,wall:null});
-        resolved.errors.push(wallBlocked ? {component:'clamp',field:'wallEnabled',code:'wallAccess'} : axial ? {kind:'axial',block:'axial',field:'axial-datum',code:'axialMount'} : cause ? {component:'clamp',field:'control',code:cause} :
+        resolved.errors.push(hookBlocked ? {component:'clamp',field:'hookEnabled',code:'hookAccess'} :
+          wallBlocked ? {component:'clamp',field:'wallEnabled',code:'wallAccess'} : axial ? {kind:'axial',block:'axial',field:'axial-datum',code:'axialMount'} : cause ? {component:'clamp',field:'control',code:cause} :
           blocked ? {field:'clampWidth',code:'mountBlocked'} :
           {field:'clampLength',code:'noMount'});
       }

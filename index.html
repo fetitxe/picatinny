@@ -222,6 +222,18 @@
             </div>
             <p class="hint" role="status" id="wallNotice"></p>
           </fieldset>
+          <fieldset id="hook">
+            <legend data-text="hookTitle"></legend>
+            <label><input id="hookEnabled" type="checkbox"><span data-text="hookEnabled"></span></label>
+            <div id="hookSettings" hidden>
+              <p class="hint" data-text="hookInfo"></p>
+              <div class="pair" id="hookFields"></div>
+              <div class="heading"><span id="hookMode"></span><button type="button" id="hookReset" data-text="hookReset"></button></div>
+              <p class="hint" id="hookOpening"></p>
+              <p class="hint" data-text="hookGuide"></p>
+            </div>
+            <p class="hint" role="status" id="hookNotice"></p>
+          </fieldset>
           <fieldset id="obj-fixings" class="fixings">
             <legend data-text="objectFixings"></legend>
             <div class="add-options" id="obj-options"></div>
@@ -284,6 +296,13 @@
             </div>
           </div>
           <div id="inspectionTools">
+            <div id="cablePreview" hidden>
+              <label><input id="showCable" type="checkbox" checked><span data-text="hookView"></span></label>
+              <label id="cableBar"><span data-text="hookDown"></span>
+                <input type="range" min="0" max="100" step="1" value="0" id="cableTravel">
+                <span data-text="hookUp"></span>
+              </label>
+            </div>
             <div id="postPreview" hidden>
               <label><input id="showPost" type="checkbox" checked><span data-text="wallView"></span></label>
             </div>
@@ -374,6 +393,7 @@
         <h3 data-text="tubeBand"></h3><p data-text="tubeFit"></p><p data-text="tubeFile"></p>
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
         <h3 data-text="tripartite"></h3><p data-text="tripartGuide"></p><p data-text="tripartFile"></p>
+        <h3 data-text="hookTitle"></h3><p data-text="hookGuide"></p><p data-text="hookLimits"></p>
         <h3 data-text="wallTitle"></h3><p data-text="wallGuide"></p><p data-text="wallLimits"></p>
         <h3 data-text="zoneLayout"></h3><p data-text="zoneGuide"></p><p data-text="zoneFile"></p>
         <h3 data-text="control"></h3><p data-text="controlGuide"></p><p data-text="sweepGuide"></p>
@@ -408,7 +428,7 @@
         <a href="./example-faces.json" data-text="facesCard" download></a>
         <a href="./example-lugs.json" data-text="lugsCard" download></a>
         <a href="./example-project.json" data-text="exampleProject" download></a>
-        <a href="./project-v17.schema.json" data-text="schemaProject" download></a>
+        <a href="./project-v18.schema.json" data-text="schemaProject" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>
         <a href="./example-assembly.json" data-text="exampleSet" download></a>

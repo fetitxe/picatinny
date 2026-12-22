@@ -1,3 +1,4 @@
+import { sweptSection } from './hook.js';
 import { post } from './bracket.js';
 import * as THREE from 'three';
 import { cam,knob,hexHead } from './controls.js';
@@ -5,6 +6,26 @@ import { closureZ } from './operations.js';
 
 // A temporary inspection guide in assembly coordinates. It never joins
 // the list of selectable parts or the buffers shared with the exporter.
+export function cableGuide(h,x) {
+  const c=h.cable, length=c.hi-c.lo;
+  const root=new THREE.Group();
+  const cable=new THREE.Mesh(new THREE.CylinderGeometry(c.radius,c.radius,length,64),
+    new THREE.MeshStandardMaterial({color:0xe7983a,roughness:.65}));
+  cable.rotation.z=Math.PI/2;
+  const section=new THREE.Shape(sweptSection(c,64).map(([y,z])=>new THREE.Vector2(y-c.y,z-c.z)));
+  const profile=new THREE.ExtrudeGeometry(section,{depth:length,bevelEnabled:false});
+  profile.applyMatrix4(new THREE.Matrix4().set(0,0,1,-length/2,1,0,0,0,0,1,0,0,0,0,0,1));
+  const sweep=new THREE.Mesh(profile,new THREE.MeshBasicMaterial({color:0xffbb60,transparent:true,
+    opacity:.2,depthWrite:false,side:THREE.DoubleSide}));
+  root.add(cable,sweep);
+  const origin=new THREE.Vector3(x+h.x,c.y,c.z);
+  const box=new THREE.Box3().setFromObject(root).translate(origin);
+  return {root,origin,box,kind:'cable',
+    turn(percent){cable.position.z=(c.start-c.z)*percent/100;},
+    dispose(){for (const mesh of root.children) {mesh.geometry.dispose();mesh.material.dispose();}}
+  };
+}
+
 export function postGuide(w,x) {
   const root=new THREE.Group();
   function add(radius,start,end,options) {
@@ -17,7 +38,7 @@ export function postGuide(w,x) {
   add(post.tool,w.inner,-w.y+8,{color:0xffbb60,transparent:true,opacity:.35,depthWrite:false});
   const origin=new THREE.Vector3(x+w.hole.x,0,w.hole.z);
   const box=new THREE.Box3().setFromObject(root).translate(origin);
-  return {root,origin,box,post:true,turn(){},dispose(){
+  return {root,origin,box,kind:'post',turn(){},dispose(){
     for (const mesh of root.children) {mesh.geometry.dispose();mesh.material.dispose();}
   }};
 }

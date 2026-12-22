@@ -1,3 +1,4 @@
+import { resolveHook } from './hook.js';
 import { resolveBracket } from './bracket.js';
 import { exitEdge } from './lugs.js';
 import { axialSeat } from './axial.js';
@@ -45,7 +46,8 @@ export function surface(draft) {
     ...(draft.tripart?{tripart:draft.tripart}:{}),
     seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
   const wall=resolveBracket(draft,spec);
-  return wall?{...spec,wall}:spec;
+  const hook=resolveHook(draft,spec);
+  return {...spec,...(wall?{wall}:{}),...(hook?{hook}:{})};
 }
 
 export function footprint(block,angle,delta=0,upper=false) {

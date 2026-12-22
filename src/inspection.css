@@ -1,3 +1,5 @@
+#cableBar { flex-wrap:wrap }
+#cableBar input { min-width:60px; width:100px }
 #inspectionTools {
   color:var(--alpha-mineral);
   background:var(--alpha-carbon);
@@ -7,10 +9,10 @@
   container-type: inline-size;
 }
 .inspect-row, #cutOptions, #viewAdjust, .view-value { display:flex; align-items:center; gap:10px }
-:is(#controlPreview,#postPreview):not([hidden]), :is(#controlPreview,#postPreview) label, #travelBar { display:flex; align-items:center; gap:9px }
-:is(#controlPreview,#postPreview) { padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #ffffff24; flex-wrap:wrap }
-:is(#controlPreview,#postPreview) label { color:#ffca88; font-weight:550; font-size:13px; cursor:pointer }
-:is(#controlPreview,#postPreview) input { accent-color:#e8a654; margin:0 }
+:is(#controlPreview,#postPreview,#cablePreview):not([hidden]), :is(#controlPreview,#postPreview,#cablePreview) label, #travelBar { display:flex; align-items:center; gap:9px }
+:is(#controlPreview,#postPreview,#cablePreview) { padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #ffffff24; flex-wrap:wrap }
+:is(#controlPreview,#postPreview,#cablePreview) label { color:#ffca88; font-weight:550; font-size:13px; cursor:pointer }
+:is(#controlPreview,#postPreview,#cablePreview) input { accent-color:#e8a654; margin:0 }
 #travelBar { flex:1 1 235px; color:var(--alpha-dark-muted); font-size:12px }
 #controlTravel { flex:1; min-width:54px; width:0; height:32px; cursor:pointer }
 #controlAngle { width:42px; text-align:right; color:#ffca88; font-variant-numeric:tabular-nums }

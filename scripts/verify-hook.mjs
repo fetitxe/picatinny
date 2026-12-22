@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import { mkdir,readFile,writeFile } from 'node:fs/promises';
+import { preview } from 'vite';
+import { chromium,webkit } from 'playwright';
+import { hookCases } from './hook-cases.mjs';
+import { serializeDesign } from '../src/project.js';
+import { labels } from '../src/rail-strings.js';
+import { paceDownload } from './download-pacing.mjs';
+
+const engine = process.env.RAIL_BROWSER || 'chrome';
+const out = 'artifacts/p2-3/'+engine;
+await mkdir(out,{recursive:true});
+const url = 'http://127.0.0.1:4221/picatinny/';
+const server = await preview({preview:{host:'127.0.0.1',port:4221,strictPort:true}});
+let browser;
+try {
+  browser = engine==='webkit'?await webkit.launch():await chromium.launch({
+    channel:engine,args:['--enable-unsafe-swiftshader'],
+  });
+  const errors = [],checks = [];
+  const page = await browser.newPage({viewport:{width:1440,height:1000},hasTouch:true,acceptDownloads:true});
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',e=>errors.push(String(e)));
+  await page.route('**/*',route=>{
+    const r = route.request(),href = r.url();
+    if (href.startsWith('blob:') || (href.startsWith(url) && r.method()==='GET' && !/[?#]/.test(href)))
+      return route.continue();
+    errors.push(href);
+    return route.abort();
+  });
+  const ready = ()=>page.waitForSelector('#download:enabled');
+  const click = id=>page.click('#'+id);
+  const input = (id,val)=>page.fill('#'+id,String(val));
+  const select = (id,val)=>page.selectOption('#'+id,val);
+  const load = async project=>{
+    await page.setInputFiles('#file',{name:'draft.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
+    await page.waitForSelector('#fileNotice.good');
+  };
+  const download = async(id='save')=>{
+    await paceDownload(engine);
+    const event = page.waitForEvent('download');
+    await click(id);
+    return readFile(await (await event).path());
+  };
+  const save = async()=>JSON.parse(await download());
+
+  const value = id=>page.inputValue('#'+id);
+  const samples = new Map(hookCases());
+  const project = key=>JSON.parse(serializeDesign(samples.get(key)));
+  await page.goto(url);
+  await ready();
+  await page.click('[data-context=clamp]');
+  page.once('dialog',d=>d.accept());
+  await click('onlyClamp');
+  await ready();
+  assert(!await page.isChecked('#hookEnabled'));
+  await click('hookEnabled');
+  await ready();
+  assert.equal(await value('hookDiameter'),'5,7');
+  assert.equal(await value('hookLength'),'12');
+  assert((await page.textContent('#hookOpening')).includes('6,3'));
+  await input('hookX','');
+  assert(await page.isDisabled('#save'));
+  assert(await page.isDisabled('#download'));
+  await input('hookX','-3');
+  await ready();
+  const manual=await save();
+  assert.deepEqual(manual,project('hook-manual'));
+  await page.waitForSelector('#cablePreview');
+  assert(await page.isHidden('#controlPreview'));
+  assert(await page.isHidden('#postPreview'));
+  const picture=()=>page.locator('#viewport').screenshot();
+  const seated=await picture();
+  await writeFile(out+'/seat.png',seated);
+  await page.locator('#cableTravel').press('End');
+  assert.equal(await value('cableTravel'),'100');
+  const entering=await picture();
+  assert.notDeepEqual(entering,seated);
+  await writeFile(out+'/entry.png',entering);
+  await click('showCable');
+  assert(await page.isDisabled('#cableTravel'));
+  assert.notDeepEqual(await picture(),entering);
+  await click('showCable');
+  await page.locator('#cableTravel').press('Home');
+  for (const [width,lang] of [[320,'es'],[390,'en'],[1440,'es']]) {
+    await page.setViewportSize({width,height:844});
+    await select('lang',lang);
+    assert((await page.textContent('#hook')).includes(labels[lang].hookTitle));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.locator('#hook').screenshot({path:out+'/hook-'+lang+width+'.png'});
+  }
+  checks.push('open hook, keyboard, sweep, seat and cable hidden, ES/EN at 320/390/1440');
+  await click('hookEnabled');
+  await ready();
+  const off=await save();
+  assert.deepEqual(off.clamp.hook,{...manual.clamp.hook,enabled:false});
+  await load(off);
+  await page.click('[data-context=clamp]');
+  await click('hookEnabled');
+  await ready();
+  await click('tripartite');
+  assert(await page.isDisabled('#download'));
+  assert((await page.textContent('#errors')).includes(labels.es.hookLayout));
+  const pending=await save();
+  await load(pending);
+  await page.click('[data-context=clamp]');
+  assert(await page.isDisabled('#download'));
+  await click('bipartite');
+  await ready();
+  assert.equal(await value('hookX'),'-3');
+  await click('segmented');
+  assert(await page.isDisabled('#download'));
+  await click('continuous');
+  await click('wallEnabled');
+  assert(await page.isDisabled('#download'));
+  assert((await page.textContent('#errors')).includes(labels.es.hookWall));
+  assert.deepEqual((await save()).clamp.hook,manual.clamp.hook);
+  await click('wallEnabled');
+  for (const control of ['knob','cam']) {
+    assert(await page.isDisabled('#control option[value='+control+']'));
+    await click('hookEnabled');
+    await select('control',control);
+    await click('hookEnabled');
+    assert(await page.isDisabled('#download'));
+    assert((await page.textContent('#errors')).includes(labels.es.hookControl));
+    await select('control','standard');
+  }
+  await ready();
+  await input('hookX','6');
+  assert(await page.isDisabled('#download'));
+  assert.equal((await save()).clamp.hook.x,'6');
+  page.once('dialog',d=>d.dismiss());
+  await click('hookReset');
+  assert.equal(await value('hookX'),'6');
+  page.once('dialog',d=>d.accept());
+  await click('hookReset');
+  await ready();
+  assert.deepEqual((await save()).clamp.hook,project('hook-default').clamp.hook);
+  checks.push('disabled, layout, bracket and control conflicts, reload, cancellation and reset');
+  await load(JSON.parse(await readFile('docs/ejemplo-p2-2.json','utf8')));
+  await ready();
+  const prior=await save();
+  assert.equal(prior.schema,18);
+  assert.equal(prior.clamp.hook,undefined);
+  assert.deepEqual(prior.clamp.bracket.point,{x:'2',z:'9'});
+  for (const [name,key] of [['pair','hook-manual'],['assembly','hook-zip']]) {
+    const sample=project(key);
+    await load(sample);
+    await ready();
+    assert.deepEqual(await save(),sample);
+    for (const ext of ['stl','step']) {
+      await select('cadFormat',ext);
+      await ready();
+      await writeFile(out+'/'+name+'-'+ext+'.zip',await download('download'));
+    }
+  }
+  checks.push('v17 to v18, pair and assembly ZIP in STL and STEP with guide');
+  assert.deepEqual(errors,[]);
+  console.log(engine,browser.version(),checks);
+  await writeFile(out+'/checks.json',JSON.stringify({engine,version:browser.version(),checks,errors},null,2));
+} finally {
+  await browser?.close();
+  await server.close();
+}

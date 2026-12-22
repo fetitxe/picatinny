@@ -208,10 +208,10 @@ test('P1-H physical inventory and exploded view keep the bridge in the Rail grou
   assert.equal(hash(all),'77ec43cbd88928d352c05dc17519734b59ca757aa2235dd020b9fe40d4c779e8');
 });
 
-test('P1-H v17, public validation, previous versions, library and unknown fields',()=>{
+test('P1-H v18, public validation, previous versions, library and unknown fields',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const prev = [...Object.values(examples).map(text=>parseDesign(text)),withStop(newDesign(),'left',true),

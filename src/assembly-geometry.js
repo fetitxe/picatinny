@@ -1,3 +1,4 @@
+import { hookSection,hookRules,sweptSection } from './hook.js';
 import { post } from './bracket.js';
 import { closure as c, resolveDesign, crossSections, clampSections } from './assembly.js';
 import { shoulder,faceSide } from './tripart.js';
@@ -91,8 +92,13 @@ export function controlHalf(spec,index,x,analytic=false) {
     const area = !w.hole ? 0 : analytic ? disk(w.hole.radius) : integrals(circle(w.hole.radius,0)).area;
     volume += w.thickness*(w.length*w.height-area);
   }
-  return {min:[x-spec.length/2,side<0?-span:inner,spec.bottom],
-    max:[x+spec.length/2,side<0?inner:span,w?.top??spec.top],volume};
+  const h=side<0 && spec.hook;
+  if (h) {
+    const {gauge,depth,back}=hookRules;
+    volume+=h.length*gauge*(back+h.opening+gauge+depth);
+  }
+  return {min:[x-spec.length/2,h?.outer??(side<0?-span:inner),spec.bottom],
+    max:[x+spec.length/2,side<0?inner:span,h?.top??w?.top??spec.top],volume};
 }
 
 export function controlCenter(spec,x,analytic=false) {
@@ -159,7 +165,7 @@ function withSolids({Manifold},x,generate) {
 function clampParts(wasm,spec,x,rail,charge) {
   const axis = x+(spec.zones?.locator.x??0);
   return withSolids(wasm,axis,({Manifold,own,alongX,alongY,separate})=>{
-    const sweep = spec.tripart?.active || spec.zones || spec.wall;
+    const sweep = spec.tripart?.active || spec.zones || spec.wall || spec.hook;
     const end = spec.width/2+1;
     const gaps = (spec.zones?.gaps??[]).map(([a,b])=>{
       const lo = a===-spec.length/2?a-1:a, hi = b===spec.length/2?b+1:b;
@@ -181,7 +187,13 @@ function clampParts(wasm,spec,x,rail,charge) {
         if (hole) tools.push(alongY(circle(hole.radius,hole.z).map(([u,z])=>[u+hole.x,z]),y-1,inner+1));
       }
       if (side && (side>0 || !drive)) tools.unshift(seats[side<0?0:1]);
-      return own(Manifold.difference([body,through,...tools,...gaps]));
+      body=own(Manifold.difference([body,through,...tools,...gaps]));
+      // Finish the carrier before fusing the overhang. Bevel tools extend past its edge.
+      if (side<0 && spec.hook) {
+        const h=spec.hook;
+        body=own(Manifold.union(body,alongX(hookSection(h),x+h.lo,x+h.hi)));
+      }
+      return body;
     });
     const meshes = bodies.map((body,i)=>{
       const {id,side} = entries[i];
@@ -204,6 +216,12 @@ function clampParts(wasm,spec,x,rail,charge) {
       }
       if (rail) separate(rail,through);
       return meshes;
+    }
+    if (spec.hook) {
+      const {cable}=spec.hook;
+      const path=alongX(sweptSection(cable),x+cable.lo,x+cable.hi);
+      for (const body of bodies) separate(body,path);
+      if (rail) separate(rail,path);
     }
     if (spec.wall?.hole) {
       const {y,inner,hole}=spec.wall;

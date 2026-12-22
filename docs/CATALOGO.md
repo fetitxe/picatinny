@@ -72,6 +72,7 @@ Las reservas se comprueban antes de generar la malla. Al regenerar un bloque mon
 - **Restablecer todo** solicita confirmación y recupera los valores iniciales de los componentes presentes, sin bloques añadidos. **Regenerar** actúa exclusivamente sobre un bloque y mantiene sus valores generales.
 - Cada extremo del Raíl guarda por separado su función, perfil, longitud y resalte. La ausencia del perfil en JSON conserva el contorno recto histórico. Véase [P2.1e](ETAPA-P2-1e.md).
 - [Escuadra lateral](ETAPA-P2-2.md) en A de la bipartida continua. Pared XZ de 14–120 × 14–80 mm, espesor de 2–10 mm. Un punto M4 opcional en coordenadas X y Z locales con ajuste de pasantes. La referencia de poste requiere apoyo circular de Ø12,7 mm y acceso interior de Ø8 mm.
-- El [esquema vigente v17](../public/project-v17.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
+- [Gancho abierto](ETAPA-P2-3.md) sobre A de la bipartida continua. Entrada superior, cable paralelo a X de Ø2–8 mm, longitud de 8–40 mm, holgura de 0,3 mm por lado. Se conserva la posición al desactivarlo. La escuadra usa la misma cara.
+- El [esquema vigente v18](../public/project-v18.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
 
 Los [resultados y las instrucciones de prueba](ETAPA-5.md) separan la verificación digital de las comprobaciones físicas pendientes.

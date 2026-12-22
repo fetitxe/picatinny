@@ -1,3 +1,4 @@
+import { hookCases } from './hook-cases.mjs';
 import { bracketCases } from './bracket-cases.mjs';
 import { bar,endCases } from './end-cases.mjs';
 import { contours } from '../src/ends.js';
@@ -45,6 +46,7 @@ export function* axialCases() {
 }
 
 export function* cases() {
+  yield* hookCases();
   yield* bracketCases();
   yield* endCases();
   // Regression for elliptic pcurves near the nose of a long extrusion.
@@ -119,6 +121,7 @@ export function references(design,meshes) {
     const {id,owner,side,origin:[x]} = entry;
     const target = stepTarget(resolved,entry);
     const cylinders = [],cones = [];
+    const hook = id==='clamp_a' && clamp.hook;
     const wall = id==='clamp_a' && clamp.wall;
     if (wall?.hole) cylinders.push([1,x+wall.hole.x,wall.hole.z,wall.hole.radius]);
     let cuts = [];
@@ -152,7 +155,7 @@ export function references(design,meshes) {
       if (p.kind==='counterbore' || p.kind==='axial') cylinders.push([2,u,p.y,p.rim]);
       if (p.kind==='countersink') cones.push([u,p.y,p.rim,target.max[2]-(id==='rail'?9.3218:0)]);
     }
-    return {id,...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
+    return {id,...(hook?{hook:{...hook,origin:x}}:{}),...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
       axial:cuts.filter(p=>p.kind==='axial').map(p=>[p.x,p.radius,p.rim,p.seat]),
       ends:id==='rail'?[[-1,spec.left],[1,spec.right]].filter(([,e])=>e.smooth)
         .map(([sign,e])=>[sign,spec.length/2,e.length,e.rise]):[],

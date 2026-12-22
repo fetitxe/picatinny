@@ -1,3 +1,4 @@
+import { hookSection } from './hook.js';
 import { endTools } from './ends.js';
 import { closure,clampSections } from './assembly.js';
 import { halfSurface,hexagon,controlHalf,controlCenter,controlStop } from './assembly-geometry.js';
@@ -98,7 +99,13 @@ function clampBody(ops,spec,{id,side,origin:[x]}) {
     const lo = a===-spec.length/2?a-1:a, hi = b===spec.length/2?b+1:b;
     tools.push(ops.box([x+lo,-end,spec.bottom-1],[hi-lo,2*end,zoneRules.relief-spec.bottom+1]));
   }
-  return ops.cut(body,[...tools,...fastenings(ops,halfSurface(spec,side),spec.top,x)]);
+  body=ops.cut(body,[...tools,...fastenings(ops,halfSurface(spec,side),spec.top,x)]);
+  // Finish the carrier before fusing the overhang. Bevel tools extend past its edge.
+  if (side<0 && spec.hook) {
+    const h=spec.hook;
+    body=ops.fuse(body,[alongX(ops,hookSection(h),x+h.lo,h.length)]);
+  }
+  return body;
 }
 
 export function construct(ops,{spec,clamp},entry) {

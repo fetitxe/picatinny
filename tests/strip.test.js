@@ -124,7 +124,7 @@ test('P2.1d · growth plus reach limits, one-sided strip, thin shoulders and sho
   reject({...stripRail(),blocks:addBlock(newDesign().rail,'axial').blocks},'axialBase');
 });
 
-test('P2.1d · preserve both row definitions and manual cuts through changes and v17 library',()=>{
+test('P2.1d · preserve both row definitions and manual cuts through changes and v18 library',()=>{
   let original=changeLug(changeLug(stripRail('50'),'negative',{centers:['-16','14']}),
     'positive',{centers:['-14','16']});
   original=changeItem(addBlock(original,'holes'),'holes','p1',{x:'0',y:'17.2202'});
@@ -141,20 +141,20 @@ test('P2.1d · preserve both row definitions and manual cuts through changes and
   assert.deepEqual(updated.lugs.negative,original.lugs.negative);
   assert.equal(updated.lugs.positive.centers,null);
   ok(updated);
-  const v17=save({rail:original});
+  const v18=save({rail:original});
   const old=JSON.parse(readFileSync('docs/ejemplo-p2-1c.json','utf8'));
   const historical=JSON.parse(readFileSync('tests/fixtures/p2-a.json','utf8'))[5].project;
   assert.equal(historical.schema,6);
   assert.equal(load(historical).rail.lugs.expanded,undefined);
-  const entries=[historical,old,v17].map((project,i)=>({id:'s'+i,title:'Strip '+i,tags:[],project}));
+  const entries=[historical,old,v18].map((project,i)=>({id:'s'+i,title:'Strip '+i,tags:[],project}));
   const library=parseLibrary(serializeLibrary(entries));
   for (const [i,e] of library.entries()) {
-    assert.equal(e.project.schema,17);
+    assert.equal(e.project.schema,18);
     assert.deepEqual(load(e.project),load(entries[i].project));
   }
-  assert.throws(()=>load({...v17,schema:14,rules:'project-3'}));
+  assert.throws(()=>load({...v18,schema:14,rules:'project-3'}));
   assert.throws(()=>load({...historical,lugs:{...historical.lugs,expanded:true}}));
-  assert.throws(()=>load({...v17,rail:{...v17.rail,lugs:{...v17.rail.lugs,expanded:'yes'}}}));
+  assert.throws(()=>load({...v18,rail:{...v18.rail,lugs:{...v18.rail.lugs,expanded:'yes'}}}));
   assert.deepEqual(load(save({rail:{...original,lugs:defaultLugs()}})).rail.lugs,defaultLugs());
 });
 

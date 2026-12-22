@@ -6,7 +6,8 @@ import validateV13 from './generated/validate13.js';
 import validateV14 from './generated/validate14.js';
 import validateV15 from './generated/validate15.js';
 import validateV16 from './generated/validate16.js';
-import validateProject from './generated/validate17.js';
+import validateV17 from './generated/validate17.js';
+import validateProject from './generated/validate18.js';
 import validateV4 from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
@@ -27,12 +28,13 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
-const current = { ...header,schema:17,rules:'project-6',catalog:'civil-9' };
+const current = { ...header,schema:18,rules:'project-7',catalog:'civil-9' };
 const readers = new Map([
   [13,['project-2',validateV13]],
   [14,['project-3',validateV14]],
   [15,['project-4',validateV15]],
   [16,['project-5',validateV16]],
+  [17,['project-6',validateV17]],
   [current.schema,[current.rules,validateProject]],
 ]);
 const flat = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
@@ -247,7 +249,7 @@ function validProject(file,validateSchema=validateProject) {
 }
 
 function component(part,draft) {
-  const {blocks,adjustment,finish,lugs,tube,zones,tripart,control,bracket,...body} = draft;
+  const {blocks,adjustment,finish,lugs,tube,zones,tripart,control,bracket,hook,...body} = draft;
   const data = part==='rail' ? normalize(body) : normalizeClamp(body);
   if (!data) return null;
   data.finish = Object.hasOwn(draft,'finish') ? finish : hasFinish(draft)?'auto':'plain';
@@ -263,6 +265,12 @@ function component(part,draft) {
     const {length,height,thickness,point} = bracket;
     data.bracket = {...bracket,length:decimal(length),height:decimal(height),thickness:decimal(thickness),
       point:point===null ? null : {...point,x:decimal(point.x),z:decimal(point.z)}};
+  }
+  if (Object.hasOwn(draft,'hook')) {
+    const {length,diameter,x} = draft.hook;
+    const position=decimal(x);
+    if (x!==null && position===null) return null;
+    data.hook = {...draft.hook,length:decimal(length),diameter:decimal(diameter),x:position};
   }
   return data;
 }

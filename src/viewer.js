@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { shiftX, shiftY, shiftZ } from './inspection.js';
 import { sectionMesh,sectionState } from './section.js';
-import { controlGuide,postGuide } from './control-view.js';
+import { controlGuide,postGuide,cableGuide } from './control-view.js';
 
 const directions = { iso: [44, -68, 51], top: [0, 0, 1], bottom: [0, 0, -1], front: [0, -1, 0], end: [1, 0, 0] };
 const basis = [[1,0,0], [0,1,0], [0,0,1]];
@@ -194,7 +194,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
     if (guide) {
       const available = view.mode==='mounted' && !bodies.some(b=>b.entry?.owner==='clamp' && !b.visible);
       guide.root.visible = available && showGuide;
-      onGuide?.(available,guide.post);
+      onGuide?.(available,guide.kind);
       if (guide.root.visible) box.union(guide.box);
     }
     if (!box.isEmpty()) {
@@ -263,7 +263,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
     display,
     setGuide(drive,x,enabled,degrees) {
       if (!drive) return;
-      guide = drive.hole ? postGuide(drive,x) : controlGuide(drive,x);
+      guide = drive.cable ? cableGuide(drive,x) : drive.hole ? postGuide(drive,x) : controlGuide(drive,x);
       scene.add(guide.root);
       showGuide = enabled;
       guide.turn(degrees);

@@ -4,6 +4,7 @@ import { catalogLabels } from './catalog-strings.js';
 import { strings } from './strings.js';
 import { fixingLabels } from './fixing-strings.js';
 import { assemblyLabels } from './assembly-strings.js';
+import { hookLabels } from './hook-strings.js';
 import { bracketLabels } from './bracket-strings.js';
 import { zoneLabels } from './zone-strings.js';
 import { controlLabels } from './control-strings.js';
@@ -20,6 +21,7 @@ export const labels = {
     ...stepLabels.es,
     ...fixingLabels.es,
     ...assemblyLabels.es,
+    ...hookLabels.es,
     ...bracketLabels.es,
     ...zoneLabels.es,
     ...controlLabels.es,
@@ -63,7 +65,7 @@ export const labels = {
     mismatch:'Las medidas no coinciden con la geometría prevista', recalculate:'Recalcular',
     retry:'Revisa las medidas y vuelve a calcular. Puedes guardar la definición en JSON.',
     discard:'Hay cambios que puedes perder. ¿Quieres sustituir la configuración actual?',
-    saved:'Descarga de la definición iniciada.', loaded:'Definición recuperada. Parámetros comprobados. Se guardará en v17.',
+    saved:'Descarga de la definición iniciada.', loaded:'Definición recuperada. Parámetros comprobados. Se guardará en v18.',
     tooLarge:'El archivo supera 64 KiB.', syntax:'El JSON está incompleto o tiene errores de sintaxis.',
     foreign:'El archivo pertenece a otro producto.', version:'La versión o sus referencias no son compatibles.',
     invalidFile:'Comprueba las unidades y los campos de la definición.', readError:'No se pudo leer el archivo.',
@@ -85,6 +87,7 @@ export const labels = {
     ...stepLabels.en,
     ...fixingLabels.en,
     ...assemblyLabels.en,
+    ...hookLabels.en,
     ...bracketLabels.en,
     ...zoneLabels.en,
     ...controlLabels.en,
@@ -128,7 +131,7 @@ export const labels = {
     mismatch:'The dimensions do not match the intended geometry', recalculate:'Recalculate',
     retry:'Check the dimensions and recalculate. You can save the project as JSON.',
     discard:'You may lose changes. Replace the current configuration?',
-    saved:'Project download started.', loaded:'Project opened and parameters checked again. Downloads use v17.',
+    saved:'Project download started.', loaded:'Project opened and parameters checked again. Downloads use v18.',
     tooLarge:'The file exceeds 64 KiB.', syntax:'The JSON is incomplete or has a syntax error.',
     foreign:'The file belongs to another product.', version:'Unsupported version or references.',
     invalidFile:'Check the units and fields in the project.', readError:'Could not read the file.',

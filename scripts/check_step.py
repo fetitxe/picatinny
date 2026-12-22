@@ -110,6 +110,23 @@ def inspect(path, ref):
     require(euler == ref["euler"], ("Euler", euler, ref["euler"]))
     match_axes(cylinders, ref["cylinders"])
     match_axes(cones, [[x, y, z-r] for x, y, r, z in ref["cones"]])
+    if ref.get("hook"):
+        h = ref["hook"]
+        hits = IntCurvesFace_ShapeIntersector()
+        hits.Load(solid, 1e-7)
+        edge, y, z = h["outer"], h["y"], h["roof"]
+        for pos in [h["lo"]+.1, h["x"], h["hi"]-.1]:
+            x = h["origin"]+pos
+            for dz, spans in [(1, [edge, y+3]), (3.1, [edge, edge+3, y, y+3]),
+                              (7.9, [edge, edge+3, y, y+3]), (8.1, [y, y+3])]:
+                hits.Perform(gp_Lin(gp_Pnt(x, 0, z+dz), gp_Dir(0, 1, 0)), -100, 100)
+                require(hits.IsDone(), "hook section")
+                close(sorted(hits.WParameter(i+1) for i in range(hits.NbPnt())), spans)
+            hits.Perform(gp_Lin(gp_Pnt(x, y+1.5, 0), gp_Dir(0, 0, 1)), -100, 200)
+            levels = sorted(hits.WParameter(i+1) for i in range(hits.NbPnt()))
+            require(hits.IsDone() and len(levels) >= 2 and levels[-2] < z, "hook root")
+            close([levels[-1]], [z+10])
+        close([y-edge-3], [h["diameter"]+.6])
     if ref.get("wall"):
         w = ref["wall"]
         hits = IntCurvesFace_ShapeIntersector()
