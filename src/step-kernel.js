@@ -62,6 +62,28 @@ export function buildSTEP(oc,resolved,entry) {
       return shape(new oc.BRepPrimAPI_MakeCylinder(axes,r,h));
     },
     prism:(coords,dir)=>extrude(polygon(coords),dir),
+    endTool(path,origin,sign,flank) {
+      const wire = keep(new oc.BRepBuilderAPI_MakeWire());
+      const at = (u,v)=>point(flank?[origin+sign*u,flank*v,-11]:[origin+sign*u,-12,v]);
+      const normal = direction(flank?[0,0,-sign*flank]:[0,sign,0]);
+      // Rotate the seam out of the trimming interval, including the
+      // elliptical boundaries where a side blend meets a sloping flank.
+      const shift = 2*Math.PI/3, a = -sign*Math.sin(shift), b = Math.cos(shift);
+      const radial = direction(flank?[a,flank*b,0]:[a,0,b]);
+      let prev = at(...path.at(-1));
+      for (const p of path) {
+        if (p.r) {
+          const axes = keep(new oc.gp_Ax2(at(p.u,p.v),normal,radial));
+          edge(wire,keep(new oc.gp_Circ(axes,p.r)),p.a+shift,p.b+shift);
+          prev = at(p.u+p.r*Math.sin(p.b),p.v+p.r*Math.cos(p.b));
+        } else {
+          const next = at(...p);
+          edge(wire,prev,next);
+          prev = next;
+        }
+      }
+      return extrude(face(wire),flank?[0,0,62]:[0,24,0]);
+    },
     cone(x,y,z,r,outer,h) {
       // Revolve an annulus overlapping the bore, away from the singular apex.
       const f = polygon([[x+r/2,y,z],[x+r,y,z],[x+outer,y,z+h],[x+r/2,y,z+h]]);
@@ -95,10 +117,19 @@ export function buildSTEP(oc,resolved,entry) {
     if (solids.More()) throw new Error('inventory');
     checkDimensions(oc,solid,keep,stepTarget(resolved,entry));
     const writer = keep(new oc.STEPControl_Writer());
+    // Explicit OCCT confusion precision for the elliptic trim curves on
+    // rounded ends. A coarser auto value can corrupt pcurves on reimport.
+    const smooth = entry.id==='rail' && (resolved.spec.left.smooth || resolved.spec.right.smooth);
     const mode = oc.STEPControl_StepModelType.STEPControl_ManifoldSolidBrep;
     const ok = oc.IFSelect_ReturnStatus.IFSelect_RetDone;
-    if (writer.Transfer(solid,mode,true,keep(new oc.Message_ProgressRange()))!==ok ||
-        writer.Write(path)!==ok) throw new Error('writer');
+    if (smooth) writer.SetTolerance(1e-7);
+    try {
+      if (writer.Transfer(solid,mode,true,keep(new oc.Message_ProgressRange()))!==ok ||
+          writer.Write(path)!==ok) throw new Error('writer');
+    } finally {
+      // The setting survives destruction of this writer in the same WASM instance.
+      if (smooth) writer.UnsetTolerance();
+    }
     checkMemory(oc);
     if (oc.FS.stat(path).size>limits.stl) throw new Error('capacity');
     const bytes = oc.FS.readFile(path);

@@ -70,6 +70,7 @@ Las reservas se comprueban antes de generar la malla. Al regenerar un bloque mon
 
 - **Nuevo** inicia un Raíl independiente. **Duplicar** conserva el original en memoria y abre una copia editable. **Volver al original** recupera sus decisiones, incluidos los conflictos. Hay una sola copia activa. Guardar cada versión mediante descarga antes de cerrar o sustituir el proyecto.
 - **Restablecer todo** solicita confirmación y recupera los valores iniciales de los componentes presentes, sin bloques añadidos. **Regenerar** actúa exclusivamente sobre un bloque y mantiene sus valores generales.
-- El [esquema vigente v15](../public/project-v15.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
+- Cada extremo del Raíl guarda por separado su función, perfil, longitud y resalte. La ausencia del perfil en JSON conserva el contorno recto histórico. Véase [P2.1e](ETAPA-P2-1e.md).
+- El [esquema vigente v16](../public/project-v16.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
 
 Los [resultados y las instrucciones de prueba](ETAPA-5.md) separan la verificación digital de las comprobaciones físicas pendientes.

@@ -15,6 +15,12 @@ await mkdir(out,{recursive:true});
 const wasm = await init();
 wasm.setup();
 const oc = await createRequire(import.meta.url)('replicad-opencascadejs')({print(){},printErr(){}});
+// Compare a historical curved solid before and after the smooth Rail series.
+// SetTolerance is shared by successive OCCT writers in this WASM instance.
+const prior = resolveDesign(parseDesign(await readFile('public/example-complete.json','utf8')));
+const normalized = bytes=>Buffer.from(bytes).toString().replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/g,'TIME')
+  .replace(/Open CASCADE STEP translator 8\.0 \d+/g,'PRODUCT_ID');
+const baseline = normalized(buildSTEP(oc,prior,prior.inventory.parts[0]));
 const rows = [];
 async function verify(key,design) {
   const resolved = resolveDesign(design);
@@ -24,6 +30,8 @@ async function verify(key,design) {
   for (const [i,entry] of resolved.inventory.parts.entries()) {
     const start = performance.now();
     const bytes = buildSTEP(oc,resolved,entry);
+    if (key==='example-complete' && entry.id==='rail')
+      assert(normalized(bytes)===baseline,'STEP precision leaked between exports');
     const file = key+'_'+entry.id+'.step';
     rows.push({key,file,...refs[i],ms:performance.now()-start,bytes:bytes.length,heap:oc.wasmMemory.buffer.byteLength});
     await writeFile(resolve(out,file),bytes);

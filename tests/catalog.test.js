@@ -171,7 +171,7 @@ test('AC-05 travel and strap size reject non-positive, inverted or excessive dim
   }
 });
 
-test('AC-12 v15 duplication, reset, invalid files, and maximum edited inventory',()=>{
+test('AC-12 v16 duplication, reset, invalid files, and maximum edited inventory',()=>{
   const d = sample(), dup = duplicateDesign(d);
   dup.clamp.blocks[0].items[0].x='0';
   dup.rail.adjustment = '0.2';

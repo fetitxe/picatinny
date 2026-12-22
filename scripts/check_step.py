@@ -121,6 +121,22 @@ def inspect(path, ref):
         for x in ref["grooves"]:
             for y in ([-5, 5] if ref.get("axial") else [0]):
                 close([max(levels(x, y))], [-2.9972])
+        for sign, half, length, rise in ref.get("ends", []):
+            close(levels(sign*(half+1.99), .15), [-9.3218, rise])
+            run = length-2
+            # At the midpoint the roof is already on the tangent line.
+            drop = min(3, .5*run)
+            m = (run*(drop-1)+(run**2+(drop-1)**2-1)**.5)/(run**2-1)
+            z = rise/2 if rise else -drop+m*run/2
+            close(levels(sign*(half+2+run/2), .15), [-9.3218, z])
+            # Cross the rounded tip 0.1 mm inside its front face.
+            x = sign*(half+length-.1)
+            r = 3 if rise else .35
+            inset = 3 if rise else min(3.7, .6*run)
+            y = 10.6045-inset+(.2*r-.01)**.5
+            hits.Perform(gp_Lin(gp_Pnt(x, 0, -3.03), gp_Dir(0, 1, 0)), -20, 20)
+            require(hits.IsDone(), "tip")
+            close(sorted(hits.WParameter(i+1) for i in range(hits.NbPnt())), [-y, y])
         for x, bore, rim, seat in ref.get("axial", []):
             require(not levels(x, 0), "through")
             for sign in (-1, 1):

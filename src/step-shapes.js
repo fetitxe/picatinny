@@ -1,3 +1,4 @@
+import { endTools } from './ends.js';
 import { closure,clampSections } from './assembly.js';
 import { halfSurface,hexagon,controlHalf,controlCenter,controlStop } from './assembly-geometry.js';
 import { bodiesFor } from './inventory.js';
@@ -70,6 +71,7 @@ function rail(ops,spec) {
     if (end.rise) additions.push(ops.box([x,-top/2,0],[end.length,top,end.rise]));
   }
   const cuts = centers.map(x=>ops.box([x-groove/2,-width/2-1,-depth],[groove,width+2,depth+1]));
+  endTools(spec,false,(...args)=>cuts.push(ops.endTool(...args)));
   if (tube) cuts.push(seat(ops,tube,start,length));
   return ops.cut(ops.fuse(blank,additions),[...cuts,...fastenings(ops,spec,z)]);
 }

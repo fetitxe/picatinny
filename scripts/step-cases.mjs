@@ -1,3 +1,5 @@
+import { bar,endCases } from './end-cases.mjs';
+import { contours } from '../src/ends.js';
 import { stripCases } from './strip-cases.mjs';
 import { defaultClamp,resolveDesign,closure } from '../src/assembly.js';
 import { tubeDefaults,bridgeSpec } from '../src/tube.js';
@@ -16,6 +18,7 @@ const segmented = {...basic,zones:defaultZones()};
 const sample = {...switchLayout(segmented,true),control:'cam',clampLength:'60',
   zones:{...defaultZones(),count:3,span:'14'}};
 const expanded = {...newDesign().rail,base:'expanded',width:'64'};
+const {leftProfile,rightProfile,...straight}=expanded;
 const saddle = {...expanded,value:'12',tube:{...tubeDefaults(),x:'-22',band:true}};
 export const assembly = withStop(withStop({rail:saddle,clamp:sample},'left',true),'right',true);
 export const lugs = {rail:addBlock({...newDesign().rail,base:'lugs',lugs:defaultLugs()},'amps')};
@@ -41,12 +44,24 @@ export function* axialCases() {
 }
 
 export function* cases() {
+  yield* endCases();
+  // Regression for elliptic pcurves near the nose of a long extrusion.
+  // Exercise both signs at 64 slots, with and without surplus length.
+  for (const [value,lengths] of [
+    ['640.4864',[5,6.25,7,8,10,40,70,85,88,89,90,92.4444,95,99.9999,100]],
+    ['643.3457',[5.0001,5.5555,6.5555,6.6142,6.6143,6.6144,6.6145,6.9944,7.0001,7.1256,
+      7.9943,7.9944,7.9945,7.9999,8.0001,8.1666,8.1667,8.1668,9.1022,10.1314,14.45,
+      17.75,28.001,42.9532,76.3333,90.0001,97.2222,100]],
+  ]) for (const n of lengths) {
+    yield ['nose-'+value+'-'+n,{rail:bar({driver:'length',value,left:'free',right:'free',
+      leftLength:String(n),rightLength:String(n)})}];
+  }
   yield* axialCases();
   yield* stripCases();
   yield ['default',newDesign()];
   yield ['assembly',assembly];
   yield ['lugs',lugs];
-  yield ['long',{rail:{...expanded,value:'64',left:'stop',right:'free'}}];
+  yield ['long',{rail:{...straight,value:'64',left:'stop',right:'free'}}];
   yield ['neartangent',{rail:{...expanded,tube:{...tubeDefaults(),band:true,diameter:'15',chord:'14.9999'}}}];
   for (const [i,body] of [basic,switchLayout(basic,true),segmented,switchLayout(segmented,true)].entries()) {
     for (const type of ['standard','knob','cam']) {
@@ -104,6 +119,13 @@ export function references(design,meshes) {
     const cylinders = [],cones = [];
     let cuts = [];
     if (owner==='rail') {
+      if (id==='rail') for (const [sign,end] of [[-1,spec.left],[1,spec.right]]) {
+        if (!end.smooth) continue;
+        const {plan,roof}=contours(end);
+        const station = c=>sign*(spec.length/2+c.u);
+        for (const c of plan) for (const flank of [-1,1]) cylinders.push([2,station(c),flank*c.v,c.r]);
+        if (roof[0].r) cylinders.push([1,station(roof[0]),roof[0].v,roof[0].r]);
+      }
       if (spec.tube) cylinders.push([0,0,spec.tube.z,spec.tube.r]);
       cuts = id==='tube_bridge'?bridgeSpec(spec.tube).cuts:spec.cuts;
     } else {
@@ -128,6 +150,8 @@ export function references(design,meshes) {
     }
     return {id,box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
       axial:cuts.filter(p=>p.kind==='axial').map(p=>[p.x,p.radius,p.rim,p.seat]),
+      ends:id==='rail'?[[-1,spec.left],[1,spec.right]].filter(([,e])=>e.smooth)
+        .map(([sign,e])=>[sign,spec.length/2,e.length,e.rise]):[],
       grooves:id==='rail'?spec.centers:[],euler:meshes?.parts[i].stats.euler};
   });
 }

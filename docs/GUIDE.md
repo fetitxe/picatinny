@@ -4,7 +4,7 @@
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-**Local build · P2.1d · 0.22.0.** The editor opens projects v1–v15 and saves every project in [v15](../public/project-v15.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [extended strip report](ETAPA-P2-1d.md) in Spanish.
+**Local build · P2.1e · 0.23.0.** The editor opens projects v1–v16 and saves every project in [v16](../public/project-v16.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [Rail end report](ETAPA-P2-1e.md) in Spanish.
 
 **Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
 
@@ -28,6 +28,16 @@ Download the project and collection separately. Keep the original files if you p
 3. Add a Clamp from its tab. Move the split to vary the two continuous halves. The single M4 closure uses a slot for longitudinal location. Hardware is excluded from downloads.
 4. Switch to the top or profile view, drag to rotate, right-drag to pan and use the wheel to zoom. Select a part in the scene or list. Isolate it, then use **Show and center all** to return to the complete project.
 5. Save JSON to keep the project. Open the saved file to resume. A duplicate lets you try edits while keeping the original in memory. Save any work you want to keep before leaving.
+
+## Choose each Rail end
+
+Load the [mixed ends example](ejemplo-p2-1e.json). The front view shows the slope. The top view shows the width of the tip. The six-slot body measures 60.0456 mm. Adding 5 and 10 mm gives an overall length of 75.0456 mm. The slot positions and base length stay fixed.
+
+- **None** leaves that side available for a removable stop.
+- **Free** allows entry along the Rail. On a **Smooth** end only the first 2 mm extend the bearing surface. A continuous Clamp needs support along its full length. A segmented Clamp needs support under each zone. Its upper body can cover the lowered tip up to the end of the Rail.
+- **With stop** keeps the selected rise of 0.01 to 50 mm on the inside. The smooth version has rounded corners and slopes down towards the front. The whole Clamp must stay clear of the raised face. Check access and retention against the actual counterpart.
+
+New projects start with both ends off and **Smooth** preselected. Earlier files retain **Straight** on both sides, even when inactive. Each side keeps its settings. Smooth ends accept 5 to 100 mm and straight ends accept 0.01 to 100 mm. If the current length is out of range, save the draft and correct the length or restore the previous profile.
 
 ## Drill the center of the Rail
 
@@ -133,12 +143,12 @@ The inspection modes are alternatives. A new model revision opens assembled. Cha
 3. Search by title or tag and filter by component type. **Duplicate** creates another entry. **Edit details** changes the title and tags. To keep a design variant, open a copy, edit it and add the current project again.
 4. **Download collection** includes all entries, even those hidden by filters. Use **Open collection** to load the file in another session. Loading the collection leaves the project in the editor untouched.
 
-Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v15 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
+Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v16 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
 
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a two-piece Clamp yields five files, or six with the tube bridge. A three-piece Clamp adds one more. Hardware is excluded.
-- **Save JSON** always downloads a v15 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
+- **Save JSON** always downloads a v16 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

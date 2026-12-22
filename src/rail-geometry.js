@@ -1,3 +1,4 @@
+import { endLoss,endTools } from './ends.js';
 import { profile, section, toMM, topWidth } from './reference.js';
 import { resolveProject } from './fixings.js';
 import { overlap, loss, channels, cuttersFor } from './cuts.js';
@@ -24,7 +25,8 @@ export function control(spec,areaFn) {
     max: [length/2+right.length, Math.max(outside/2,base.max), Math.max(left.rise,right.rise)],
     volume: total*crossArea - centers.length*groove*removedArea
       + area*base.thickness + top*(left.rise*left.length + right.rise*right.length)
-      - (spec.tube?.segment??0)*length - loss(spec,areaFn),
+      - (spec.tube?.segment??0)*length - loss(spec,areaFn)
+      - endLoss(left,!areaFn) - endLoss(right,!areaFn),
   };
 }
 
@@ -84,6 +86,12 @@ export function generateRail({ Manifold }, input, inspectAssembly,charge=meshBud
     }
     const joined = own(Manifold.union(pieces));
     const cutters = centers.map(x => box([groove,outside+2,depth+1],[x-groove/2,-outside/2-1,-depth]));
+    endTools(spec,true,(path,origin,sign,flank)=>{
+      const tool = own(Manifold.extrude([path],flank?62:24));
+      cutters.push(own(tool.transform(flank ?
+        [sign,0,0,0, 0,flank,0,0, 0,0,1,0, origin,0,-11,1] :
+        [sign,0,0,0, 0,0,1,0, 0,1,0,0, origin,-12,0,1])));
+    });
     cutters.push(...cuttersFor(Manifold,own,spec,-clearance));
     const solid = own(Manifold.difference([joined,...cutters]));
     if (solid.status() !== 'NoError' || solid.isEmpty()) throw new Error('mesh');

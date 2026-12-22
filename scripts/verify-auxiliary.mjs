@@ -115,7 +115,7 @@ try {
   assert.match(await text('mountInfo'),/3.*6.*-5,0038/);
   await click('auxTab');
   const json = await download('save','picatinny_assembly_mm.json');
-  assert.equal(JSON.parse(json).schema,15);
+  assert.equal(JSON.parse(json).schema,16);
   assert.equal(serializeDesign(parseDesign(json.toString())),json.toString());
   assert(!('support' in JSON.parse(json)));
   for (const id of ['rail','clamp_a','clamp_b','stop_left','stop_right']) {
@@ -153,7 +153,7 @@ try {
   await click('applyEntry');
   await page.selectOption('#libraryScope','aux');
   assert.equal(await page.locator('#entryList article').count(),1);
-  assert.match(await text('entryList'),/v15/);
+  assert.match(await text('entryList'),/v16/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
@@ -204,7 +204,7 @@ try {
   assert.match(await text('stop_right_info'),/1.*0 mm/);
   await click('stop_right');
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,15);
+  assert.equal(JSON.parse(await download('save')).schema,16);
   report.tests.push('each end, fixed Clamp, missing Rail, single slot, reload and explicit removal');
   const base = {...newDesign().rail,base:'expanded',width:'64'};
   const manual = changeItem(addBlock(base,'ties'),'ties','p1',{x:'-25',y:'20'});

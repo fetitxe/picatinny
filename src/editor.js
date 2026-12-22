@@ -9,6 +9,7 @@ import { partsPanel } from './parts-panel.js';
 import { inspectionTools } from './inspection.js';
 import { libraryDialog } from './library-dialog.js';
 import { labels } from './rail-strings.js';
+import { endRules } from './ends.js';
 import { blank, editBody, limits } from './rail.js';
 import { changeSupport,switchLayout } from './fixings.js';
 import { defaultClamp, resolveDesign, splitLimit, clampSections } from './assembly.js';
@@ -49,6 +50,8 @@ el('ends').innerHTML = sides.map(k =>
   '<label><span data-text="'+k+'"></span><select id="'+k+'">'+
   ['none','free','stop'].map(kind=>'<option value="'+kind+'" data-text="'+kind+'"></option>').join('')+
   '</select></label>').join('')+
+  sides.map(k=>'<label><span data-text="'+k+'Profile"></span><select id="'+k+'Profile">'+
+    '<option value="smooth" data-text="smooth"></option><option value="straight" data-text="straight"></option></select></label>').join('')+
   ['Length','Rise'].flatMap(suffix => sides.map(k=>measure(k+suffix))).join('');
 el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(measure).join('');
 const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
@@ -100,6 +103,8 @@ function presentRail() {
   for (const radio of document.querySelectorAll('[name=base]')) radio.checked = radio.value===draft.base;
   for (const key of sides) {
     el(key).value = draft[key];
+    el(key+'Profile').value = draft[key+'Profile']??'straight';
+    el(key+'Profile').closest('label').hidden = draft[key]==='none';
     el(key+'Length').closest('label').hidden = draft[key]==='none';
     el(key+'Rise').closest('label').hidden = draft[key]!=='stop';
   }
@@ -115,6 +120,10 @@ function presentRail() {
   el('plus').disabled = !!plan.error || plan.count>=limits.count;
   el('bodyHint').textContent = t(draft.driver==='count'?'byCount':'byLength');
   const spec = resolution.spec;
+  const report = sides.filter(k=>draft[k]!=='none' && draft[k+'Profile']==='smooth').map(k=>
+    t(k)+' · '+(draft[k]==='stop'?t('stopShape'):t('freeShape').replace('{land}',mm(endRules.land))));
+  el('endReport').hidden = !report.length;
+  el('endReport').textContent = report.join('\n');
   el('extra').textContent = plan.error ? '' : t('extra')+' · '+mm(toMM(plan.extra));
   drawLayout(el('diagram'),spec,fmt,resolution.mount,resolution.clamp,resolution.auxiliaries);
   el('stopKey').hidden = !resolution.auxiliaries.length;
@@ -255,7 +264,7 @@ function setContext(next) {
 }
 for (const button of document.querySelectorAll('[data-context]'))
   button.onclick = ()=>setContext(button.dataset.context);
-el('addRail').onclick = ()=>changeRail(hasFinish(design.clamp)?currentSupport(blank()):blank());
+el('addRail').onclick = ()=>changeRail(hasFinish(design.clamp)?newDesign().rail:{...blank(),leftProfile:'smooth',rightProfile:'smooth'});
 el('addClamp').onclick = ()=>changeClamp(hasFinish(design.rail)?currentSupport(defaultClamp()):defaultClamp());
 const railRemoval = key=>confirm(t(key)+(design.auxiliaries?' '+t('stopLoseRail'):'')+
   (design.rail?.tube?' '+t('tubeLost'):''));
@@ -485,7 +494,15 @@ for (const field of inputs) {
     else field.value = displayed(field.value);
   });
 }
-for (const key of sides) el(key).onchange = e=>updateSupport({...design.rail,[key]:e.target.value});
+for (const key of sides) {
+  el(key).onchange = e=>updateSupport({...design.rail,[key]:e.target.value});
+  el(key+'Profile').onchange = e=>{
+    const next = {...design.rail};
+    if (e.target.value==='smooth') next[key+'Profile']='smooth';
+    else delete next[key+'Profile'];
+    updateSupport(next);
+  };
+}
 for (const radio of document.querySelectorAll('[name=base]')) radio.onchange = ()=>{
   const base = radio.value;
   const first = base==='lugs' && !design.rail.lugs;

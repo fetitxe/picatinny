@@ -146,7 +146,7 @@ try {
   const cad = await download('download');
   assert.equal(cad.readUInt32LE(0),0x04034b50);
   await writeFile(resolve(folder,'assembly_step.zip'),cad);
-  report.checks.push('seven-piece project v15, collection v1, STL and STEP');
+  report.checks.push('seven-piece project v16, collection v1, STL and STEP');
   site = previous;
   await visit();
   await load(old[3].json);
@@ -164,7 +164,7 @@ try {
     await click('closeLibrary');
     assert.deepEqual(JSON.parse(await download('save')),JSON.parse(old[3].json));
   }
-  report.checks.push('rollback to '+prior+' rejects v15 and collection, keeps v4');
+  report.checks.push('rollback to '+prior+' rejects v16 and collection, keeps v4');
   site = candidate;
   await visit();
   await load(latest);
@@ -180,7 +180,7 @@ try {
   assert(assembled.equals(await download('download')));
   assert(latest.equals(await download('save')));
   assert.deepEqual(report.errors,[]);
-  report.checks.push('P2 restored, clean session, local collection and v15 byte-identical');
+  report.checks.push('P2 restored, clean session, local collection and v16 byte-identical');
   await writeFile(resolve(folder,'verification.json'),JSON.stringify(report,null,2)+'\n');
   console.log(engine,report.browser,report.checks.length,'checks',previous.size,candidate.size,'files');
 } catch (error) {

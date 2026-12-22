@@ -38,7 +38,8 @@ const box=(x,y,z,a,b,c)=>own(own(M.cube([a,b,c])).translate([x,y,z]));
 const hit=(a,b)=>own(M.intersection(a,b)).volume();
 const cut=(p,...tools)=>own(M.difference([p,...tools]));
 const pitch=toMM(section.pitch), depth=toMM(section.depth), groove=toMM(section.groove);
-const rail=newDesign().rail, half={...defaultClamp(),adjustment:null};
+const {leftProfile,rightProfile,...rail}=newDesign().rail;
+const half={...defaultClamp(),adjustment:null};
 const build=d=>generateDesign(wasm,d).parts.map(part);
 const centerHoles=[], screwZones=[], centers=[], relief=[], ends=[], elevated=[];
 try {

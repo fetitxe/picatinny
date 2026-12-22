@@ -114,7 +114,7 @@ try {
   await count(1);
   const combo = await railFile('combo');
   const saved = await download('save','picatinny_rail_mm.json','combo.json');
-  assert.equal(JSON.parse(saved).schema,15);
+  assert.equal(JSON.parse(saved).schema,16);
   await click('original');
   await ready();
   same(initial,await download('save'));
@@ -124,8 +124,8 @@ try {
   await answer(()=>click('magnet-remove'),true);
   await answer(()=>click('tape-remove'),true);
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,15);
-  report.tests.push('v15 copy, tape, insufficient floor, magnet, original and identical reload');
+  assert.equal(JSON.parse(await download('save')).schema,16);
+  report.tests.push('v16 copy, tape, insufficient floor, magnet, original and identical reload');
 
   const rail = {...newDesign().rail,base:'lugs',lugs:defaultLugs(),thickness:'7'};
   const mixed = addBlock(addBlock(addBlock(rail,'holes'),'tape'),'magnet');
@@ -279,7 +279,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(zip,await download('download'));
-    report.tests.push('v15 WebGL recovery, JSON accessible while geometry export is locked');
+    report.tests.push('v16 WebGL recovery, JSON accessible while geometry export is locked');
   }
   report.tests.push('all families on both faces, two stops, section, explosion, five individual files and identical ZIP');
 
@@ -289,14 +289,14 @@ try {
   await field('entryTitle','Private faces 47931');
   await click('applyEntry');
   await choice('libraryScope','aux');
-  assert.match(await text('entryList'),/Alojamientos de cara.*v15/);
+  assert.match(await text('entryList'),/Alojamientos de cara.*v16/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:16}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:17}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(zip,await download('download'));
   report.tests.push('library, filtering, unknown version keeps valid project');

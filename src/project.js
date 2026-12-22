@@ -4,7 +4,8 @@ import validateAssembly from './generated/validate3.js';
 import validateV12 from './generated/validate12.js';
 import validateV13 from './generated/validate13.js';
 import validateV14 from './generated/validate14.js';
-import validateProject from './generated/validate15.js';
+import validateV15 from './generated/validate15.js';
+import validateProject from './generated/validate16.js';
 import validateV4 from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
@@ -25,10 +26,11 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
-const current = { ...header,schema:15,rules:'project-4',catalog:'civil-9' };
+const current = { ...header,schema:16,rules:'project-5',catalog:'civil-9' };
 const readers = new Map([
   [13,['project-2',validateV13]],
   [14,['project-3',validateV14]],
+  [15,['project-4',validateV15]],
   [current.schema,[current.rules,validateProject]],
 ]);
 const flat = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
@@ -42,7 +44,7 @@ const withControl = { ...header,schema:11,rules:'controls-1',catalog:'civil-9' }
 const validControl = key=>key==='knob' || key==='cam';
 const withFaces = { ...header,schema:7,rules:'faces-1',catalog:'civil-5' };
 
-export const newDesign = ()=>({rail:currentSupport(blank())});
+export const newDesign = ()=>({rail:{...currentSupport(blank()),leftProfile:'smooth',rightProfile:'smooth'}});
 export const duplicateDesign = design=>structuredClone(design);
 export const restoreDefaults = design=>({
   ...(design.rail?newDesign():{}),

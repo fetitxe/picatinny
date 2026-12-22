@@ -1,4 +1,5 @@
 import { section, toMM, SCALE, ticks, minFeature } from './reference.js';
+import { endRules } from './ends.js';
 import { lugBase,stripGrowth } from './lugs.js';
 import { tubeDimensions } from './tube.js';
 export { ticks, minFeature };
@@ -53,7 +54,8 @@ export function resolveRail(input) {
   const errors = [];
   function issue(field, code, min, max) { errors.push({ field, code, min, max }); }
   if (!['length','count'].includes(input.driver) || !['minimal','expanded','lugs'].includes(input.base) ||
-      typeof input.independent !== 'boolean' || !['left','right'].every(k => ['none','free','stop'].includes(input[k])))
+      typeof input.independent !== 'boolean' || !['left','right'].every(k => ['none','free','stop'].includes(input[k]) &&
+        [undefined,'smooth'].includes(input[k+'Profile'])))
     throw new Error('invalidFile');
   const plan = lengthPlan(input.driver, input.value);
   if (plan.error) issue(input.driver, plan.error, toMM(rule.first), toMM(rule.first+rule.max*rule.pitch-1));
@@ -66,9 +68,10 @@ export function resolveRail(input) {
   }
   const ends = ['left','right'].map(key => {
     const kind = input[key];
-    const length = kind === 'none' ? 0 : measure(key+'Length', limits.end);
+    const smooth = kind!=='none' && input[key+'Profile']==='smooth';
+    const length = kind === 'none' ? 0 : measure(key+'Length', limits.end,smooth?endRules.minimum:minFeature);
     const rise = kind === 'stop' ? measure(key+'Rise', limits.rise) : 0;
-    return { kind, length: toMM(length), rise: toMM(rise) };
+    return { kind, length: toMM(length), rise: toMM(rise), ...(smooth?{smooth:true}:{}) };
   });
   const thickness = measure('thickness', limits.thickness);
   const neck = section.neck;

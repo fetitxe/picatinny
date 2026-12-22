@@ -35,7 +35,8 @@ function meshCheck(m,euler) {
   assert.equal(stats.euler,euler);
 }
 const hit=(a,b)=>Math.abs(volume(own(M.intersection(a,b))));
-const bar=newDesign().rail, half={...defaultClamp(),adjustment:null};
+const {leftProfile,rightProfile,...bar}=newDesign().rail;
+const half={...defaultClamp(),adjustment:null};
 const depth=toMM(section.depth), tol=.0001;
 const vertical=(x,r,lo,hi)=>own(own(M.cylinder(hi-lo,r,r,128)).translate([x,0,lo]));
 const transverse=(x,d)=>own(own(own(M.cylinder(m4.length,d/2,d/2,128))

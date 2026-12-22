@@ -101,7 +101,7 @@ try {
   assert.equal(await page.locator('#map .lug').count(),4);
   const bare = await railFile('bare');
   const saved = await download('save','picatinny_rail_mm.json','bare.json');
-  assert.equal(JSON.parse(saved).schema,15);
+  assert.equal(JSON.parse(saved).schema,16);
   assert.equal(JSON.parse(saved).rail.base,'lugs');
   assert.deepEqual(JSON.parse(saved).rail.lugs,defaultLugs());
   await click('original');
@@ -110,7 +110,7 @@ try {
   await load(saved);
   await ready();
   same(bare,await download('download'));
-  report.tests.push('v15 explicit copy, original, uncut solid and identical reload');
+  report.tests.push('v16 explicit copy, original, uncut solid and identical reload');
 
   await addFixing(page,'amps');
   await ready();
@@ -152,13 +152,13 @@ try {
   await click('applyEntry');
   await choice('libraryScope','aux');
   assert.equal(await page.locator('#entryList article').count(),1);
-  assert.match(await text('entryList'),/Orejetas.*v15/);
+  assert.match(await text('entryList'),/Orejetas.*v16/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
-  report.tests.push('v15 in library, lugs plus stops');
+  report.tests.push('v16 in library, lugs plus stops');
 
   await load(saved);
   await ready();

@@ -112,10 +112,10 @@ test('P2.1c · base eligibility, no silent replacement or loss of manual X, tang
   assert.deepEqual(codes({rail:updated}),[]);
 });
 
-test('P2.1c · v15 rejects invented seats, extra blocks, M5, changes of axis, Clamp and stale header',()=>{
+test('P2.1c · v16 rejects invented seats, extra blocks, M5, changes of axis, Clamp and stale header',()=>{
   const d = {rail:drill(),clamp};
   const raw = JSON.parse(serializeDesign(d));
-  assert.equal(raw.schema,15);
+  assert.equal(raw.schema,16);
   assert.deepEqual(roundTrip(d),d);
   for (const mutate of [
     b=>b.metric='M5',b=>b.count=3,b=>b.kind='countersink',b=>b.datum='high',b=>b.items[0].y='1',

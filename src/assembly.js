@@ -1,3 +1,4 @@
+import { endRules } from './ends.js';
 import { blocksPin, touchesGroove } from './axial.js';
 import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
@@ -141,12 +142,16 @@ function blocksApproach(p,band,x) {
 function positions(rail,clamp) {
   const extent = end=>rail.length/2+(end.kind==='free' ? end.length : end.kind==='stop' ? -minFeature : 0);
   const left = extent(rail.left),right = extent(rail.right);
+  const pads = clamp.zones?.pads ?? [{lo:-clamp.length/2,hi:clamp.length/2}];
+  const supported = (end,overhang)=>!end.smooth || end.kind!=='free' ||
+    overhang<=rail.length/2+endRules.land+1e-9;
   // X is the body origin. Only the single locator must line up with a groove.
   const choices = rail.centers.map((slot,index)=>clamp.zones ?
     {x:Math.round((slot-clamp.zones.locator.x)*SCALE)/SCALE,index,slot} : {x:slot,index})
     .sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)||a.x-b.x);
   return choices.filter(({x})=>clamp.length/2-x<=left+1e-9 &&
-    x+clamp.length/2<=right+1e-9 && !rail.cuts.some(p=>blocksMount(p,x,clamp)));
+    x+clamp.length/2<=right+1e-9 && pads.every(p=>supported(rail.left,-x-p.lo) &&
+      supported(rail.right,x+p.hi)) && !rail.cuts.some(p=>blocksMount(p,x,clamp)));
 }
 
 export function locate(rail,clamp) {
