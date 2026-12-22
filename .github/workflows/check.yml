@@ -31,3 +31,4 @@ jobs:
       - run: npm run verify:tripart
       - run: npm run verify:zones
       - run: npm run verify:controls
+      - run: npm run verify:step

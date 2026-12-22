@@ -2,6 +2,7 @@ import { createRunner } from './runner.js';
 import { createViewer } from './viewer.js';
 import { exportInventory } from './exports.js';
 import { checkModel, selectParts } from './inventory.js';
+import { stepPanel } from './step-panel.js';
 import { partsPanel } from './parts-panel.js';
 import { inspectionTools } from './inspection.js';
 import { libraryDialog } from './library-dialog.js';
@@ -51,6 +52,8 @@ el('baseFields').innerHTML = ['width','thickness','negative','positive'].map(mea
 const inputs = [...el('railPanel').querySelectorAll('input[inputmode]')];
 const presentTube = tubeEditor({current:()=>design.rail,update:updateSupport,startCopy,t,fmt,displayed,measure});
 const parts = partsPanel({viewer:()=>viewer,download:downloadScope,t});
+const step = stepPanel({t,parts,download,current:()=>({design,plan:resolution.inventory,
+  ok:!unavailable && result.status==='ready' && result.mode===design && runner.current()===result})});
 const inspection = inspectionTools({viewer:()=>viewer,t,format:n=>fmt(n,4),showAll:parts.showAll});
 const library = libraryDialog({t,download,open:openProject,current:()=>design,onShow:()=>{ fileRequest++; }});
 const changeRail = (rail,edited=true,delay=0)=>update({...design,rail},edited,delay);
@@ -292,7 +295,6 @@ function presentFields() {
   el('contexts').setAttribute('aria-label',t('contexts'));
   const count = resolution.auxiliaries.length;
   el('projectTitle').textContent = t(count ? (count===1?'withStop':'withStops') : projectName());
-  el('downloadLabel').textContent = t(resolution.inventory.parts.length>1?'downloadZip':'download');
   el('widthTitle').textContent = t(design.clamp||count?'overallWidth':'baseWidth');
   el('railDiagram').hidden = !design.rail;
   if (design.rail) presentRail();
@@ -362,7 +364,7 @@ function paint() {
   if (status==='error') telemetry.error(projectName(),unavailable?'viewer':code==='invalid'?'validation':'engine');
   const stats = result.model?.stats;
   const count = result.model?.parts.length;
-  parts.present(ok);
+  step.refresh();
   inspection.present(ok,result.model);
   const extent = axis=>stats ? mm(Math.round((stats.max[axis]-stats.min[axis])*1e4)/1e4) : '—';
   const rail = !design.clamp && !design.auxiliaries && !design.rail?.tube?.band && resolution.spec;
@@ -372,7 +374,7 @@ function paint() {
     Math.max(rail.left.rise,rail.right.rise)) : extent(2);
   el('status').textContent = t(status);
   el('status').dataset.state = status;
-  for (const control of [...buttons,el('viewUpper'),el('center'),el('edges'),el('download')]) control.disabled = !ok;
+  for (const control of [...buttons,el('viewUpper'),el('center'),el('edges')]) control.disabled = !ok;
   el('message').hidden = status!=='error';
   el('issue').textContent = status==='error' ? t(code==='dimensions'?'mismatch':code)||t('engine') : '';
   el('remedy').textContent = code==='invalid' ? el('errors').firstChild?.textContent :
@@ -407,7 +409,7 @@ function translate() {
   paint();
 }
 
-function loseViewer() { unavailable = true; el('controlPreview').hidden = true; paint(); }
+function loseViewer() { step.reset(); unavailable = true; el('controlPreview').hidden = true; paint(); }
 function displayModel(model) {
   parts.setModel(model);
   const {clamp,mount} = resolution;
@@ -440,6 +442,7 @@ const runner = createRunner(
 );
 function update(next, edited=true, delay=0) {
   clearTimeout(timer);
+  step.reset();
   runner.invalidate();
   el('download').disabled = true;
   fileRequest++;
@@ -527,6 +530,7 @@ function downloadScope(scope) {
   if (el('download').disabled || runner.current()!==result || result.mode!==design) return;
   try {
     const plan = resolution.inventory;
+    if (el('cadFormat').value!=='stl') return step.start(scope);
     const file = exportInventory(plan,result.model,scope);
     download(file.data,file.type,file.name);
     const owner = scope==='assembly' ? scope : selectParts(plan,scope)[0].owner;
@@ -593,7 +597,7 @@ el('file').onchange = async e=>{
 window.addEventListener('beforeunload',event=>{
   if (dirty || original?.dirty || library.hasChanges()) { event.preventDefault(); event.returnValue = true; }
 });
-window.addEventListener('pagehide',()=>{ clearTimeout(timer); runner.dispose(); viewer?.dispose(); });
+window.addEventListener('pagehide',()=>{ clearTimeout(timer); runner.dispose(); step.reset(); viewer?.dispose(); });
 window.addEventListener('pageshow',e=>{ if (e.persisted) window.location.reload(); });
 update(design,false);
 translate();

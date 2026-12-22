@@ -1,3 +1,4 @@
+import { stepLabels } from './step-strings.js';
 import { catalogLabels } from './catalog-strings.js';
 import { strings } from './strings.js';
 import { fixingLabels } from './fixing-strings.js';
@@ -13,6 +14,7 @@ import { tubeLabels } from './tube-strings.js';
 export const labels = {
   es: {
     ...strings.es,
+    ...stepLabels.es,
     ...fixingLabels.es,
     ...assemblyLabels.es,
     ...zoneLabels.es,
@@ -72,6 +74,7 @@ export const labels = {
   },
   en: {
     ...strings.en,
+    ...stepLabels.en,
     ...fixingLabels.en,
     ...assemblyLabels.en,
     ...zoneLabels.en,

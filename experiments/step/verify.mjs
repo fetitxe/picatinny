@@ -35,9 +35,16 @@ async function files(dir) {
 }
 const product = resolve(root,'../../dist');
 const original = await files(product);
-assert.equal(Object.keys(original).filter(p=>p.endsWith('.wasm')).length,1);
-for (const path of Object.keys(original).filter(p=>p.endsWith('.js'))) {
-  assert.doesNotMatch(await readFile(resolve(product,path),'utf8'),/replicad|step\.worker|BRepPrimAPI|brepkit/);
+// Since P1-L the editor ships the same optional CAD kernel. Only its
+// dedicated worker may import the bindings. Keep the network guard below.
+const resources = Object.keys(original);
+assert.equal(resources.filter(p=>p.endsWith('.wasm')).length,2);
+assert.equal(resources.filter(p=>p.includes('replicad_single-')&&p.endsWith('.wasm')).length,1);
+assert.equal(resources.filter(p=>p.includes('step.worker-')&&p.endsWith('.js')).length,1);
+for (const path of resources.filter(p=>p.endsWith('.js'))) {
+  const script = await readFile(resolve(product,path),'utf8');
+  assert.doesNotMatch(script,/brepkit/);
+  if (!path.includes('step.worker-')) assert.doesNotMatch(script,/replicad|BRepPrimAPI/);
 }
 await build(structuredClone(config));
 const assets = await files(site);

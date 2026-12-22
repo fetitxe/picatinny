@@ -1,0 +1,18 @@
+STEP · Open CASCADE Technology
+Copyright (c) Open CASCADE SAS. STEP export uses Open CASCADE Technology
+under the GNU Lesser General Public License version 2.1 with the OCCT exception.
+https://github.com/Open-Cascade-SAS/OCCT/blob/master/OCCT_LGPL_EXCEPTION.txt
+See OCCT-LGPL.txt for the license text.
+
+The separate WASM module and JS bindings are supplied by
+replicad-opencascadejs 1.2.1 (LGPL-2.1-only), with Vite bundling the JS and copying the WASM unchanged.
+https://www.npmjs.com/package/replicad-opencascadejs/v/1.2.1
+https://github.com/sgenoud/replicad/tree/5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c/packages/replicad-opencascadejs
+https://github.com/Open-Cascade-SAS/OCCT
+
+To rebuild with replacement bindings, install dependencies with npm ci,
+replace node_modules/replicad-opencascadejs with your compatible build,
+then run npm run build. Vite resolves the separate WASM URL in step.worker.js.
+Keep these notices with the module. Modification for personal use and reverse
+engineering for debugging those modifications are permitted under LGPL 2.1.
+This software is provided without warranty.

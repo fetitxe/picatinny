@@ -17,7 +17,7 @@ const neckStart = toMM(section.lower)+(toMM(section.gauge)-neck)/2;
 const crossArea = (top+outside)*headStart/2 + outside*(headEnd-headStart)
   + (outside+neck)*(neckStart-headEnd)/2 + neck*(clearance-neckStart);
 const removedArea = (top+outside)*headStart/2 + outside*(depth-headStart);
-export function control(spec) {
+export function control(spec,areaFn) {
   const { base, left, right, length, total, centers } = spec;
   const area = base.pads ? base.pads.reduce((a,p)=>a+p.length*p.reach,length*neck) : length*base.width;
   return {
@@ -25,7 +25,7 @@ export function control(spec) {
     max: [length/2+right.length, Math.max(outside/2,base.max), Math.max(left.rise,right.rise)],
     volume: total*crossArea - centers.length*groove*removedArea
       + area*base.thickness + top*(left.rise*left.length + right.rise*right.length)
-      - (spec.tube?.segment??0)*length - loss(spec),
+      - (spec.tube?.segment??0)*length - loss(spec,areaFn),
   };
 }
 

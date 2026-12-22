@@ -2,6 +2,8 @@
 
 [Acta, límites y decisión](../../docs/ETAPA-P1-1.md). El proyecto del editor no depende de este directorio. La compilación de ensayo y los lectores usan sus propios paquetes. Eliminar el directorio de ensayo y sus resultados locales deja intactas las rutas de producto.
 
+Desde P1.11 la distribución incluye un segundo módulo WASM bajo petición. El control de P1-B verifica su aislamiento y la ausencia de solicitudes CAD durante el uso de STL. Para reproducir la distribución histórica de un único módulo utiliza la revisión de P1.1. La [verificación de producto P1-L](../../docs/ETAPA-P1-11.md) emplea ambos lectores y el muestreador de memoria de este directorio.
+
 ## Reproducción en Windows x64
 
 Se usaron Node 24, Chrome, Python 3.11 y PowerShell 7. Desde la raíz de Picatinny, en una copia limpia, instalar los paquetes fijados y compilar el producto. Si la raíz ya tiene sus dependencias, basta con repetir las pruebas y la compilación.

@@ -1,0 +1,114 @@
+import { construct,stepTarget } from './step-shapes.js';
+import { limits } from './inventory.js';
+
+function checkMemory(oc) {
+  if (oc.wasmMemory.buffer.byteLength>128*1024**2) throw new Error('capacity');
+}
+
+function checkDimensions(oc,solid,keep,target) {
+  const box = keep(new oc.Bnd_Box()), props = keep(new oc.GProp_GProps());
+  oc.BRepBndLib.AddOptimal(solid,box,false,false);
+  oc.BRepGProp.VolumeProperties(solid,props,1e-10,true,false);
+  const values = [box.GetXMin(),box.GetYMin(),box.GetZMin(),box.GetXMax(),box.GetYMax(),box.GetZMax()];
+  const expected = [...target.min,...target.max];
+  if (!values.every((v,i)=>Math.abs(v-expected[i])<=.0001) ||
+      !(Math.abs(props.Mass()-target.volume)<=Math.max(.001,target.volume*1e-5)))
+    throw new Error('dimensions');
+}
+
+export function buildSTEP(oc,resolved,entry) {
+  checkMemory(oc);
+  const owned = [], path = '/part.step';
+  const keep = v=>{owned.push(v);return v;};
+  const point = coords=>keep(new oc.gp_Pnt(...coords));
+  const shape = builder=>{
+    const result = keep(keep(builder).Shape());
+    if (!builder.IsDone() || result.IsNull()) throw new Error('construction');
+    return result;
+  };
+  const direction = coords=>keep(new oc.gp_Dir(...coords));
+  const edge = (wire,...args)=>wire.Add(keep(keep(new oc.BRepBuilderAPI_MakeEdge(...args)).Edge()));
+  const face = wire=>keep(keep(new oc.BRepBuilderAPI_MakeFace(keep(wire.Wire()),true)).Face());
+  function polygon(coords) {
+    const wire = keep(new oc.BRepBuilderAPI_MakeWire()), points = coords.map(point);
+    points.forEach((p,i)=>edge(wire,p,points[(i+1)%points.length]));
+    return face(wire);
+  }
+  const extrude = (f,dir)=>shape(new oc.BRepPrimAPI_MakePrism(f,keep(new oc.gp_Vec(...dir)),false,true));
+  function list(shapes) {
+    const items = keep(new oc.NCollection_List_TopoDS_Shape());
+    for (const item of shapes) keep(items.Append(item));
+    return items;
+  }
+  function combine(builder,body,tools) {
+    keep(builder);
+    builder.SetArguments(list([body]));
+    builder.SetTools(list(tools));
+    builder.SetToFillHistory(false);
+    builder.Build(keep(new oc.Message_ProgressRange()));
+    if (!builder.IsDone()) throw new Error('construction');
+    builder.SimplifyResult(true,true,1e-7);
+    checkMemory(oc);
+    return keep(builder.Shape());
+  }
+  const ops = {
+    box:(start,size)=>shape(new oc.BRepPrimAPI_MakeBox(point(start),...size)),
+    cylinder(start,axis,r,h) {
+      // Keep the stop's seam away from the crown and the trimming extrema.
+      // Moving it by 120° only changes the cylinder parametrization.
+      const axes = keep(entry.role==='stop'
+        ? new oc.gp_Ax2(point(start),direction(axis),direction([Math.sqrt(3)/2,0,-.5]))
+        : new oc.gp_Ax2(point(start),direction(axis)));
+      return shape(new oc.BRepPrimAPI_MakeCylinder(axes,r,h));
+    },
+    prism:(coords,dir)=>extrude(polygon(coords),dir),
+    cone(x,y,z,r,outer,h) {
+      // Revolve an annulus overlapping the bore, away from the singular apex.
+      const f = polygon([[x+r/2,y,z],[x+r,y,z],[x+outer,y,z+h],[x+r/2,y,z+h]]);
+      const axis = keep(new oc.gp_Ax1(point([x,y,z]),direction([0,0,1])));
+      return shape(new oc.BRepPrimAPI_MakeRevol(f,axis,false));
+    },
+    slot(x,y,z,r,travel,a,h) {
+      const wire = keep(new oc.BRepBuilderAPI_MakeWire());
+      const c = Math.cos(a), s = Math.sin(a);
+      const at = (u,v)=>point([x+u*c-v*s,y+u*s+v*c,z]);
+      const arc = u=>keep(new oc.gp_Circ(keep(new oc.gp_Ax2(at(u,0),
+        direction([0,0,1]),direction([c,s,0]))),r));
+      const d = travel/2, q = Math.PI/2;
+      edge(wire,at(-d,-r),at(d,-r));
+      edge(wire,arc(d),-q,q);
+      edge(wire,at(d,r),at(-d,r));
+      edge(wire,arc(-d),q,3*q);
+      return extrude(face(wire),[0,0,h]);
+    },
+    fuse:(body,tools)=>combine(new oc.BRepAlgoAPI_Fuse(),body,tools),
+    cut:(body,tools)=>combine(new oc.BRepAlgoAPI_Cut(),body,tools),
+  };
+  try {
+    const result = construct(ops,resolved,entry);
+    const check = keep(new oc.BRepCheck_Analyzer(result,true,false,true));
+    const types = oc.TopAbs_ShapeEnum;
+    const solids = keep(new oc.TopExp_Explorer(result,types.TopAbs_SOLID,types.TopAbs_SHAPE));
+    if (!check.IsValid() || !solids.More()) throw new Error('invalid');
+    const solid = keep(solids.Current());
+    solids.Next();
+    if (solids.More()) throw new Error('inventory');
+    checkDimensions(oc,solid,keep,stepTarget(resolved,entry));
+    const writer = keep(new oc.STEPControl_Writer());
+    const mode = oc.STEPControl_StepModelType.STEPControl_ManifoldSolidBrep;
+    const ok = oc.IFSelect_ReturnStatus.IFSelect_RetDone;
+    if (writer.Transfer(solid,mode,true,keep(new oc.Message_ProgressRange()))!==ok ||
+        writer.Write(path)!==ok) throw new Error('writer');
+    checkMemory(oc);
+    if (oc.FS.stat(path).size>limits.stl) throw new Error('capacity');
+    const bytes = oc.FS.readFile(path);
+    const text = new TextDecoder().decode(bytes);
+    if (!text.startsWith('ISO-10303-21;') || !text.trimEnd().endsWith('END-ISO-10303-21;') ||
+        !text.includes('SI_UNIT(.MILLI.,.METRE.)') || text.split('MANIFOLD_SOLID_BREP(').length!==2 ||
+        text.split('CLOSED_SHELL(').length!==2 || text.includes('FACETED_BREP(')) throw new Error('writer');
+    return bytes;
+  } finally {
+    if (oc.FS.readdir('/').includes('part.step')) oc.FS.unlink(path);
+    for (const obj of owned.reverse()) obj.delete();
+  }
+}

@@ -43,7 +43,7 @@ export const assemblyLabels = {
     weaverGuide:'Un solo eje evita depender de la distancia entre ranuras. La prueba digital de Weaver cubrió dos huecos ideales de 4,572 mm de ancho, uno con fondo plano a 2 mm y otro semicircular. Comprueba en tu soporte el ancho útil, la profundidad, los radios y los flancos. La denominación Weaver por sí sola no acredita el ajuste.',
     closureGuide:'El cierre pertenece a la Mordaza y se mantiene aunque el Raíl carezca de fijaciones. La posición montada se calcula desde las dimensiones actuales. El visor y los STL incluyen las piezas generadas. Los herrajes comerciales se identifican en el panel de la Mordaza.',
     clampGuide:'Elige Mordaza y añádela al Raíl o crea una sola. En la bipartida, el desplazamiento Y mueve la división. Las pestañas cambian los controles y conservan la escena. El botón Nuevo inicia un Raíl independiente.',
-    partsGuide:'Pulsa una pieza o su nombre para seleccionarla. Arrastra con el botón derecho para desplazar la vista. Aislar muestra solo la pieza elegida. Mostrar y centrar todo recupera el conjunto. La lista permite descargar un STL por pieza o la Mordaza completa. El ZIP principal incluye todas las piezas del proyecto, también las ocultas, en su posición nominal.',
+    partsGuide:'Pulsa una pieza o su nombre para seleccionarla. Arrastra con el botón derecho para desplazar la vista. Aislar muestra solo la pieza elegida. Mostrar y centrar todo recupera el conjunto. La lista permite descargar cada pieza o grupo en STL o STEP. El ZIP principal incluye todas las piezas del proyecto, también las ocultas, en su posición nominal.',
     exampleSet:'Descargar ejemplo de Raíl y Mordaza',schemaSet:'Descargar el esquema JSON v3',
   },
   en: {
@@ -90,7 +90,7 @@ export const assemblyLabels = {
     weaverGuide:'A single shaft avoids relying on slot spacing. Digital Weaver tests used two ideal 4.572 mm wide slots, one with a flat floor at 2 mm and one semicircular. Check the usable width, depth, radii and flanks on your own mount. A Weaver designation alone does not establish fit.',
     closureGuide:'The closure belongs to the Clamp and remains present even on a bare Rail. The mounted position is calculated from the current dimensions. The viewer and STL files contain generated parts. Commercial hardware is listed in the Clamp panel.',
     clampGuide:'Choose Clamp and add it to the Rail or create a standalone Clamp. Adjust the Y offset to move the split in a two-piece Clamp. Tabs switch controls and keep the scene. New starts a standalone Rail.',
-    partsGuide:'Click a part or its name to select it. Right-drag to pan. Isolate shows just the chosen part. Show and center all restores the assembly. Download one STL per part or the complete Clamp from the list. The main ZIP includes every project part at its nominal position, including hidden parts.',
+    partsGuide:'Click a part or its name to select it. Right-drag to pan. Isolate shows just the chosen part. Show and center all restores the assembly. Download individual parts or groups in STL or STEP from the list. The main ZIP includes every project part at its nominal position, including hidden parts.',
     exampleSet:'Download Rail and Clamp example',schemaSet:'Download JSON schema v3',
   },
 };

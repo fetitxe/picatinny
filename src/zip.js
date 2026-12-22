@@ -10,7 +10,7 @@ export function zipSize(files,allowed=standardParts) {
   const addFile = archiveBudget();
   let total;
   for (const {name,size} of files) {
-    if (!remaining.delete(name) || !/^picatinny_[a-z][a-z0-9_]{0,39}_mm\.stl$/.test(name) ||
+    if (!remaining.delete(name) || !/^picatinny_[a-z][a-z0-9_]{0,39}_mm\.(?:stl|step)$/.test(name) ||
         !Number.isSafeInteger(size) || size<=0) throw new Error('archive');
     total = addFile(name,size);
   }
@@ -25,7 +25,7 @@ export function encodeZIP(files) {
   })),standardParts);
 }
 
-/** Write each STL directly in its final location. No array of temporary STLs. */
+/** Write each entry directly in its final location. */
 export function writeZIP(files,allowed) {
   const size = zipSize(files,allowed);
   const output = new Uint8Array(size), view = new DataView(output.buffer);

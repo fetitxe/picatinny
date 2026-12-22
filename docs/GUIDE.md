@@ -12,6 +12,12 @@ Choose English in the top bar. The editor runs locally in a browser with WebGL 2
 4. Switch to the top or profile view, drag to rotate, right-drag to pan and use the wheel to zoom. Select a part in the scene or list. Isolate it, then use **Show and center all** to return to the complete project.
 5. Save JSON to keep the project. Open the saved file to resume. A duplicate lets you try edits while keeping the original in memory. Save any work you want to keep before leaving.
 
+## Download geometry in the local build
+
+Choose **STL** for printing or **STEP** for an analytic solid in millimetres. STL is the default. The selector next to the download button applies to every geometry download. The CAD engine loads locally on the first STEP request (about 23 MB uncompressed). You can cancel, retry or switch back to STL. A failure in the CAD engine leaves the verified mesh and JSON available.
+
+The main ZIP includes every physical part in its nominal position. Use the parts list for a group or a single file. Extract the archive and import the files into a shared coordinate frame with automatic centring disabled. Hiding, isolating, sectioning, exploding and moving a handle only affect inspection. The displayed volume comes from the STL mesh. It can differ slightly from the volume of an analytic solid. Keep the JSON to edit the project. STEP carries geometry without a native feature history. See the [coverage and reader tests](ETAPA-P1-11.md) in Spanish.
+
 ## Try a mixed design
 
 Download the [example assembly](https://fetitxe.github.io/picatinny/example-project.json) from the guide and load it with the JSON file control. Select the Clamp and isolate half A to inspect the side access for the replaceable nut. Move a fastening into a reserved area. A diagnostic links to the affected field. A representable draft can still be saved, including its conflicts.

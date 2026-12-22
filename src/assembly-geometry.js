@@ -12,7 +12,7 @@ import { checkModel, meshBudget, bodiesFor } from './inventory.js';
 import { loss, channels, cuttersFor } from './cuts.js';
 import { bridgeSpec, tubeSection } from './tube.js';
 
-function halfSurface(spec,side) {
+export function halfSurface(spec,side) {
   return {...spec,cuts:spec.cuts.filter(p=>faceSide(spec,p.y)===side),
     corners:spec.corners.filter(p=>p.side===side)};
 }
@@ -24,7 +24,7 @@ function circle(radius,z) {
     return [radius*Math.cos(a),z+radius*Math.sin(a)];
   });
 }
-function hexagon(flats,z) {
+export function hexagon(flats,z) {
   const x = flats/Math.sqrt(3);
   return [[-x,z],[-x/2,z-flats/2],[x/2,z-flats/2],[x,z],[x/2,z+flats/2],[-x/2,z+flats/2]];
 }
@@ -53,19 +53,31 @@ function boreBelow(plane) {
 const below = boreBelow(0);
 const above = integrals(bore).area-below.area;
 
-export function controlHalf(spec,index,x) {
+const disk = r=>Math.PI*r*r;
+// Area and first moment of the circular segment below the plane.
+function circularBelow(plane) {
+  const r = c.bore/2, h = c.z-plane, l = Math.sqrt(r*r-h*h);
+  const area = r*r*Math.acos(h/r)-h*l;
+  return {area,moment:c.z*area-2*l**3/3};
+}
+const segment = circularBelow(0);
+const cap = disk(c.bore/2)-segment.area;
+
+export function controlHalf(spec,index,x,analytic=false) {
   const side = index===0?-1:1;
   const stepped = spec.tripart?.active;
   const edge = stepped ? side*shoulder.lower : spec.split+side*c.gap/2;
   const span = spec.width/2;
   // Below the datum the cavity wall follows |Y| = topWidth/2 + relief − Z.
   const seat = spec.drive ? (side<0?span:spec.drive.seat) : c.seat;
-  const removed = above*(seat-side*edge) + below.area*(seat-toMM(topWidth)/2-c.relief)
-    + below.moment + integrals(pockets[index]).area*(span-seat);
+  const lower = analytic?segment:below;
+  const pocket = analytic && index===0 ? disk(c.headPocket/2) : integrals(pockets[index]).area;
+  const removed = (analytic?cap:above)*(seat-side*edge) + lower.area*(seat-toMM(topWidth)/2-c.relief)
+    + lower.moment + pocket*(span-seat);
   const inner = stepped ? side*shoulder.upper : edge;
   const gross = integrals(stepped?clampSections(spec)[2*index]:crossSections(spec)[index]).area*spec.length;
   const surface = halfSurface(spec,side);
-  let volume = gross-removed-loss(surface);
+  let volume = gross-removed-loss(surface,analytic?disk:undefined);
   if (spec.zones) {
     // At and above the datum the wall is straight up to the shoulder.
     // The lower strip includes the tapered lip. All bevels end in a gap.
@@ -77,21 +89,21 @@ export function controlHalf(spec,index,x) {
     max:[x+spec.length/2,side<0?inner:span,spec.top],volume};
 }
 
-function controlCenter(spec,x) {
+export function controlCenter(spec,x,analytic=false) {
   const {foot,neck,ledge} = shoulder;
   const gross = 2*spec.length*(foot*ledge+neck*(spec.top-ledge));
   const gaps = (spec.zones?.free??0)*2*foot*zoneRules.relief;
   return {min:[x-spec.length/2,-foot,0],max:[x+spec.length/2,foot,spec.top],
-    volume:gross-2*foot*above-loss(halfSurface(spec,0))-gaps};
+    volume:gross-2*foot*(analytic?cap:above)-loss(halfSurface(spec,0),analytic?disk:undefined)-gaps};
 }
 
-export function controlStop(x) {
+export function controlStop(x,analytic=false) {
   const {length,width,bottom,top,gap} = stop;
-  const cut = boreBelow(gap);
+  const cut = analytic?circularBelow(gap):boreBelow(gap);
   // The portion of the bore inside the cavity was already empty.
   const overlap = 2*((toMM(topWidth)/2+gap)*cut.area-cut.moment);
   return {min:[x-length/2,-width/2,bottom],max:[x+length/2,width/2,top],
-    volume:integrals(stopSection()).area*length-integrals(bore).area*width+overlap};
+    volume:integrals(stopSection()).area*length-(analytic?disk(c.bore/2):integrals(bore).area)*width+overlap};
 }
 
 function verifySolid(solid,part,expected,genus,charge) {

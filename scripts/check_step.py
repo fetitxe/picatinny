@@ -1,0 +1,195 @@
+"""P1-L. Native re-import of actual files and ZIPs, never the WASM shape."""
+import hashlib
+from importlib.metadata import version
+import json
+from itertools import combinations
+from math import isclose, pi
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+from OCP.GeomAbs import GeomAbs_Cone
+from OCP.BRep import BRep_Tool
+from OCP.BRepAdaptor import BRepAdaptor_Surface
+from OCP.BRepBndLib import BRepBndLib
+from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepGProp import BRepGProp
+from OCP.Bnd import Bnd_Box
+from OCP.GeomAbs import GeomAbs_Plane, GeomAbs_Cylinder
+from OCP.GProp import GProp_GProps
+from OCP.IFSelect import IFSelect_RetDone
+from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
+from OCP.STEPControl import STEPControl_Reader
+from OCP.TColStd import TColStd_SequenceOfAsciiString as Seq
+from OCP.TopAbs import (TopAbs_SOLID, TopAbs_SHELL, TopAbs_FACE, TopAbs_WIRE,
+                        TopAbs_EDGE, TopAbs_VERTEX)
+from OCP.TopExp import TopExp
+from OCP.TopTools import TopTools_IndexedMapOfShape
+from OCP.TopoDS import TopoDS
+from OCP.gp import gp_Dir, gp_Lin, gp_Pnt
+
+
+OUT = Path(__file__).resolve().parents[1] / "artifacts/p1-11"
+mm = 0.0001
+limits = {"volumeAbsolute": .001, "volumeRelative": .00001}
+def require(good, detail):
+    if not good:
+        raise ValueError(detail)
+
+
+def close(actual, expected, tolerance=mm):
+    require(len(actual) == len(expected) and all(
+        isclose(a, e, abs_tol=tolerance, rel_tol=0) for a, e in zip(actual, expected)
+    ), (actual, expected))
+
+
+def shapes(shape, kind):
+    items = TopTools_IndexedMapOfShape()
+    TopExp.MapShapes_s(shape, kind, items)
+    return [items.FindKey(i+1) for i in range(items.Extent())]
+
+
+def axis_data(obj):
+    d = obj.Axis().Direction().Coord()
+    i = max(range(3), key=lambda k: abs(d[k]))
+    close(list(map(abs, d)), [int(k == i) for k in range(3)], 1e-8)
+    return [i, *[x for k, x in enumerate(obj.Location().Coord()) if i != k], obj.Radius()]
+
+
+
+def match_axes(actual, expected):
+    def matches(a, b):
+        return all(abs(x-y) <= mm for x, y in zip(a, b))
+    # A CAD seam can divide one analytic wall into more than one face.
+    for group, other in [(actual, expected), (expected, actual)]:
+        for a in group:
+            require(any(matches(a, b) for b in other), ("axis", a, other))
+
+
+def inspect(path, ref):
+    name = ref["id"]
+    data = path.read_bytes()
+    text = re.sub(rb"\s+", b"", data)
+    require(text.count(b"MANIFOLD_SOLID_BREP(") == text.count(b"CLOSED_SHELL(") == 1, "B-rep")
+    require(b"SI_UNIT(.MILLI.,.METRE.)" in text and b"FACETED_BREP(" not in text, "units")
+    reader = STEPControl_Reader()
+    require(reader.ReadFile(str(path)) == IFSelect_RetDone, name)
+    unit = Seq()
+    reader.FileUnits(unit, Seq(), Seq())
+    require(unit.Length() == 1 and unit.Value(1).ToCString() == "millimetre", "mm")
+    require(reader.NbRootsForTransfer() == reader.TransferRoots() == reader.NbShapes() == 1, "roots")
+    solid = reader.OneShape()
+    require(solid.ShapeType() == TopAbs_SOLID and BRepCheck_Analyzer(solid, True, False, True).IsValid(), name)
+    shells = shapes(solid, TopAbs_SHELL)
+    require(len(shells) == 1 and BRep_Tool.IsClosed_s(shells[0]), "shell")
+    box = Bnd_Box()
+    BRepBndLib.AddOptimal_s(solid, box, False, False)
+    close(box.Get(), ref["box"])
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(solid, props, 1e-10, True, False)
+    close([props.Mass()], [ref["volume"]], max(limits["volumeAbsolute"], ref["volume"]*limits["volumeRelative"]))
+    faces = shapes(solid, TopAbs_FACE)
+    euler = len(shapes(solid, TopAbs_VERTEX)) - len(shapes(solid, TopAbs_EDGE))
+    cylinders, cones = [], []
+    for face in faces:
+        euler += 2-len(shapes(face, TopAbs_WIRE))
+        surface = BRepAdaptor_Surface(TopoDS.Face_s(face))
+        if surface.GetType() == GeomAbs_Cylinder:
+            cylinders.append(axis_data(surface.Cylinder()))
+        elif surface.GetType() == GeomAbs_Cone:
+            cone = surface.Cone()
+            x, y, z = cone.Apex().Coord()
+            close([abs(cone.SemiAngle()), abs(cone.Axis().Direction().Z())], [pi/4, 1], 1e-8)
+            cones.append([x, y, z])
+        else:
+            require(surface.GetType() == GeomAbs_Plane, "non-analytic face")
+    require(euler == ref["euler"], ("Euler", euler, ref["euler"]))
+    match_axes(cylinders, ref["cylinders"])
+    match_axes(cones, [[x, y, z-r] for x, y, r, z in ref["cones"]])
+    if ref["grooves"]:
+        hits = IntCurvesFace_ShapeIntersector()
+        hits.Load(solid, 1e-7)
+        for x in ref["grooves"]:
+            hits.Perform(gp_Lin(gp_Pnt(x, 0, 0), gp_Dir(0, 0, 1)), -200, 200)
+            require(hits.IsDone() and hits.NbPnt(), "groove")
+            close([max(hits.WParameter(i+1) for i in range(hits.NbPnt()))], [-2.9972])
+    return solid, dict(file=path.name, volume=props.Mass(), faces=len(faces), euler=euler,
+                       sha256=hashlib.sha256(data).hexdigest(), box=box.Get(),
+                       cylinders=cylinders, cones=cones, delta=abs(props.Mass()-ref["volume"]))
+
+
+def contacts(parts):
+    pairs = []
+    for (a, first), (b, second) in combinations(parts.items(), 2):
+        intersection = BRepAlgoAPI_Common(first, second)
+        require(intersection.IsDone(), (a, b))
+        require(not shapes(intersection.Shape(), TopAbs_SOLID), ("overlap", a, b))
+        distance = BRepExtrema_DistShapeShape(first, second)
+        require(distance.IsDone(), "distance")
+        gap = distance.Value()
+        if a == "rail" and b.startswith(("clamp", "stop")):
+            require(gap <= .3001, (a, b, gap))
+        pairs.append([a, b, gap])
+    return pairs
+
+
+def normalized(data):
+    data = re.sub(rb"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", b"TIME", data)
+    return re.sub(rb"Open CASCADE STEP translator 8\.0 \d+", b"PRODUCT_ID", data)
+
+
+def browser(profile, rows):
+    folder = OUT / profile
+    files, solids = [], {}
+    master = {row["id"]: row for row in rows if row["key"] == "assembly"}
+    canonical = {}
+    groups = {"assembly": list(master), "rail": ["rail", "tube_bridge"],
+              "clamp": ["clamp_left", "clamp_center", "clamp_right"],
+              "aux": ["stop_left", "stop_right"], "section": list(master)}
+    with TemporaryDirectory() as temp:
+        for scope, ids in groups.items():
+            name = "section.zip" if scope == "section" else f"picatinny_{scope}_step_mm.zip"
+            with ZipFile(folder / name) as archive:
+                require(archive.testzip() is None, name)
+                require(archive.namelist() == [f"picatinny_{i}_mm.step" for i in ids], name)
+                for ident, member in zip(ids, archive.namelist()):
+                    raw = archive.read(member)
+                    path = Path(temp) / member
+                    path.write_bytes(raw)
+                    solid, result = inspect(path, master[ident])
+                    if scope == "assembly":
+                        solids[ident] = solid
+                    files.append(dict(**result, archive=name))
+                    require(canonical.setdefault(ident, normalized(raw)) == normalized(raw), member)
+        for file, ident in [("hidden.step", "rail"), ("picatinny_clamp_center_mm.step", "clamp_center"),
+                            ("picatinny_tube_bridge_mm.step", "tube_bridge")]:
+            raw = (folder / file).read_bytes()
+            require(normalized(raw) == canonical[ident], file)
+            files.append(inspect(folder / file, master[ident])[1])
+    plain = next(r for r in rows if r["key"] == "default")
+    files.append(inspect(folder / "picatinny_rail_mm.step", plain)[1])
+    pairs = contacts(solids)
+    print(profile, len(files), "STEP", len(pairs), "pairs")
+    (folder / "native.json").write_text(json.dumps(dict(files=files, pairs=pairs), indent=2))
+
+
+rows = json.loads((OUT / "matrix/matrix.json").read_text())
+results, groups = [], {}
+for row in rows:
+    try:
+        solid, result = inspect(OUT / "matrix" / row["file"], row)
+        results.append(result)
+        groups.setdefault(row["key"], {})[row["id"]] = solid
+    except Exception:
+        print(row["file"])
+        raise
+pairs = {key: contacts(parts) for key, parts in groups.items() if len(parts) > 1}
+print(len(results), "STEP", sum(map(len, pairs.values())), "pairs", max(r["delta"] for r in results))
+(OUT / "matrix/native.json").write_text(json.dumps(dict(version=version("cadquery-ocp-novtk"),
+                                                        results=results, pairs=pairs), indent=2))
+for engine in sys.argv[1:]:
+    browser(engine, rows)

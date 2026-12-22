@@ -6,7 +6,9 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**En desarrollo local · P1.10 · 0.16.0.** La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
+**En desarrollo local · P1.11 · 0.17.0.** Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
+
+La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
 
 La [sujeción segmentada](docs/ETAPA-P1-9.md) permite repartir de dos a seis zonas bajo un cuerpo superior continuo por pieza. Funciona con ambas divisiones transversales. La [Mordaza tripartida continua](docs/ETAPA-P1-8.md) añade un cuerpo central y dos laterales. La bipartida sigue siendo la opción inicial. El Raíl permite un [asiento cóncavo y una abrazadera desmontable para tubo](docs/ETAPA-P1-7.md). La cara inferior del Raíl y las caras superiores de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación ARRI para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
 
@@ -107,6 +109,8 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 ## Guardar y verificar
 
+En la compilación local, el selector junto al botón de descarga cambia el formato para el conjunto, los grupos y las piezas. **STL** es el valor inicial. **STEP** carga el motor CAD bajo petición, unos 23 MB en bruto. Puedes cancelar durante la carga o entre piezas. Si falla, selecciona STL o vuelve a intentar con una pieza. Una descarga de varias piezas genera un ZIP. Descomprímelo e importa los archivos en el mismo sistema de coordenadas, sin centrado individual. Los cortes de inspección, las separaciones visuales y los herrajes de referencia quedan fuera.
+
 **Guardar JSON** conserva la configuración y los conflictos representables. El pomo y la leva usan [v11](public/project-v11.schema.json). La posición de inspección es temporal. Las zonas activas o guardadas usan [v10](public/project-v10.schema.json) y conservan la definición anterior dentro del archivo. La tripartida y las asignaciones pendientes usan [v9](public/project-v9.schema.json). Al volver a la bipartida sin asignaciones pendientes se recupera la versión de las opciones restantes. Los ajustes de tubo usan [v8](public/project-v8.schema.json) aunque desactives la curva. **Quitar ajustes de tubo** pide confirmación y recupera el formato de los demás elementos. Sin esos ajustes, los alojamientos de cara usan [v7](public/project-v7.schema.json), también en la biblioteca. Al quitar el último, el formato vuelve al correspondiente al resto del proyecto. Las orejetas activas o guardadas usan [v6](public/project-v6.schema.json), los topes sin orejetas [v5](public/project-v5.schema.json) y los soportes nuevos sin esas opciones [v4](public/project-v4.schema.json). Se conservan las versiones anteriores de Raíl [v1](public/rail-v1.schema.json) y [v2](public/rail-v2.schema.json) y Mordaza [v3](public/assembly-v3.schema.json) hasta actualizar sus componentes. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
@@ -136,6 +140,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Superficie cilíndrica y abrazadera de P1.7](docs/ETAPA-P1-7.md) · prueba P1-H, sección, contraparte, JSON v8 y resultados de `npm run verify:tube`.
 - [Sujeción segmentada de P1.9](docs/ETAPA-P1-9.md) · prueba P1-J, dos arquitecturas, edición de zonas, JSON v10 y resultados de `npm run verify:zones`.
 - [Mordaza tripartida continua de P1.8](docs/ETAPA-P1-8.md) · prueba P1-I, cierre, cambio de cara, JSON v9 y resultados de `npm run verify:tripart`.
+- [Exportación STEP de P1.11](docs/ETAPA-P1-11.md) · prueba P1-L, matriz de cobertura, límites y reproducción de los lectores externos.
 - [Accionamientos de P1.10](docs/ETAPA-P1-10.md) · prueba P1-K, trayectorias, reservas, JSON v11 y resultados de `npm run verify:controls`.
 - [Arquitectura y despliegue](docs/ARQUITECTURA.md) · flujo de datos, versiones, privacidad, integración continua y publicación manual.
 
@@ -143,7 +148,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 
 El codificador ZIP adapta el de Killflash y conserva el [aviso MIT de HEXA contributors](public/licenses/HEXA.txt). Funciona localmente sin importar archivos del otro proyecto.
 
-La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La firma gráfica y la paleta proceden de los maestros de Alpha Tactical.
+La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. STEP usa [replicad-opencascadejs 1.2.1](public/licenses/OCCT.txt) en un segundo worker, con el [texto de LGPL 2.1](public/licenses/OCCT-LGPL.txt). Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La firma gráfica y la paleta proceden de los maestros de Alpha Tactical.
 
 Una comprobación geométrica identifica problemas del modelo. El ajuste físico depende también de las contrapartes, el proceso y los ejemplares medidos. Este proyecto excluye las aplicaciones sobre armas, el cálculo de resistencia y la certificación de piezas.
 

@@ -1,6 +1,7 @@
 const el = id=>document.getElementById(id);
 export function partsPanel({viewer,download,t}) {
   let entries = [],ids = [],selected = null,hidden = [],enabled = false;
+  let format = 'stl', busy = false;
   const groups = [
     {owner:'rail',bar:'railActions',isolate:'isolateRail',zip:'railZip'},
     {owner:'clamp',bar:'partActions',isolate:'isolateClamp',zip:'clampZip'},
@@ -12,7 +13,9 @@ export function partsPanel({viewer,download,t}) {
     for (const {owner,bar,isolate,zip} of groups) {
       const count = entries.filter(p=>p.owner===owner).length;
       el(bar).hidden = count<2 || count===entries.length;
-      el(isolate).disabled = el(zip).disabled = !enabled || el(bar).hidden;
+      el(isolate).disabled = !enabled || el(bar).hidden;
+      el(zip).disabled = el(isolate).disabled || busy;
+      el(zip).textContent = format==='step'?t(zip).replace('ZIP','ZIP · STEP'):t(zip);
     }
     for (const {id,label} of entries) {
       const shown = !hidden.includes(id);
@@ -25,9 +28,10 @@ export function partsPanel({viewer,download,t}) {
       const isolate = el('isolate-'+id);
       isolate.textContent = t('isolate');
       const save = el('stl-'+id);
+      save.textContent = format.toUpperCase()+' ↓';
       for (const control of [toggle,isolate,save]) {
         control.setAttribute('aria-label',control.textContent+' · '+t(label));
-        control.disabled = !enabled;
+        control.disabled = !enabled || (control===save && busy);
       }
       select.disabled = !enabled;
     }
@@ -89,7 +93,7 @@ export function partsPanel({viewer,download,t}) {
         el('parts').replaceChildren(...entries.map(row));
       }
     },
-    present(ready) { enabled = ready; buttons(); },
+    present(ready,type='stl',pending=false) { enabled = ready; format = type; busy = pending; buttons(); },
     setModel(model) { viewer()?.setModel(model,hidden,selected,entries); },
   };
 }

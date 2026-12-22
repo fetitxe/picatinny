@@ -1,0 +1,20 @@
+.geometry-download { display:flex; gap:5px }
+.geometry-download label { margin:0 }
+.geometry-download label span { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+#cadFormat { height:100%; min-height:40px; padding:0 9px; font-size:14px; font-weight:650; color:#354521; border:1px solid #aeb9a3; border-radius:7px; background:white }
+#stepNote { margin:-6px 0 18px; text-align:right }
+#stepStatus:not([hidden]) { position:fixed; z-index:12; bottom:20px; left:50%; transform:translateX(-50%); width:max-content; max-width:94vw; display:flex; align-items:center; gap:14px; border-radius:10px; padding:12px 14px; background:var(--alpha-carbon); color:white; box-shadow:0 4px 20px #0003; font-size:14px }
+#stepCancel { padding:9px 12px; color:#253120; background:#e8ecdf; font-size:14px }
+@media (max-width:1220px) {
+  .intro { flex-wrap:wrap }
+  .actions { margin-left:auto }
+}
+@media (max-width:730px) {
+  .actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100% }
+  .geometry-download { grid-column:1/-1 }
+  .actions button { padding-inline:4px; justify-content:center }
+  .geometry-download button { flex:auto }
+  .actions .file svg { display:none }
+  #cadFormat { font-size:16px }
+  #stepNote { text-align:left }
+}
