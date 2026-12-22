@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { paceDownload } from './download-pacing.mjs';
 import { mkdir,readFile,writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium,webkit } from 'playwright';
@@ -34,6 +35,7 @@ async function answer(run,accept,expected) {
   assert(message && (!expected || message.includes(expected)),message);
 }
 async function download(id,name,filename=name) {
+  await paceDownload(engine);
   const event = page.waitForEvent('download');
   await click(id);
   const item = await event, data = await readFile(await item.path());

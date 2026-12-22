@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { setTimeout as delay } from 'node:timers/promises';
+import { paceDownload } from './download-pacing.mjs';
 import { mkdir,readFile,writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium,webkit } from 'playwright';
@@ -52,12 +52,8 @@ async function answer(run,accept,expected) {
   const [message] = await Promise.all([pending,run()]);
   assert(message && (!expected || message===expected),String(message));
 }
-let lastStart = -Infinity;
 async function download(id) {
-  // The rejection loop requests eleven identical files in one burst. Pace
-  // clicks in Chromium while still requiring every individual download event.
-  if (engine!=='webkit') await delay(Math.max(0,250-(performance.now()-lastStart)));
-  lastStart = performance.now();
+  await paceDownload(engine);
   const event = page.waitForEvent('download');
   await click(id);
   const item = await event;
