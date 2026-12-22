@@ -1,0 +1,88 @@
+{
+  "product": "alpha-tactical.picatinny",
+  "schema": 6,
+  "reference": "mil-std-1913-1995-cn1-1999",
+  "rules": "lugs-1",
+  "catalog": "civil-4",
+  "unit": "mm",
+  "support": {
+    "product": "alpha-tactical.picatinny",
+    "schema": 4,
+    "reference": "mil-std-1913-1995-cn1-1999",
+    "rules": "supports-1",
+    "catalog": "civil-2",
+    "unit": "mm",
+    "rail": {
+      "driver": "count",
+      "value": "6",
+      "left": "none",
+      "leftLength": "5",
+      "leftRise": "2",
+      "right": "none",
+      "rightLength": "5",
+      "rightRise": "2",
+      "thickness": "3",
+      "width": "26",
+      "independent": false,
+      "negative": "5.1641",
+      "positive": "5.1641",
+      "base": "minimal",
+      "adjustment": null,
+      "blocks": [
+        {
+          "kind": "amps",
+          "mode": "auto",
+          "items": [
+            {
+              "id": "p1",
+              "x": "-18.9992",
+              "y": "14.9987",
+              "angle": 0,
+              "removed": false
+            },
+            {
+              "id": "p2",
+              "x": "18.9992",
+              "y": "14.9987",
+              "angle": 0,
+              "removed": false
+            },
+            {
+              "id": "p3",
+              "x": "-18.9992",
+              "y": "-14.9987",
+              "angle": 0,
+              "removed": false
+            },
+            {
+              "id": "p4",
+              "x": "18.9992",
+              "y": "-14.9987",
+              "angle": 0,
+              "removed": false
+            }
+          ],
+          "metric": "M4",
+          "angle": 0
+        }
+      ]
+    }
+  },
+  "active": true,
+  "lugs": {
+    "negative": {
+      "enabled": true,
+      "count": 2,
+      "span": "18",
+      "reach": "16",
+      "centers": null
+    },
+    "positive": {
+      "enabled": true,
+      "count": 2,
+      "span": "18",
+      "reach": "16",
+      "centers": null
+    }
+  }
+}

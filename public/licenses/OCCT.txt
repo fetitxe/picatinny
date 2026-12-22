@@ -1,14 +1,20 @@
 STEP · Open CASCADE Technology
 Copyright (c) Open CASCADE SAS. STEP export uses Open CASCADE Technology
 under the GNU Lesser General Public License version 2.1 with the OCCT exception.
-https://github.com/Open-Cascade-SAS/OCCT/blob/master/OCCT_LGPL_EXCEPTION.txt
+https://github.com/Open-Cascade-SAS/OCCT/blob/b8f597c677811d1f9f4d8a97f5ae2825c0353a42/OCCT_LGPL_EXCEPTION.txt
 See OCCT-LGPL.txt for the license text.
 
 The separate WASM module and JS bindings are supplied by
 replicad-opencascadejs 1.2.1 (LGPL-2.1-only), with Vite bundling the JS and copying the WASM unchanged.
 https://www.npmjs.com/package/replicad-opencascadejs/v/1.2.1
 https://github.com/sgenoud/replicad/tree/5e4ad9bb5a35bb9ae0571e91c25fa1897ba0570c/packages/replicad-opencascadejs
-https://github.com/Open-Cascade-SAS/OCCT
+Declared build inputs (see the binding project's build-source directory)
+https://github.com/taucad/opencascade.js/blob/v3.1.0/Dockerfile
+https://github.com/taucad/opencascade.js/blob/v3.1.0/DEPS.json
+https://github.com/taucad/opencascade.js/tree/v3.1.0/src/patches
+https://github.com/Open-Cascade-SAS/OCCT/tree/b8f597c677811d1f9f4d8a97f5ae2825c0353a42
+These source references describe the build recipe. A byte-for-byte rebuild
+of the npm binary from those sources has not been verified.
 
 To rebuild with replacement bindings, install dependencies with npm ci,
 replace node_modules/replicad-opencascadejs with your compatible build,

@@ -1,4 +1,4 @@
-import { examples } from './generated/examples.js';
+import { examples,p1Examples } from './generated/examples.js';
 import { parseDesign, serializeDesign } from './project.js';
 import { nameOf } from './controls.js';
 import { libraryLimits, matchesEntry, putEntry, readLibrary, serializeLibrary, supportType, features } from './library.js';
@@ -27,14 +27,14 @@ export function libraryDialog({t,download,open,current,onShow}) {
     if (open(parseDesign(text))) close();
   }
   function gallery() {
-    const cards = Object.entries(examples).map(([name,text])=>{
+    const cards = Object.entries({...examples,...p1Examples}).map(([name,text])=>{
       const project = JSON.parse(text), caption = t(name+'Card');
       const card = node('article'), img = node('img'), info = node('div');
       img.alt = '';
       img.src = import.meta.env.BASE_URL+'gallery/'+name+'.jpg';
       img.width = 567;
       img.height = 240;
-      const label = t(project.clamp?'assembly':'rail')+' · v'+project.schema;
+      const label = t(supportType(project))+' · v'+project.schema;
       info.append(node('p',label,'eyebrow'),node('h3',caption),node('p',t(name+'Summary')),
         action('openEntry',caption,()=>showCopy(text)));
       card.append(img,info);

@@ -31,7 +31,7 @@ async function verify(key,design) {
   console.log(key,refs.length);
 }
 for (const [key,d] of cases()) await verify(key,parseDesign(serializeDesign(d)));
-for (const suffix of ['rail','fixings','assembly','project']) {
+for (const suffix of ['rail','fixings','assembly','project','lugs','faces','knob','complete']) {
   await verify('example-'+suffix,parseDesign(await readFile('public/example-'+suffix+'.json','utf8')));
 }
 // Regression: the two trimmed ellipse edges on each stop must survive

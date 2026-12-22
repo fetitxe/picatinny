@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { createRunner } from './runner.js';
 import { createViewer } from './viewer.js';
 import { exportInventory } from './exports.js';
@@ -27,6 +28,7 @@ import { selectControl,nameOf } from './controls.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
+el('release').textContent = version;
 const langKey = 'picatinny.language';
 let lang = 'es', viewer, unavailable = false, dirty = false, design = newDesign(), original, context = 'rail';
 let bodyStart, result = {status:'pending'}, resolution, timer, fileRequest = 0, notice = '';

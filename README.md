@@ -6,7 +6,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **Versión publicada · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**En desarrollo local · P1.11 · 0.17.0.** Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
+**Candidata local · P1.12 · 0.18.0.** [Pruebas, límites y reversión](docs/ETAPA-P1-12.md). La versión aparece en el pie del editor. Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
 
 La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
 
@@ -97,6 +97,21 @@ Consulta el [montaje y las limitaciones](docs/ETAPA-P1-4.md). Sigue pendiente el
 1. Carga el [ejemplo v4](public/example-project.json). Pulsa **Explosionada** y ajusta la distancia de cada mitad de la Mordaza. El Raíl queda fijo.
 2. Pulsa **Sección** y elige **Planta**. Con **Z** y **Conservar −Z**, escribe **3,6** mm y aísla la mitad A. El ámbar señala el material que corta el plano. Se ven la entrada lateral de la tuerca y el taladro. Sube a **10** mm para comparar el pasante con el alojamiento ciego.
 3. Pulsa **Montada** o usa **Esc** desde el visor o los controles de inspección para recuperar todas las piezas centradas. Las descargas conservan la geometría completa y su posición nominal.
+
+## Recorrer los ocho ejemplos
+
+En **Biblioteca → Ejemplos** abre una copia. Las cuatro primeras fichas conservan los proyectos históricos de P0. Las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
+
+| Proyecto | Qué probar |
+|---|---|
+| [Raíl v1](public/example-rail.json) y [AMPS y bridas v2](public/example-fixings.json) | Compara el perfil al cambiar la base. Revisa los márgenes de los pasos. |
+| [Montaje básico v3](public/example-assembly.json) y [Fijaciones mixtas v4](public/example-project.json) | Separa las mitades en la vista explosionada y secciona el canal lateral. Vuelve al montaje. |
+| [Orejetas con patrón AMPS v6](public/example-lugs.json) | Modifica la distribución de un lado. Comprueba qué reservas conservan material. |
+| [Cinta y dos imanes v7](public/example-faces.json) | Gira el Raíl y examina el fondo de los rebajes con una sección. |
+| [Mordaza con pomo v11](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
+| [Conjunto de siete piezas v11](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
+
+Guarda el proyecto y la colección por separado antes de cambiar de versión. P1 lee proyectos v1–v11 y colecciones v1. Para abrir el trabajo en P0 conserva una copia v1–v4. Volver a P0 deja fuera las funciones posteriores y sus formatos. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
 
 ## Usar la biblioteca en la versión local
 

@@ -31,13 +31,18 @@ for (const version of [1,2,3,4]) {
   await generate('validateZones.js',standaloneCode(ajv,ajv.compile(zones.properties.zones)));
 }
 
-// Embed only the four published examples. Opening a copy needs no file request.
-const examples = {};
-for (const name of ['rail','fixings','assembly','project']) {
-  const json = await readFile(new URL('../public/example-'+name+'.json',import.meta.url),'utf8');
-  examples[name] = JSON.stringify(JSON.parse(json));
+// Keep the P0 reference set stable for legacy readers and regression checks.
+async function embed(names) {
+  const entries = {};
+  for (const name of names) {
+    const json = await readFile(new URL('../public/example-'+name+'.json',import.meta.url),'utf8');
+    entries[name] = JSON.stringify(JSON.parse(json));
+  }
+  return 'Object.freeze('+JSON.stringify(entries)+')';
 }
-await generate('examples.js','export const examples = Object.freeze('+JSON.stringify(examples)+');\n');
+const legacy = await embed(['rail','fixings','assembly','project']);
+const current = await embed(['lugs','faces','knob','complete']);
+await generate('examples.js','export const examples = '+legacy+';\nexport const p1Examples = '+current+';\n');
 
 async function generate(file,code) {
   // Concurrent test and build jobs must never import a partially written module.

@@ -49,6 +49,25 @@ La selección se aceptó al iniciar la etapa 1. Todas las referencias están en 
 
 En la etapa 3 se aceptaron los pasantes M3 a M5, los cuatro centros de RAM-B-347U y la cinta HellermannTyton T50R. La [ficha de fijaciones](FIJACIONES.md) distingue las cotas publicadas, las reservas del editor y los datos de instalación pendientes. Se habilitó un patrón geométrico de centros sin atribuir compatibilidad a una combinación concreta de placa y tornillos.
 
+## Registro de contrapartes al finalizar las pruebas de P1
+
+Corte documental de la candidata 0.18.0, 22 de diciembre de 2026. La revisión de una ficha se indica cuando consta. Los códigos de producto sin fecha identifican la referencia consultada. En todos los casos faltan muestra y lote, cotas observadas e incertidumbre, fabricación, orientación, acceso y contacto reales, fotos y resultado por unidad. Los ensayos digitales de [P1-M](ETAPA-P1-12.md) cubren modelos nominales.
+
+| Referencia y fuente | Qué queda por contrastar con una muestra | Estado |
+|---|---|---|
+| NOVOFLEX N=MOUNT XQ y N=PLATE NPL 1, referencias P0 anteriores | Ensayos separados de Raíl y Mordaza, recorrido y seguros | Sin ensayo físico |
+| Bushnell Engage SENDX2680A, manual 5LIM p. 4 | Cada uno de los dos raíles y su entorno, incluido el acceso del mando | Sin ensayo físico |
+| [RAM-B-347U y HellermannTyton T50R](FIJACIONES.md) | Centros, acceso, cinta y su recorrido a través del paso | Sin ensayo físico |
+| [Serie corta CNC Kitchen M3–M5, DIN 912 e ISO 10642](CATALOGO.md) | Alojamiento, inserción, cabeza y fondos tras fabricar | Sin ensayo físico |
+| [M4 × 30 y tuerca de la Mordaza](MORDAZA.md) y [tope desmontable](ETAPA-P1-4.md) | Montaje y extracción de cada cierre. Las secciones ideales de ranura Weaver solo sirven de controles digitales | Sin ensayo físico |
+| [3M 5952F de 12 mm y supermagnete S-10-03-N](FIJACIONES-DE-CARA.md) | Espesor, apoyo, profundidad, orientación y holgura de los rebajes. Se desconocen adhesión y retención reales | Sin ensayo físico |
+| [ARRI Interfaces 2023-05 y SmallRig 2174](FIJACIONES-DE-CARA.md) | Mecanizado posterior del piloto de ⅜-16 UNC, tolerancias de pasadores y apoyo | Sin ensayo físico |
+| [Manfrotto MVT535AQ y SmallRig 1052](ETAPA-P1-7.md) | Sección y accesibilidad reales, contacto de los dos asientos y elección de la longitud de los dos M4 según el montaje | Sin ensayo físico |
+| [Ganter DIN 466 M4 e INDEX DIN 933 M4](ACCIONAMIENTOS.md) | Giro manual, rosca útil, una vuelta de aflojamiento y retirada del tornillo | Sin ensayo físico |
+| [GN 927-44-M4-A-B, ficha 12/2025, y arandela Würth 041104 16](ACCIONAMIENTOS.md) | Barrido real, apoyo, vuelo y ajuste de leva sobre el dispositivo previsto | Sin ensayo físico |
+
+El pomo GN 7336 quedó como candidato estudiado por su rango de roscas. La opción aprobada usa DIN 466 M4. Tampoco se ha probado la resistencia, la vida útil ni la compatibilidad universal de ningún conjunto.
+
 ## Datos necesarios antes de activar cada geometría
 
 **Actualización de la etapa 4.** La [ficha de la Mordaza](MORDAZA.md) registra el cierre compartido aceptado, el catálogo de los dos herrajes, las hipótesis de las reservas y el alcance de las probetas Weaver. Los [resultados digitales](ETAPA-4.md) no sustituyen el cotejo de las contrapartes civiles.

@@ -21,6 +21,7 @@ const errors = [],requests = new Set();
 const report = {engine,errors,tests:[]};
 const sha = data=>createHash('sha256').update(data).digest('hex');
 const sources = ['rail','fixings','assembly','project'];
+const extra = ['lugs','faces','knob','complete'];
 const originals = await Promise.all(sources.map(name=>readFile('public/example-'+name+'.json','utf8')));
 const draft = parseDesign(originals[3]);
 draft.rail = changeItem(draft.rail,'slots','p1',{y:'0'});
@@ -100,12 +101,24 @@ try {
   await page.locator('#library').press('Enter');
   await page.waitForSelector('#libraryDialog[open]');
   assert.equal(await page.getAttribute('#closeLibrary','aria-label'),labels.es.closeLibrary);
-  assert.equal(await page.locator('#exampleGrid article').count(),4);
+  assert.equal(await page.locator('#exampleGrid article').count(),sources.length+extra.length);
   await page.waitForFunction(()=>[...document.querySelectorAll('#exampleGrid img')].every(i=>i.naturalWidth>0));
   await shot('gallery');
   await page.keyboard.press('Escape');
   assert(await page.isHidden('#libraryDialog'));
   assert(await page.evaluate(()=>document.activeElement.id==='library'));
+  for (const [i,name] of extra.entries()) {
+    await click('library');
+    await click('examplesTab');
+    const card = page.locator('#exampleGrid article').nth(sources.length+i);
+    assert.equal(await card.locator('h3').textContent(),labels.es[name+'Card']);
+    await example(sources.length+i);
+    await ready();
+    assert.equal(await page.locator('.part-row').count(),[1,1,2,7][i]);
+    assert.deepEqual(JSON.parse(await download('save')),JSON.parse(await readFile('public/example-'+name+'.json','utf8')));
+    assert(await canvas.evaluate(c=>c===document.querySelector('#viewport canvas')));
+  }
+  report.tests.push('four P1 gallery projects, part counts, unchanged definitions');
   for (const [i,name] of sources.entries()) {
     await click('library');
     await click('examplesTab');
@@ -202,7 +215,7 @@ try {
   await page.selectOption('#lang','en');
   await click('library');
   await click('examplesTab');
-  for (const [i,name] of sources.entries()) {
+  for (const [i,name] of [...sources,...extra].entries()) {
     const card = page.locator('#exampleGrid article').nth(i);
     assert.equal(await card.locator('h3').textContent(),labels.en[name+'Card']);
     assert.equal(await card.locator('button').textContent(),labels.en.openEntry);

@@ -4,6 +4,21 @@
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The local build also supports a removable stop at either end of the Rail or at both ends.
 
+The public P0 site and the local **0.18.0** candidate have different capabilities. Check the version in the footer of the candidate. Start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
+
+## Explore the eight examples
+
+Open **Library → Examples** and choose **Open copy**. The first four examples cover the [Rail](../public/example-rail.json), [AMPS and cable ties](../public/example-fixings.json), [basic assembly](../public/example-assembly.json) and [mixed fastenings](../public/example-project.json). The remaining examples exercise the new options.
+
+| Example | What to inspect |
+|---|---|
+| [Lugs with an AMPS pattern](../public/example-lugs.json) | Change the layout on one side and inspect the material around the four holes. |
+| [Tape and two magnets](../public/example-faces.json) | Turn the Rail over and section the recesses to inspect their floors. |
+| [Clamp with hand knob](../public/example-knob.json) | Find the two grip zones on each half and inspect the knob clearance. |
+| [Seven-part assembly](../public/example-complete.json) | Isolate the tube bridge, the three Clamp bodies and the two stops. The cam washer overhang warning is intentional. Check the space available on the real device. |
+
+Before switching versions, download the project and the collection separately. Keep the original v1–v4 files for P0. P1 reads projects v1–v11 and collections v1. Projects are limited to 64 KiB, collections to 100 entries and 1 MiB. Geometry downloads allow 16 MiB per file and 32 MiB per ZIP. If STEP fails, switch to STL and save your editable JSON.
+
 ## First project
 
 1. Start with the Rail. Set the slot count or body length in millimetres. A change in count sets the minimum body length. For a length between steps the extra material is divided equally between the ends. End extensions add to the overall length.
@@ -93,7 +108,7 @@ The inspection modes are alternatives. A new model revision opens assembled. Cha
 
 ## Use the portable library in the local build
 
-1. Choose **Library → Examples**. Use **Open copy** to start with one of the four examples. Each copy is independent.
+1. Choose **Library → Examples**. Use **Open copy** to start with one of the eight examples. Each copy is independent.
 2. Under **My collection**, choose **Add current project**. Enter a title and optional comma-separated tags. Drafts that can be saved as JSON can also be added with their conflicts.
 3. Search by title or tag and filter by component type. **Duplicate** creates another entry. **Edit details** changes the title and tags. To keep a design variant, open a copy, edit it and add the current project again.
 4. **Download collection** includes all entries, even those hidden by filters. Use **Open collection** to load the file in another session. Loading the collection leaves the project in the editor untouched.

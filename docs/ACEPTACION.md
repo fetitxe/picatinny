@@ -1,5 +1,7 @@
 # Casos de aceptación de Picatinny
 
+La [repetición P1-M de los catorce casos y de P1-A a P1-L](ETAPA-P1-12.md) documenta la candidata local 0.18.0, las muestras, las incidencias, los límites y la reversión. Los casos siguientes conservan la referencia histórica de P0.
+
 Las cifras de ensayo de esta página son datos sintéticos para probar reglas de software. No fijan márgenes de fabricación, tolerancias funcionales ni cotas de una interfaz comercial. Cada ejecución debe identificar su revisión y entorno.
 
 ## Comprobaciones previas de la etapa 0
