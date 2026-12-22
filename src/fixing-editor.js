@@ -1,4 +1,4 @@
-import { fixingPicker, groupName } from './fixing-picker.js';
+import { fixingPicker, groupName, describeAxial } from './fixing-picker.js';
 import { circular, usesPattern, variant, screws, rotates, isBand, maxItems, maxCount, active, requested } from './fixing-catalog.js';
 import { addBlock, moveBlock, removeBlock, appendItem, changeGeneral, changeItem } from './fixings.js';
 import { regenerateDesignBlock } from './assembly.js';
@@ -190,16 +190,24 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     }
     if (isBand(kind)) select(settings,key+'-preset',t('preset'),['ties','straps'],
       option=>general({preset:option==='ties'?'t50r':'custom'}),true);
-    if (!isBand(kind) && !isFace(kind)) select(settings,key+'-metric',t('metric'),Object.keys(screws),metric=>general({metric}));
+    const axial = kind==='axial';
+    if (!isBand(kind) && !isFace(kind)) select(settings,key+'-metric',t('metric'),
+      axial?['M3','M4']:Object.keys(screws),metric=>general({metric}));
     if (!usesPattern(block)) select(settings,key+'-count',t('quantity'),
-      Array.from({length:maxCount},(_,i)=>i+1),count=>general({count}));
+      Array.from({length:axial?2:maxCount},(_,i)=>i+1),count=>general({count}));
+    if (axial) {
+      select(settings,key+'-datum',t('axialDatum'),['floor','crest'],datum=>general({datum}),true);
+      const report = node('p',root,'','axial-report');
+      report.id = key+'-report';
+      report.setAttribute('aria-live','polite');
+    }
     if (rotates(kind)||usesPattern(block)) select(settings,key+'-angle',t('angle'),[0,90],angle=>general({angle}));
     if (isBand(kind)) for (const prop of ['span','gap'])
       number(settings,key+'-'+prop,t(prop),value=>changeGeneral(current(),key,{[prop]:value}),true);
     else node('p',root,'','detail').id = prefix+key+'-sizes';
     if (kind==='slots') number(settings,key+'-travel',t('travel'),value=>changeGeneral(current(),key,{travel:value}),true);
     if (kind==='tape') number(settings,key+'-span',t('tapeSpan'),span=>changeGeneral(current(),key,{span}),true);
-    const tip = {ties:'bandHint',straps:'strapHint',slots:'slotHint',inserts:'insertHint',nuts:'nutHint',
+    const tip = {axial:'axialHint',ties:'bandHint',straps:'strapHint',slots:'slotHint',inserts:'insertHint',nuts:'nutHint',
       tape:'tapeHint',magnet:'magnetHint',pinlock:'pinlockHint'};
     if (usesPattern(block)) node('p',root,t('ampsHint'),'hint');
     if (tip[variant(block)]) node('p',root,t(tip[variant(block)]),'hint');
@@ -217,7 +225,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     });
     const panel = node('div',root,undefined,'points');
     panel.id = prefix+key+'-points';
-    node('p',panel,t('centersHint'),'hint');
+    node('p',panel,t(axial?'axialCenters':'centersHint'),'hint');
     for (const item of items) {
       const anchor = key+'-'+item.id;
       const row = node('div',panel,undefined,'point');
@@ -240,6 +248,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       row.classList.toggle('removed',item.removed);
       for (const field of fields.querySelectorAll('input,select')) {
         field.disabled = item.removed;
+        if (axial && field.id.endsWith('-y')) field.readOnly = true;
         field.setAttribute('aria-label',titleOf(key)+' '+item.id.toUpperCase()+' '+field.closest('label').firstChild.textContent);
       }
     }
@@ -247,7 +256,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       const next = appendItem(current(),key);
       change(next);
       el(key+'-'+next.blocks.find(b=>b.id===key).items.at(-1).id+'-x').focus();
-    }).disabled = items.length>=maxItems;
+    }).disabled = items.length>=maxItems || (axial && active(block).length>=2);
     const failure = node('p',root,'','fix-failure');
     failure.id = prefix+key+'-failure';
     failure.setAttribute('role','status');
@@ -301,6 +310,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     for (const b of blocks) {
       const k = b.id, kind = b.kind;
       showPoints(k);
+      if (kind==='axial') el(k+'-report').textContent = describeAxial(t,project());
       el(k+'-mode').textContent = t(b.mode)+' · '+active(b).length+'/'+requested(b);
       el(k+'-manual').hidden = b.mode==='auto' || (!rotates(kind)&&!usesPattern(b));
       if (isFace(kind)) {
@@ -339,7 +349,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
         set(k+'-pattern',b.pattern||'byCountPattern');
       }
       if (isBand(kind)) set(k+'-preset',variant(b));
-      for (const prop of ['metric','count','angle','span','gap','travel']) if (prop in b && !(prop==='count'&&usesPattern(b))) set(k+'-'+prop,b[prop]);
+      for (const prop of ['metric','datum','count','angle','span','gap','travel']) if (prop in b && !(prop==='count'&&usesPattern(b))) set(k+'-'+prop,b[prop]);
       for (const item of b.items) for (const axis of rotates(kind)?['x','y','angle']:['x','y'])
         set(k+'-'+item.id+'-'+axis,item[axis]);
       if (prefix && isFace(kind)) for (const {id} of b.items) {
@@ -363,6 +373,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
         open.add(key);
         showPoints(key);
       }
+      if (code==='axialBase') return document.querySelector('[name=base][value=minimal]').focus();
       if (field===prefix+'adjustment') showAdvanced(true);
       if (document.getElementById(field).disabled && id)
         el(key+'-'+id+(code==='pendingFace'?'-y':'-toggle')).focus();

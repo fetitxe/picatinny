@@ -1,8 +1,8 @@
 {
   "product": "alpha-tactical.picatinny",
-  "schema": 13,
+  "schema": 14,
   "reference": "mil-std-1913-1995-cn1-1999",
-  "rules": "project-2",
+  "rules": "project-3",
   "catalog": "civil-9",
   "unit": "mm",
   "rail": {

@@ -1,3 +1,4 @@
+import { axialSeat } from './axial.js';
 import { section, toMM } from './reference.js';
 import { ticks, minFeature, resolveRail } from './rail.js';
 import { isBand, screws, seats, strap } from './fixing-catalog.js';
@@ -29,7 +30,7 @@ export function surface(draft) {
   if (error) return;
   if (!isClamp(draft)) {
     const {spec} = resolveRail(draft);
-    return spec && {...spec,delta,band:protectedY};
+    return spec && {...spec,delta,band:protectedY,minimal:draft.base==='minimal' && !spec.tube};
   }
   const dims = ['clampLength','clampWidth','clampHeight'].map(key=>ticks(draft[key]));
   if (!dims.every(n=>n>0)) return;
@@ -55,6 +56,10 @@ export function footprint(block,angle,delta=0,upper=false) {
   const radius = (s.diameter+delta)/2;
   const disk = (head,extra={})=>({radius,head,dx:head,dy:head,headHeight:0,...extra});
   switch (kind) {
+    case 'axial': {
+      const seat = axialSeat(s,block.datum,metric);
+      return disk(seat.rim,seat);
+    }
     case 'slots': {
       const travel = toMM(ticks(block.travel)), r = s.head/2;
       return {radius,travel,angle,dx:r+(angle?0:travel/2),dy:r+(angle?travel/2:0),headHeight:s.headHeight};
@@ -82,7 +87,11 @@ export function dimensions(block,spec) {
   const {kind} = block;
   if (isFace(kind)) return faceIssues(block,spec);
   const issues = [];
-  if (isBand(kind)) {
+  if (kind==='axial') {
+    if (!['M3','M4'].includes(block.metric) || !['floor','crest'].includes(block.datum) ||
+        ![1,2].includes(block.count)) issues.push({kind,field:'axial-metric',code:'checkInputs'});
+    if (spec && !spec.minimal) issues.push({kind,field:'axial-regenerate',code:'axialBase'});
+  } else if (isBand(kind)) {
     const min = block.preset==='t50r' ? [strap.width,strap.thickness] : [0,0];
     for (const [key,index] of [['span',0],['gap',1]]) {
       const size = ticks(block[key]);

@@ -1,3 +1,4 @@
+import { blocksPin } from './axial.js';
 import { section, toMM, topWidth } from './reference.js';
 import { lengthPlan } from './rail.js';
 import { short, closureZ } from './operations.js';
@@ -42,6 +43,7 @@ export function requestedStops(design) {
 // A band reserves the vertical passage. In addition to the entire slide,
 // keep the lateral approach to the M4 head and nut clear on their own sides.
 export function blocksStop(cut,{x,side}) {
+  if (cut.kind==='axial') return blocksPin(cut,x,m4);
   const dx = (cut.x-x)*(side==='left'?1:-1);
   if (cut.headHeight===undefined) {
     const radius = cut.y<0 ? m4.head/2 : m4.nutFlats/Math.sqrt(3);
@@ -58,6 +60,7 @@ export function resolveStops(design,{spec,mount,clamp}) {
     else if (spec) {
       if (requests.length===2 && spec.centers.length===1) p.code = 'stopShared';
       else if (mount && short(Math.abs(mount.x-p.x)-(clamp.length+stop.length)/2)) p.code = 'stopClamp';
+      else if (spec.cuts.some(cut=>cut.kind==='axial' && blocksStop(cut,p))) p.code = 'axialStop';
       else if (spec.cuts.some(cut=>blocksStop(cut,p))) p.code = 'stopAccess';
     }
   }

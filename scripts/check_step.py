@@ -113,10 +113,19 @@ def inspect(path, ref):
     if ref["grooves"]:
         hits = IntCurvesFace_ShapeIntersector()
         hits.Load(solid, 1e-7)
+        def levels(x, y):
+            hits.Perform(gp_Lin(gp_Pnt(x, y, 0), gp_Dir(0, 0, 1)), -200, 200)
+            require(hits.IsDone(), "section")
+            return sorted(hits.WParameter(i+1) for i in range(hits.NbPnt()))
+
         for x in ref["grooves"]:
-            hits.Perform(gp_Lin(gp_Pnt(x, 0, 0), gp_Dir(0, 0, 1)), -200, 200)
-            require(hits.IsDone() and hits.NbPnt(), "groove")
-            close([max(hits.WParameter(i+1) for i in range(hits.NbPnt()))], [-2.9972])
+            for y in ([-5, 5] if ref.get("axial") else [0]):
+                close([max(levels(x, y))], [-2.9972])
+        for x, bore, rim, seat in ref.get("axial", []):
+            require(not levels(x, 0), "through")
+            for sign in (-1, 1):
+                close(levels(x, sign*(bore+rim)/2), [ref["box"][2], seat])
+                require(max(levels(x, sign*(rim+.1))) > seat, "rim")
     return solid, dict(file=path.name, volume=props.Mass(), faces=len(faces), euler=euler,
                        sha256=hashlib.sha256(data).hexdigest(), box=box.Get(),
                        cylinders=cylinders, cones=cones, delta=abs(props.Mass()-ref["volume"]))

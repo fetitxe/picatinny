@@ -81,7 +81,7 @@ def check_rail(path, rows, holes=0, radius=None, mixed=False):
 for engine in sys.argv[1:] or ["chrome"]:
     folder = root / engine
     project = json.loads((folder/"picatinny_assembly_mm.json").read_bytes())
-    require(project["schema"] == 13 and project["rail"]["base"] == "lugs" and len(project["auxiliaries"]) == 2, "assembly")
+    require(project["schema"] == 14 and project["rail"]["base"] == "lugs" and len(project["auxiliaries"]) == 2, "assembly")
     require(project["rail"]["blocks"][0]["metric"] == "M3", "metric")
     for filename, rows, holes, radius in [
         ("bare.stl", (normal,normal), 0, None),

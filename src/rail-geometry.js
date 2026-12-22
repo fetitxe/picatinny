@@ -1,6 +1,6 @@
 import { profile, section, toMM, topWidth } from './reference.js';
 import { resolveProject } from './fixings.js';
-import { loss, channels, cuttersFor } from './cuts.js';
+import { overlap, loss, channels, cuttersFor } from './cuts.js';
 import { coreHalf } from './lugs.js';
 import { inspectMesh } from './mesh.js';
 import { meshBudget } from './inventory.js';
@@ -52,6 +52,8 @@ function inspectRail(mesh, spec, solid) {
         [a,b,c].some(j => Math.abs(p[j]-spec.centers[index]) > groove/2+.0001)) throw new Error('dimensions');
     floor[index] += ((p[b]-p[a])*(p[c+1]-p[a+1])-(p[b+1]-p[a+1])*(p[c]-p[a]))/2;
   }
+  for (const p of spec.cuts) if (p.kind==='axial')
+    for (const [i,x] of spec.centers.entries()) floor[i] += overlap(p,x);
   if (floor.some(area => Math.abs(area-outside*groove) > .005)) throw new Error('dimensions');
   return stats;
 }

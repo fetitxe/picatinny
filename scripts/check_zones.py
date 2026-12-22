@@ -117,7 +117,7 @@ full = ["rail", "tube_bridge", *ids, "stop_left", "stop_right"]
 for engine in sys.argv[1:] or ["chrome"]:
     folder = root / engine
     project = json.loads((folder/"picatinny_assembly_mm.json").read_bytes())
-    require(project["schema"] == 13 and project["clamp"]["tripart"]["active"], "architecture")
+    require(project["schema"] == 14 and project["clamp"]["tripart"]["active"], "architecture")
     require(project["clamp"]["zones"] == dict(enabled=True, count=3, span="14", centers=None), "zones")
     for part, sign in zip(pair, [-1, 1]):
         body(folder/("solo_"+part+".stl"), sign, [-6, 6])

@@ -1,0 +1,81 @@
+{
+  "product": "alpha-tactical.picatinny",
+  "schema": 14,
+  "reference": "mil-std-1913-1995-cn1-1999",
+  "rules": "project-3",
+  "catalog": "civil-9",
+  "unit": "mm",
+  "rail": {
+    "driver": "count",
+    "value": "9",
+    "left": "none",
+    "leftLength": "5",
+    "leftRise": "2",
+    "right": "none",
+    "rightLength": "5",
+    "rightRise": "2",
+    "base": "minimal",
+    "thickness": "3",
+    "width": "26",
+    "independent": false,
+    "negative": "5.1641",
+    "positive": "5.1641",
+    "finish": "auto",
+    "adjustment": null,
+    "blocks": [
+      {
+        "id": "axial",
+        "kind": "axial",
+        "mode": "auto",
+        "items": [
+          {
+            "id": "p1",
+            "x": "-40.0304",
+            "y": "0",
+            "angle": 0,
+            "removed": false
+          },
+          {
+            "id": "p2",
+            "x": "40.0304",
+            "y": "0",
+            "angle": 0,
+            "removed": false
+          }
+        ],
+        "metric": "M4",
+        "count": 2,
+        "datum": "floor"
+      }
+    ]
+  },
+  "clamp": {
+    "clampLength": "24",
+    "clampWidth": "36",
+    "clampHeight": "18",
+    "split": "0",
+    "finish": "auto",
+    "adjustment": null,
+    "zones": {
+      "enabled": true,
+      "count": 2,
+      "span": "10",
+      "centers": null
+    },
+    "tripart": {
+      "active": true,
+      "pending": []
+    },
+    "control": "cam"
+  },
+  "auxiliaries": [
+    {
+      "kind": "stop",
+      "side": "left"
+    },
+    {
+      "kind": "stop",
+      "side": "right"
+    }
+  ]
+}

@@ -20,7 +20,7 @@
 .fixings svg .base { fill:#e0e7d6; stroke:#647452 }
 .fixings svg .strip { fill:#bdc5b6 }
 .fixings svg .datum { stroke:#647452; stroke-width:.7; stroke-dasharray:3 3 }
-.fixings svg :is(.amps,.holes,.nuts,.slots,.counterbore,.countersink,.inserts) { fill:#fff; stroke:#374c28 }
+.fixings svg :is(.amps,.axial,.holes,.nuts,.slots,.counterbore,.countersink,.inserts) { fill:#fff; stroke:#374c28 }
 .fixings svg :is(.straps,.ties) { fill:white; stroke:#355d85 }
 .fixings svg .bad { fill:#ffdbd6; stroke:#a33724 }
 .fixings svg .reserve { fill:none; stroke-dasharray:2 2 }
@@ -72,3 +72,5 @@
 .fixings .add-options button { flex:1 1 30% }
 .fixings .add-options button:disabled { opacity:.75; background:#e2e8d8 }
 .fixings .heading { flex-wrap:wrap; gap:4px }
+
+.axial-report { width:100%; overflow-wrap:anywhere; white-space:pre-line; font-size:.84rem; line-height:1.55; padding:.65rem; background:#edf2e8; color:#344927; border-left:3px solid #72845c }

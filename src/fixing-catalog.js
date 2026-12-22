@@ -32,6 +32,7 @@ export function createBlock(kind) {
     case 'magnet': return {...block,count:2};
     case 'pinlock': return {...block,count:1};
     case 'amps': return { ...block, kind:'holes', metric:'M4', count:4, pattern:'amps', angle:0 };
+    case 'axial': return {...block,metric:'M4',count:1,datum:'floor'};
     case 'holes': return { ...block, metric:'M4', count:2 };
     case 'ties': return { ...block, kind:'band', preset:'t50r', count:2, angle:0, span:'5.2', gap:'1.8' };
     case 'straps': return { ...block, kind:'band', preset:'custom', count:2, angle:0, span:'13', gap:'2' };

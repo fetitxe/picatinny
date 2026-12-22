@@ -14,7 +14,8 @@ const tube = process.argv.includes('tube');
 const tripart = process.argv.includes('tripart');
 const zones = process.argv.includes('zones');
 const controls = process.argv.includes('controls');
-const dir = controls ? 'artifacts/p1-10/' : zones ? 'artifacts/p1-9/' : tripart ? 'artifacts/p1-8/' : tube ? 'artifacts/p1-7/' : faces ? 'artifacts/p1-6/' : lugs ? 'artifacts/p1-5/' : auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/'
+const axial = process.argv.includes('axial');
+const dir = axial ? 'artifacts/p2-1c/' : controls ? 'artifacts/p1-10/' : zones ? 'artifacts/p1-9/' : tripart ? 'artifacts/p1-8/' : tube ? 'artifacts/p1-7/' : faces ? 'artifacts/p1-6/' : lugs ? 'artifacts/p1-5/' : auxiliary ? 'artifacts/p1-4/' : catalog ? 'artifacts/stage5/'
   : assembly ? 'artifacts/stage4/' : fixings ? 'artifacts/stage3/' : 'artifacts/stage2/';
 const engine = await readFile('artifacts/stage2/tmp/kiri-engine.js');
 const sha256 = createHash('sha256').update(engine).digest('hex');
@@ -34,7 +35,7 @@ try {
   const diagnostics = [];
   page.on('console',msg=>diagnostics.push(msg.text().slice(0,240)));
   const results = [];
-  const samples = controls ? ['knob','cam'].flatMap(key=>[18,22,26,34].flatMap((half,i)=>{
+  const samples = axial ? [['between',[60.0456,21.209,12.3218]]] : controls ? ['knob','cam'].flatMap(key=>[18,22,26,34].flatMap((half,i)=>{
     const side = [24,half-(i%2?6.6:.3),18];
     const parts = i%2?[['left',side],['center',[24,15,12.6]],['right',side]]:[['a',side],['b',side]];
     return parts.map(([part,size])=>[key+i+'_clamp_'+part,size]);

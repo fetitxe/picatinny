@@ -4,7 +4,7 @@ import { defaultZones } from '../src/zones.js';
 import { newDesign } from '../src/project.js';
 import { withStop } from '../src/auxiliary.js';
 import { defaultLugs } from '../src/lugs.js';
-import { addBlock,switchLayout,changeGeneral } from '../src/fixings.js';
+import { addBlock,changeItem,switchLayout,changeGeneral } from '../src/fixings.js';
 import { kinds, circular, createBlock } from '../src/fixing-catalog.js';
 import { faceKinds } from '../src/face-catalog.js';
 import { faceSide } from '../src/tripart.js';
@@ -19,7 +19,28 @@ const saddle = {...expanded,value:'12',tube:{...tubeDefaults(),x:'-22',band:true
 export const assembly = withStop(withStop({rail:saddle,clamp:sample},'left',true),'right',true);
 export const lugs = {rail:addBlock({...newDesign().rail,base:'lugs',lugs:defaultLugs()},'amps')};
 
+export function* axialCases() {
+  const base = newDesign().rail;
+  const drill = (value,b={},options={})=>addBlock({...base,value,...options},{...createBlock('axial'),...b});
+  for (const metric of ['M3','M4']) for (const datum of ['floor','crest']) {
+    for (const count of [2,5,13]) yield ['axial-'+metric+datum+count,
+      {rail:drill(String(count),{count:2,metric,datum})}];
+    yield ['axial-between-'+metric+datum,{rail:changeItem(drill('6',{metric,datum}),'axial','p1',{x:'0'})}];
+  }
+  yield ['axial-one',{rail:drill('1',{}, {thickness:'0.01',adjustment:'-0.2'})}];
+  yield ['axial-long',{rail:drill('64',{count:2},{adjustment:'0.4'})}];
+  yield ['axial-extra',{rail:changeItem(drill('57',{}, {driver:'length'}),'axial','p1',{x:'-22.3'})}];
+  for (const [i,body] of [basic,switchLayout(basic,true),segmented,switchLayout(segmented,true)].entries()) {
+    for (const control of ['standard','knob','cam']) {
+      const clamp = control==='standard'?body:{...body,control};
+      const pair = {rail:drill('9',{count:2}),clamp};
+      yield ['axial-'+control+i,withStop(withStop(pair,'left',true),'right',true)];
+    }
+  }
+}
+
 export function* cases() {
+  yield* axialCases();
   yield ['default',newDesign()];
   yield ['assembly',assembly];
   yield ['lugs',lugs];
@@ -100,10 +121,11 @@ export function references(design,meshes) {
           cylinders.push([2,u+(p.face?t.x:0)+d*Math.cos(a),p.y+(p.face?t.y:0)+d*Math.sin(a),t.radius]);
         }
       }
-      if (p.kind==='counterbore') cylinders.push([2,u,p.y,p.rim]);
+      if (p.kind==='counterbore' || p.kind==='axial') cylinders.push([2,u,p.y,p.rim]);
       if (p.kind==='countersink') cones.push([u,p.y,p.rim,target.max[2]-(id==='rail'?9.3218:0)]);
     }
     return {id,box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
+      axial:cuts.filter(p=>p.kind==='axial').map(p=>[p.x,p.radius,p.rim,p.seat]),
       grooves:id==='rail'?spec.centers:[],euler:meshes?.parts[i].stats.euler};
   });
 }

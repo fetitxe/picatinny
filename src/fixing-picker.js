@@ -1,7 +1,31 @@
+import { axialReport } from './assembly.js';
 import { circular,createBlock,faceKinds,maxCount,rotates,screws,usesPattern,variant } from './fixing-catalog.js';
 import { offer } from './availability.js';
 
 const families = Object.freeze({fastener:[...circular,'slots'],passage:['ties','straps'],recess:faceKinds});
+// Compress adjacent one-based slot numbers for long Rails and small screens.
+function numbers(list) {
+  const ranges = [];
+  for (let i=0;i<list.length;i++) {
+    const start = list[i];
+    while (list[i+1]===list[i]+1) i++;
+    ranges.push(start===list[i]?start:start+'–'+list[i]);
+  }
+  return ranges.join(', ') || '—';
+}
+
+export function describeAxial(t,design) {
+  const report = axialReport(design);
+  if (!report?.openings.length) return t('checkInputs');
+  const {count,openings,mounts,stops} = report;
+  const lines = [t('count')+' · '+count+'  (−X → +X)'];
+  for (const p of openings) lines.push(p.id.toUpperCase()+' · '+t('axialTouches')+' '+numbers(p.touched)+
+    ' · '+t('axialBlocks')+' '+numbers(p.blocked));
+  if (mounts) lines.push(t('axialClamp')+' ('+mounts.length+') · '+numbers(mounts));
+  lines.push(t('axialStops')+' · −X  '+numbers(stops[0])+'  /  +X  '+numbers(stops[1]));
+  return lines.join('\n');
+}
+
 export function groupName(t,blocks,key) {
   const block = blocks?.find(b=>b.id===key);
   if (!block) return '';
@@ -31,6 +55,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
   const layout = select('new-pattern','fixLayout');
   const angle = select('new-angle','angle');
   const count = select('new-count','quantity');
+  const datum = select('new-datum','axialDatum');
   const sizes = ['span','gap','travel'].map(key=>{
     const label = node('label',fields);
     const caption = node('span',label);
@@ -56,20 +81,27 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
   const reason = node('p',parent,'','hint');
   reason.id = prefix+'fixReason';
   reason.setAttribute('role','status');
+  const report = node('p',parent,'','axial-report');
+  report.id = prefix+'axialPreview';
+  report.setAttribute('aria-live','polite');
   const review = button(parent,'fixField','',()=>document.getElementById(proposal.field).focus());
   const create = button(parent,'addFixing','',()=>add(proposal));
-  create.setAttribute('aria-describedby',reason.id);
+  create.setAttribute('aria-describedby',reason.id+' '+report.id);
   function render(surface) {
     spec = surface;
     const language = document.documentElement.lang;
     const signature = [language,...controls.map(c=>c.input.value)].join('/');
     if (signature!==previous) {
       options(family,Object.keys(families));
-      options(choice,families[family.value]);
-      options(metric,Object.keys(screws),'M4');
+      const list = families[family.value];
+      options(choice,!prefix && family.value==='fastener'?[...list,'axial']:list);
+      const axial = choice.value==='axial';
+      options(metric,axial?['M3','M4']:Object.keys(screws),'M4');
+      options(datum,['floor','crest']);
+      datum.parentElement.hidden = !axial;
       options(layout,['byCountPattern','amps']);
       options(angle,['0','90']);
-      options(count,Array.from({length:maxCount},(_,i)=>String(i+1)));
+      options(count,Array.from({length:axial?2:maxCount},(_,i)=>String(i+1)));
       for (const {caption,title} of controls) caption.textContent = t(title);
       if (family.value==='passage') choice.previousSibling.textContent = t('preset');
       previous = [language,...controls.map(c=>c.input.value)].join('/');
@@ -94,10 +126,13 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
       b[key] = input.value;
     }
     if (!pattern) b.count = Number(count.value);
+    if (b.datum) b.datum = datum.value;
     if (b.metric) b.metric = metric.value;
     if ('angle' in b) b.angle = Number(angle.value);
     proposal = offer(project(),part,b,spec);
     const {state,code,field,min} = proposal;
+    report.hidden = kind!=='axial' || state!=='ready';
+    report.textContent = report.hidden?'':describeAxial(t,{...project(),rail:proposal.candidate});
     parent.dataset.state = state;
     reason.hidden = state==='ready';
     review.hidden = !field;

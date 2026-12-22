@@ -24,6 +24,8 @@ jobs:
       - run: npm run verify:inventory
       - run: npm run verify:inspection
       - run: npm run verify:families
+      - run: npm run verify:axial-models
+      - run: npm run verify:axial
       - run: npm run verify:library
       - run: npm run verify:auxiliary
       - run: npm run verify:lugs

@@ -1,8 +1,9 @@
+import { blocksPin, touchesGroove } from './axial.js';
 import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
 import { surface, splitGap, clampBottom, headPocket, bevel } from './operations.js';
-import { m4, resolveStops, blocksStop } from './auxiliary.js';
+import { m4, resolveStops, blocksStop, sides, withStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 import { checkTripart, steppedSections } from './tripart.js';
 import { resolveZones, zoneRules, bodyLengthRange } from './zones.js';
@@ -102,6 +103,7 @@ function readClamp(input,errors) {
 // Clearance from a lateral base fastening to the footprint of the clamp.
 // A strap reserves a vertical passage. For a screw use its head height only.
 function blocksMount(cut,x,clamp) {
+  if (cut.kind==='axial') return blocksPin(cut,x+(clamp.zones?.locator.x??0),c);
   if (clamp.drive && controlObstacle(clamp.drive,cut,x+(clamp.zones?.locator.x??0),c.z)) return true;
   const dy = Math.abs(cut.y)-clamp.width/2;
   let dx = Math.abs(cut.x-x)-clamp.length/2;
@@ -160,14 +162,28 @@ export function regenerateDesignBlock(design,part,key) {
   if ((design.rail && !spec) || (design.clamp && !clamp?.cuts)) return {error:'checkInputs'};
   const blocked = cut=>part==='rail' && auxiliaries.some(p=>blocksStop(cut,p));
   if (!spec || !clamp) return regeneration(draft,key,blocked);
-  const mounts = positions(spec,clamp);
+  const central = part==='rail' && key==='axial';
+  const mounts = positions(spec,clamp).filter(mount=>!central ||
+    !resolveStops(design,{spec,mount,clamp}).some(p=>p.code==='stopClamp'));
   if (!mounts.length) return {error:'mountBlocked'};
+  // Prefer the best fastening layout, even when a different admissible
+  // locator is needed. A manual group is replaced only on confirmation.
+  let best,score = Infinity,left = Infinity;
   for (const {x} of mounts) {
     const proposal = regeneration(draft,key,cut=>part==='rail' ? blocked(cut) || blocksMount(cut,x,clamp) :
       spec.cuts.some(p=>p.headHeight===undefined && blocksApproach(cut,p,x)));
-    if (proposal.error!=='noSpace') return proposal;
+    if (proposal.error==='noSpace') continue;
+    if (!central || !proposal.candidate) return proposal;
+    const points = proposal.candidate.blocks.find(b=>b.id===key).items;
+    const [a,b] = points.map(p=>Number(p.x));
+    const distance = points.length===1 ? Math.abs(a) : a-b;
+    if (distance<score || (distance===score && a<left)) {
+      left = a;
+      best = proposal;
+      score = distance;
+    }
   }
-  return {error:'noSpace'};
+  return best??{error:'noSpace'};
 }
 
 export function resolveDesign(design) {
@@ -189,9 +205,10 @@ export function resolveDesign(design) {
       if (!resolved.mount) {
         const blocked = locate({...resolved.spec,cuts:[]},resolved.clamp);
         const drive = resolved.clamp.drive;
+        const axial = blocked && locate({...resolved.spec,cuts:resolved.spec.cuts.filter(p=>p.kind!=='axial')},resolved.clamp);
         const cause = blocked && drive && resolved.spec.cuts.map(p=>controlObstacle(drive,p,
           blocked.slot??blocked.x,c.z)).find(Boolean);
-        resolved.errors.push(cause ? {component:'clamp',field:'control',code:cause} :
+        resolved.errors.push(axial ? {kind:'axial',block:'axial',field:'axial-datum',code:'axialMount'} : cause ? {component:'clamp',field:'control',code:cause} :
           blocked ? {field:'clampWidth',code:'mountBlocked'} :
           {field:'clampLength',code:'noMount'});
       }
@@ -203,4 +220,23 @@ export function resolveDesign(design) {
   }
   resolved.inventory = projectInventory(design,resolved.mount?.x);
   return resolved;
+}
+
+// The displayed indices are one-based. Evaluate each candidate against
+// requested stops without moving the actual clamp or silently dropping a stop.
+export function axialReport(design,resolved=resolveDesign(design)) {
+  const {spec,clamp} = resolved;
+  if (!spec?.minimal || (design.clamp && !clamp)) return;
+  const slots = test=>spec.centers.flatMap((x,i)=>test(x)?[i+1]:[]);
+  const openings = spec.cuts.filter(p=>p.kind==='axial').map(p=>({
+    id:p.id,touched:slots(x=>touchesGroove(p,x)),blocked:slots(x=>blocksPin(p,x,c)),
+  }));
+  const mounts = clamp && positions(spec,clamp).filter(mount=>
+    !resolveStops(design,{spec,mount,clamp}).some(p=>p.code==='stopClamp'))
+    .map(p=>p.index+1).sort((a,b)=>a-b);
+  const stops = sides.map(side=>{
+    const p = resolveStops(withStop(design,side,true),resolved).find(p=>p.side===side);
+    return p.code ? [] : [p.index+1];
+  });
+  return {count:spec.centers.length,openings,mounts,stops};
 }

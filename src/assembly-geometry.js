@@ -3,7 +3,7 @@ import { shoulder,faceSide } from './tripart.js';
 import { zoneRules } from './zones.js';
 import { bevel } from './operations.js';
 import { knob, cam, hexHead } from './controls.js';
-import { toMM, topWidth } from './reference.js';
+import { section, toMM, topWidth } from './reference.js';
 import { generateRail } from './rail-geometry.js';
 import { stop, stopSection } from './auxiliary.js';
 import { inspectMesh } from './mesh.js';
@@ -225,6 +225,24 @@ function stopPart(wasm,{id,side,x},spec,rail,charge) {
   });
 }
 
+// Sweep the installed head and the straight driver up to free space.
+// The clamp and stops are removed for servicing. Their transverse bolts
+// are checked with the head in its final position, in both directions.
+function checkAxial(wasm,p,rail,axes,spec) {
+  withSolids(wasm,0,({Manifold,own,alongY,separate})=>{
+    const vertical = (radius,a,b)=>own(own(Manifold.cylinder(b-a,radius,radius,facets)).translate([p.x,0,a]));
+    const head = vertical(p.headRadius,p.seat,p.headTop);
+    const above = Math.max(spec.left.rise,spec.right.rise)+1;
+    const below = -toMM(section.clearance)-spec.base.thickness-1;
+    separate(rail,vertical(p.headRadius,p.seat,above));
+    separate(rail,vertical(p.shankRadius,below,above));
+    for (const x of axes) {
+      const travel = circle(c.bore/2,c.z).map(([u,z])=>[x+u,z]);
+      separate(head,alongY(travel,-p.headRadius-1,p.headRadius+1));
+    }
+  });
+}
+
 function tubePart(wasm,spec,rail,charge) {
   const t = spec.tube;
   return withSolids(wasm,0,({Manifold,own,alongX,separate})=>{
@@ -262,6 +280,9 @@ export function generateDesign(wasm,design) {
   const parts = [];
   if (design.rail) {
     const rail = generateRail(wasm,design.rail,solid=>{
+      const axes = auxiliaries.map(p=>p.x);
+      if (mount) axes.push(mount.slot??mount.x);
+      for (const p of spec.cuts) if (p.kind==='axial') checkAxial(wasm,p,solid,axes,spec);
       if (spec.tube) bridge = tubePart(wasm,spec,solid,charge);
       if (clamp) halves = clampParts(wasm,clamp,mount.x,solid,charge);
       extras = auxiliaries.map(p=>stopPart(wasm,p,spec,solid,charge));

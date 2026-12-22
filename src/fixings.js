@@ -1,3 +1,4 @@
+import { axialIssue } from './axial.js';
 import { toMM, SCALE } from './reference.js';
 import { padMargin } from './lugs.js';
 import { faceMargins, facePositions } from './face-layout.js';
@@ -31,7 +32,7 @@ function margins(spec,p) {
   const pad = spec.base.pads ? padMargin(spec.base.pads,p) : Infinity;
   const edge = Math.min(pad,spec.length/2-Math.abs(p.x)-p.dx,
     p.y-p.dy-spec.base.min,spec.base.max-p.y-p.dy);
-  return { edge, pad, profile:Math.abs(p.y)-p.dy-spec.band };
+  return { edge, pad, profile:p.kind==='axial'?Infinity:Math.abs(p.y)-p.dy-spec.band };
 }
 
 // Minimum separation between two disks, two rectangles, or a disk and a rectangle.
@@ -53,6 +54,7 @@ function distance(spec,a,b) {
   return separation(reserve(spec,a),reserve(spec,b));
 }
 function fits(spec,p,others) {
+  if (p.kind==='axial' && axialIssue(spec,p)) return false;
   const {edge,profile} = margins(spec,p);
   return !short(edge) && !short(profile) && !obstructs(spec,p) && !lipConflict(spec,p,faceFloor) &&
     !zoneConflict(spec,p,faceFloor) &&
@@ -62,6 +64,12 @@ function fits(spec,p,others) {
 // Try balanced pairs first, then points on a finer grid and next to obstacles.
 // This bounded search may fail even when a manual layout exists.
 function* candidates(spec,shape,count,obstacles) {
+  if (shape.kind==='axial') {
+    if (!spec.minimal) return;
+    const xs = count===1 ? spec.centers.toSorted((a,b)=>Math.abs(a)-Math.abs(b)||a-b) : spec.centers;
+    for (const x of xs) yield [x,0];
+    return;
+  }
   if (spec.tube) {
     const {base,length,tube:{r,band,span,x}} = spec;
     const offset = bridgeLength/2+shape.dx+2*minFeature;
@@ -184,6 +192,17 @@ function place(spec,block,reserved,count) {
     items.push(item);
     used.push(cut);
   }
+  if (block.kind==='axial' && count===2) {
+    for (const [x,y] of positions) {
+      tryPoint(x,y,false);
+      if (items.length) break;
+    }
+    for (const x of spec.centers.toReversed()) {
+      tryPoint(x,0,false);
+      if (items.length===2) return items;
+    }
+    return [];
+  }
   for (const [x,y] of positions) {
     tryPoint(x,y,!usesPattern(block));
     if (items.length===count) return items;
@@ -209,13 +228,13 @@ export function changeSupport(previous,next) {
   const spec = surface(next);
   if (!spec) return next;
   const old = surface(previous);
-  const sameOutline = old && old.length===spec.length && old.base.min===spec.base.min &&
+  const sameOutline = old && old.centers?.length===spec.centers?.length && old.minimal===spec.minimal && old.length===spec.length && old.base.min===spec.base.min &&
     old.base.max===spec.base.max && (old.tube?.min??old.base.thickness)===(spec.tube?.min??spec.base.thickness) &&
     JSON.stringify(old.base.pads)===JSON.stringify(spec.base.pads);
   if (sameOutline && old.seam===spec.seam) return next;
   // Moving the split alone never changes the usable P0 bands. Keep their
   // existing anchors as obstacles even when they were placed automatically.
-  const keep = b=>b.mode==='manual' || (sameOutline && !isFace(b.kind));
+  const keep = b=>b.mode==='manual' || (b.kind==='axial' && !spec.minimal) || (sameOutline && !isFace(b.kind));
   const fixed = next.blocks.filter(keep);
   const blocks = next.blocks.map(b=>{
     if (keep(b)) return b;
@@ -252,6 +271,7 @@ export function switchLayout(draft,active) {
 export function addBlock(draft,option) {
   const blocks = draft.blocks || [];
   const block = identify(typeof option==='string'?createBlock(option):option,blocks);
+  if (block.kind==='axial' && (block.id!=='axial' || !surface(draft)?.minimal)) return draft;
   return {...draft,blocks:[...blocks,generate(surface(draft),block,blocks)]};
 }
 export function moveBlock(draft,key,step) {
@@ -285,6 +305,7 @@ export function changeGeneral(draft,key,changes) {
 }
 export function changeItem(draft,key,id,changes) {
   const block = draft.blocks.find(b=>b.id===key);
+  if (block?.kind==='axial' && 'y' in changes) throw new Error('invalidFile');
   if ('id' in changes || !block?.items.some(i=>i.id===id)) throw new Error('invalidFile');
   const items = block.items.map(i=>i.id===id?{...i,...changes}:i);
   let next = replace(draft,{ ...block,mode:'manual',items });
@@ -300,7 +321,7 @@ export function changeItem(draft,key,id,changes) {
 }
 export function appendItem(draft,key) {
   const block = draft.blocks.find(b=>b.id===key);
-  if (block.items.length>=maxItems) return draft;
+  if (block.items.length>=maxItems || (block.kind==='axial' && active(block).length>=2)) return draft;
   const spec = surface(draft);
   // An explicit addition never redistributes the existing items.
   const single = {...block,pattern:undefined};
@@ -360,6 +381,11 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
     for (const [index,p] of cuts.entries()) {
       const {kind,id,block:key} = p;
       const element = {kind,id,block:key,field:key+'-'+id+'-x'};
+      if (kind==='axial') {
+        const code = axialIssue(spec,p);
+        if (code==='axialBase') continue;
+        if (code) errors.push({...element,code});
+      }
       if (draft.tripart?.pending.some(r=>r.block===key && r.id===id))
         errors.push({...element,field:key+'-'+id+'-assign',code:'pendingFace'});
       if (lipConflict(spec,p,faceFloor)) errors.push({...element,field:key+'-'+id+'-y',code:'lipConflict'});

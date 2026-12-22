@@ -1,3 +1,4 @@
+import { section, toMM } from './reference.js';
 import { bevel } from './operations.js';
 
 const sides = 128, step = 2*Math.PI/sides;
@@ -5,6 +6,27 @@ const polygonArea = radius=>sides*Math.sin(step)*radius**2/2;
 const reach = (spec,p)=>p.y>0 ? spec.base.max-p.y : p.y-spec.base.min;
 // A captive nut opens the vertical bore to a third face through the side.
 export const channels = spec=>spec.cuts.reduce((n,p)=>n+(p.blind?0:p.flats?2:1),0);
+
+// Area already absent in one groove, clipped to either the tessellated
+// mouth (STL) or the true circular arc (STEP). Integrate the upper half.
+export function overlap(p,x,polygon=true) {
+  const r = p.rim, half = toMM(section.groove)/2;
+  const a = Math.max(-r,x-p.x-half), b = Math.min(r,x-p.x+half);
+  if (a>=b) return 0;
+  if (!polygon) {
+    const integral = u=>u*Math.sqrt(Math.max(0,r*r-u*u))+r*r*Math.asin(u/r);
+    return integral(b)-integral(a);
+  }
+  let sum = 0, right = r, high = 0;
+  for (let i=1;i<=sides/2;i++) {
+    const left = r*Math.cos(step*i), low = r*Math.sin(step*i);
+    const u = Math.max(a,left), v = Math.min(b,right);
+    if (v>u) sum += (v-u)*(2*low+(high-low)*(u+v-2*left)/(right-left));
+    right = left;
+    high = low;
+  }
+  return sum;
+}
 
 // Closed-form reference, independent of the mesh. The internal hexagon
 // overlaps the through bore and opens into a straight lateral service path.
@@ -14,6 +36,10 @@ function removed(spec,p,area) {
   if (p.face) return p.openings.reduce((total,t)=>total+t.depth*(t.radius
     ? area(t.radius)+2*t.radius*(t.travel??0)
     : 4*t.dx*t.dy),0);
+  if (p.kind==='axial') {
+    const voidArea = spec.centers.reduce((sum,x)=>sum+overlap(p,x,area===polygonArea),0);
+    return area(r)*(toMM(section.clearance)+thickness-d)+area(rim)*d-toMM(section.depth)*voidArea;
+  }
   if (!r) return 4*p.dx*p.dy*thickness;
   if (p.blind) return area(r)*d;
   if (w) return area(r)*(thickness-d) + d*(w*reach(spec,p)+Math.sqrt(3)*w*w/4);
@@ -77,6 +103,11 @@ export function visitCuts(spec,top,{prism,opening,through,sink}) {
         const z = spec.onClamp ? top-t.depth : bottom-1;
         opening(t,t.depth+1,x+t.x,y+t.y,z);
       }
+      continue;
+    }
+    if (p.kind==='axial') {
+      through(p,p.seat-bottom+2,x,y,bottom-1);
+      opening({radius:rim},1-p.seat,x,y,p.seat);
       continue;
     }
     if (p.blind) {

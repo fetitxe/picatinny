@@ -68,9 +68,15 @@ export function offer(design,part,block,spec=surface(design[part])) {
   const draft = design[part], blocks = draft.blocks??[];
   if (blocks.length>=maxBlocks) return disabled('groupLimit');
   if (!spec) return disabled('checkInputs');
+  if (block.kind==='axial') {
+    if (!spec.minimal) return disabled('axialBase');
+    if (blocks.some(b=>b.kind==='axial')) return disabled('axialLimit');
+    const span = block.count*(2*footprint(block).rim+minFeature)+minFeature;
+    if (less(spec.length,span)) return dimension('length',span);
+  }
   const issue = dimensions(block)[0];
   if (issue) return {state:'disabled',...issue,field:null};
-  const limit = clearance(draft,spec,block);
+  const limit = block.kind!=='axial' && clearance(draft,spec,block);
   if (limit) return limit;
   const fresh = identify(block,blocks);
   const next = {...draft,blocks:[...blocks,fresh]};

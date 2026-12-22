@@ -2,6 +2,8 @@
 
 El [editor de P2.1b](ETAPA-P2-1b.md) agrupa esta selección en Tornillería y Paso de cinta. Los [alojamientos de cara](FIJACIONES-DE-CARA.md) forman una familia independiente.
 
+La [fijación central](ETAPA-P2-1c.md) se limita a la base mínima plana. Aprovecha los pasantes M3 y M4 y la holgura de cabeza cilíndrica de esta tabla. El asiento se refiere al fondo de ranura o a la cresta. El patrón AMPS y la métrica M5 se mantienen fuera del bloque central.
+
 ## Primer recorrido
 
 Abre el [ejemplo de conjunto](../public/example-project.json) con **Abrir JSON**. En el Raíl se ven dos avellanados y dos oblongos. En **Mordaza**, selecciona la mitad A y aíslala. El canal rectangular del lateral desemboca bajo el pasante vertical. El otro agujero superior tiene fondo ciego para un inserto. **Mostrar y centrar todo** devuelve la escena a la posición montada.
@@ -66,6 +68,6 @@ Las reservas se comprueban antes de generar la malla. Al regenerar un bloque mon
 
 - **Nuevo** inicia un Raíl independiente. **Duplicar** conserva el original en memoria y abre una copia editable. **Volver al original** recupera sus decisiones, incluidos los conflictos. Hay una sola copia activa. Guardar cada versión mediante descarga antes de cerrar o sustituir el proyecto.
 - **Restablecer todo** solicita confirmación y recupera los valores iniciales de los componentes presentes, sin bloques añadidos. **Regenerar** actúa exclusivamente sobre un bloque y mantiene sus valores generales.
-- El [esquema vigente v13](../public/project-v13.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
+- El [esquema vigente v14](../public/project-v14.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
 
 Los [resultados y las instrucciones de prueba](ETAPA-5.md) separan la verificación digital de las comprobaciones físicas pendientes.
