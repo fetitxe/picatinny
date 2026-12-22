@@ -87,7 +87,13 @@ try {
   await pressed('mounted');
   report.tests.push('single rail, both extremes and reversal');
 
-  await page.setInputFiles('#file',resolve('public/example-project.json'));
+  // WebKit on Windows can report NotFoundError on an existing Playwright
+  // path. Exercise the same File input and reader with the unmodified bytes.
+  // The separate P2-A transport probe also exercises native paths.
+  const projectFile = resolve('public/example-project.json');
+  await page.setInputFiles('#file',engine==='webkit' && process.platform==='win32' ?
+    {name:'example-project.json',mimeType:'application/json',buffer:await readFile(projectFile)} :
+    projectFile);
   await page.locator('#fileNotice.good').waitFor();
   await ready();
   const original = await canvas.elementHandle();
