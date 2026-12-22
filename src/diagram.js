@@ -18,9 +18,12 @@ export function drawLayout(svg,spec,format,mount,clamp,auxiliaries=[]) {
     return '<path fill="#ad6651" d="M'+a+' '+y+'H'+b+'V64H'+a+'Z"/>';
   }
   const axis = mount && start+(length/2+mount.x)*scale;
+  const bolt = mount && axis+(clamp.zones?.locator.x??0)*scale;
   const span = clamp && clamp.length*scale;
   const marker = mount ? '<g fill="#446c81"><rect x="'+(axis-span/2)+'" y="6" width="'+span+
-    '" height="7" rx="2"/><path d="M'+(axis-5)+' 13h10l-5 10Z"/></g>' : '';
+    '" height="7" rx="2"/>'+(clamp.zones?.pads??[]).map(p=>'<rect x="'+(axis+p.lo*scale)+
+    '" y="12" width="'+clamp.zones.span*scale+'" height="5"/>').join('')+
+    '<path d="M'+(bolt-5)+' 13h10l-5 10Z"/></g>' : '';
   const stops = auxiliaries.map(({x,code})=>'<rect x="'+(start+(length/2+x-stop.length/2)*scale)+
     '" y="15" width="'+(stop.length*scale)+'" height="7" rx="2" fill="'+(code?'#973e30':'#db834e')+'"/>').join('');
   svg.innerHTML = marker+stops+end(25,start,left.rise)+end(finish,655,right.rise)+

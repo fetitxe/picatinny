@@ -51,6 +51,12 @@ export function* facePositions(spec,shape,count,obstacles) {
   if (spec.onClamp) {
     // A shallow recess can sit directly above the screw if the roof is thick enough.
     if (columns===1) for (const [y] of rows) yield [0,y];
+    if (spec.zones) {
+      const axis = spec.zones.locator.x;
+      for (const {x} of spec.zones.pads) for (const [y] of rows) yield [x,y];
+      for (const sign of [-1,1]) for (const [y] of rows)
+        yield [axis+sign*(spec.closureBand+dx+minFeature+.0001),y];
+    }
     const start = spec.closureBand+dx+minFeature+.0001;
     const n = Math.ceil(columns/2);
     for (let i=0;i<n;i++) for (const sign of [-1,1]) for (const [y] of rows)
@@ -72,7 +78,7 @@ export function* facePositions(spec,shape,count,obstacles) {
   const xs = new Set([0,-room,room]);
   const ys = new Set(rows.flat());
   for (const sign of [-1,1]) {
-    if (spec.onClamp) xs.add(sign*(spec.closureBand+dx+minFeature+.0001));
+    if (spec.onClamp) xs.add((spec.zones?.locator.x??0)+sign*(spec.closureBand+dx+minFeature+.0001));
     for (const q of obstacles) {
       xs.add(q.x+sign*(q.dx+dx+minFeature+.0001));
       ys.add(q.y+sign*(q.dy+dy+minFeature+.0001));

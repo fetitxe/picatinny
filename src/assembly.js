@@ -5,6 +5,7 @@ import { surface, splitGap, clampBottom, headPocket } from './operations.js';
 import { m4, resolveStops, blocksStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 import { checkTripart, steppedSections } from './tripart.js';
+import { resolveZones, zoneRules, bodyLengthRange } from './zones.js';
 
 // Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
 export const closure = Object.freeze({
@@ -14,7 +15,7 @@ export const closure = Object.freeze({
 const c = closure;
 export const splitLimit = (toMM(topWidth)-c.gap)/2-1;
 export const bounds = Object.freeze({
-  clampLength:[10,250],clampWidth:[34.6,80],clampHeight:[11,80],split:[-splitLimit,splitLimit],
+  clampLength:bodyLengthRange,clampWidth:[34.6,80],clampHeight:[11,80],split:[-splitLimit,splitLimit],
 });
 export const defaultClamp = ()=>({clampLength:'24',clampWidth:'36',clampHeight:'18',split:'0'});
 const outside = toMM(section.outside)/2, top = toMM(topWidth)/2;
@@ -62,7 +63,7 @@ export function checkClosure(spec) {
     seat>outside+c.relief && spec.bottom>-toMM(section.clearance) &&
     c.z+Math.max(c.headPocket,c.nutPocket)/2<spec.top &&
     c.z-Math.max(c.headPocket,c.nutPocket)/2>spec.bottom &&
-    Math.max(c.headPocket/2,c.nutPocket/Math.sqrt(3))<spec.length/2 &&
+    Math.max(c.headPocket/2,c.nutPocket/Math.sqrt(3))<(spec.zones?.span??spec.length)/2 &&
     slotCheck(toMM(section.groove),toMM(section.depth)).fits;
 }
 
@@ -79,9 +80,11 @@ function readClamp(input,errors) {
       errors.push({field,code:'range',min,max});
     else values[field] = toMM(n);
   }
-  if (Object.keys(values).length!==4) return;
+  const zones = resolveZones(input,errors);
+  if (Object.keys(values).length!==4 || (input.zones?.enabled && !zones)) return;
   const {clampLength:length,clampWidth:width,clampHeight:height,split} = values;
   const result = {length,width,height,split,bottom:c.bottom,top:height+c.bottom};
+  if (zones) result.zones = zones;
   if (input.tripart) result.tripart = input.tripart;
   if (!checkClosure(result)) errors.push({field:'clampWidth',code:'closureConflict'});
   return result;
@@ -90,15 +93,21 @@ function readClamp(input,errors) {
 // Clearance from a lateral base fastening to the footprint of the clamp.
 // A strap reserves a vertical passage. For a screw use its head height only.
 function blocksMount(cut,x,clamp) {
-  const dx = Math.abs(cut.x-x)-clamp.length/2, dy = Math.abs(cut.y)-clamp.width/2;
+  const dy = Math.abs(cut.y)-clamp.width/2;
+  let dx = Math.abs(cut.x-x)-clamp.length/2;
   // A vertical band outside the clamp may still cross a nut's service path.
   if (cut.headHeight===undefined) {
-    if (clamp.tripart?.active) {
+    if (clamp.tripart?.active || clamp.zones) {
       const radius = cut.y<0 ? c.head/2 : c.nutFlats/Math.sqrt(3);
-      if (Math.abs(cut.x-x)-cut.dx-radius<minFeature-1e-9) return true;
+      if (Math.abs(cut.x-x-(clamp.zones?.locator.x??0))-cut.dx-radius<minFeature-1e-9) return true;
     }
     if (clamp.cuts?.some(p=>blocksApproach(p,cut,x))) return true;
-  } else if (cut.headHeight-toMM(section.clearance)<=clamp.bottom-minFeature) return false;
+  } else {
+    const height = cut.headHeight-toMM(section.clearance);
+    if (height<=clamp.bottom-minFeature) return false;
+    if (clamp.zones && height<=zoneRules.relief-minFeature)
+      dx = Math.min(...clamp.zones.pads.map(p=>Math.abs(cut.x-x-p.x)-clamp.zones.span/2));
+  }
   if (!cut.head) return Math.max(dx-cut.dx,dy-cut.dy)<minFeature-1e-9;
   return Math.hypot(Math.max(dx,0),Math.max(dy,0))<cut.head+minFeature-1e-9;
 }
@@ -120,7 +129,10 @@ function blocksApproach(p,band,x) {
 function positions(rail,clamp) {
   const extent = end=>rail.length/2+(end.kind==='free' ? end.length : end.kind==='stop' ? -minFeature : 0);
   const left = extent(rail.left),right = extent(rail.right);
-  const choices = rail.centers.map((x,index)=>({x,index})).sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)||a.x-b.x);
+  // X is the body origin. Only the single locator must line up with a groove.
+  const choices = rail.centers.map((slot,index)=>clamp.zones ?
+    {x:Math.round((slot-clamp.zones.locator.x)*SCALE)/SCALE,index,slot} : {x:slot,index})
+    .sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)||a.x-b.x);
   return choices.filter(({x})=>clamp.length/2-x<=left+1e-9 &&
     x+clamp.length/2<=right+1e-9 && !rail.cuts.some(p=>blocksMount(p,x,clamp)));
 }

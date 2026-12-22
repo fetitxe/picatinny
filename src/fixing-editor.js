@@ -5,6 +5,7 @@ import { blank } from './rail.js';
 import { coreHalf } from './lugs.js';
 import { faceKinds, isFace, hasFaces } from './face-catalog.js';
 import { floorRemaining } from './face-layout.js';
+import { zoneBottom } from './zones.js';
 import { bridgeLength } from './tube.js';
 import { clearPending,faceSide,shoulder } from './tripart.js';
 import { bodiesFor } from './inventory.js';
@@ -32,7 +33,7 @@ function drawMap(spec,errors,t,el) {
   if (!spec) return;
   const faces = spec.cuts.some(p=>p.face);
   const legend = (faces ? t('faceMap')+(spec.onClamp?' '+t(spec.tripart?.active?'tripartMap':'seamMap'):'') : t(spec.onClamp?'objectMap':'mapHint'))+
-    (spec.tube?' '+t('tubeMap'):'');
+    (spec.tube?' '+t('tubeMap'):'')+(spec.zones?' '+t('zoneMap'):'');
   svg.setAttribute('aria-label',legend);
   el('layout').querySelector('.hint').textContent = legend;
   const {base,length,cuts,band:protectedY} = spec;
@@ -53,7 +54,9 @@ function drawMap(spec,errors,t,el) {
         width:p.length*scale,height:p.reach*scale},'base lug');
   } else shape('rect',{x:X(-length/2),y:Y(base.max),width:length*scale,height:base.width*scale},'base');
   shape('rect',{x:X(-length/2),y:Y(protectedY),width:length*scale,height:2*protectedY*scale},'strip');
-  if (spec.onClamp) shape('rect',{x:X(-closureBand),y:Y(base.max),width:2*closureBand*scale,height:base.width*scale},'strip');
+  if (spec.zones) for (const [a,b] of spec.zones.gaps)
+    shape('rect',{x:X(a),y:Y(base.max),width:(b-a)*scale,height:base.width*scale},'zone-gap');
+  if (spec.onClamp) shape('rect',{x:X((spec.zones?.locator.x??0)-closureBand),y:Y(base.max),width:2*closureBand*scale,height:base.width*scale},'strip');
   if (spec.tube) {
     const {x,r,span,band} = spec.tube;
     shape('rect',{x:X(-length/2),y:Y(r),width:length*scale,height:2*r*scale},'control-tube');
@@ -297,9 +300,11 @@ export function fixingEditor({ startCopy, project, current, update, t, fmt, disp
           info.push(t('pilot')+' Ø'+fmt(2*first.radius)+' × '+fmt(first.depth)+' mm');
         } else if (k==='magnet') info.push('Ø'+fmt(2*first.radius)+' × '+fmt(first.depth)+' mm');
         if (spec) {
-          const remaining = floorRemaining(spec,shape.openings);
+          const cuts = spec.zones ? spec.cuts.filter(p=>p.kind===k) : [];
+          const remaining = cuts.length ? Math.min(...cuts.map(p=>zoneBottom(spec,p))) :
+            floorRemaining(spec,shape.openings);
           info.push(remaining<0 ? t('faceMinimum') :
-            t('floorLabel')+' '+t(prefix?'roofDatum':'baseDatum')+' '+fmt(remaining)+' mm');
+            t('floorLabel')+' '+t(cuts.length?'zoneDatum':prefix?'roofDatum':'baseDatum')+' '+fmt(remaining)+' mm');
         }
         el(k+'-sizes').textContent = info.join(' · ');
       } else if (!isBand(k)) {

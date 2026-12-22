@@ -1,5 +1,7 @@
 import { closure as c, resolveDesign, crossSections, clampSections } from './assembly.js';
 import { shoulder,faceSide } from './tripart.js';
+import { zoneRules } from './zones.js';
+import { bevel } from './operations.js';
 import { toMM, topWidth } from './reference.js';
 import { generateRail } from './rail-geometry.js';
 import { stop, stopSection } from './auxiliary.js';
@@ -60,15 +62,25 @@ export function controlHalf(spec,index,x) {
     + below.moment + integrals(pockets[index]).area*(span-c.seat);
   const inner = stepped ? side*shoulder.upper : edge;
   const gross = integrals(stepped?clampSections(spec)[2*index]:crossSections(spec)[index]).area*spec.length;
+  const surface = halfSurface(spec,side);
+  let volume = gross-removed-loss(surface);
+  if (spec.zones) {
+    // At and above the datum the wall is straight up to the shoulder.
+    // The lower strip includes the tapered lip. All bevels end in a gap.
+    const area = integrals(crossSections({...spec,split:edge-side*c.gap/2,top:zoneRules.relief})[index]).area;
+    volume -= spec.zones.free*area;
+    volume += surface.corners.length*bevel**2/2*(zoneRules.relief-spec.bottom);
+  }
   return {min:[x-spec.length/2,side<0?-span:inner,spec.bottom],
-    max:[x+spec.length/2,side<0?inner:span,spec.top],volume:gross-removed-loss(halfSurface(spec,side))};
+    max:[x+spec.length/2,side<0?inner:span,spec.top],volume};
 }
 
 function controlCenter(spec,x) {
   const {foot,neck,ledge} = shoulder;
   const gross = 2*spec.length*(foot*ledge+neck*(spec.top-ledge));
+  const gaps = (spec.zones?.free??0)*2*foot*zoneRules.relief;
   return {min:[x-spec.length/2,-foot,0],max:[x+spec.length/2,foot,spec.top],
-    volume:gross-2*foot*above-loss(halfSurface(spec,0))};
+    volume:gross-2*foot*above-loss(halfSurface(spec,0))-gaps};
 }
 
 export function controlStop(x) {
@@ -125,9 +137,15 @@ function withSolids({Manifold},x,generate) {
 }
 
 function clampParts(wasm,spec,x,rail,charge) {
-  return withSolids(wasm,x,({Manifold,own,alongX,alongY,separate})=>{
-    const stepped = spec.tripart?.active;
+  const axis = x+(spec.zones?.locator.x??0);
+  return withSolids(wasm,axis,({Manifold,own,alongX,alongY,separate})=>{
+    const sweep = spec.tripart?.active || spec.zones;
     const end = spec.width/2+1;
+    const gaps = (spec.zones?.gaps??[]).map(([a,b])=>{
+      const lo = a===-spec.length/2?a-1:a, hi = b===spec.length/2?b+1:b;
+      const box = own(Manifold.cube([hi-lo,2*end,zoneRules.relief-spec.bottom+1]));
+      return own(box.translate([x+lo,-end,spec.bottom-1]));
+    });
     const through = alongY(bore,-end,end);
     const seats = [alongY(pockets[0],-end,-c.seat),alongY(pockets[1],c.seat,end)];
     const entries = bodiesFor(spec);
@@ -136,7 +154,7 @@ function clampParts(wasm,spec,x,rail,charge) {
       const body = alongX(section,x-spec.length/2,x+spec.length/2);
       const tools = cuttersFor(Manifold,own,halfSurface(spec,side),spec.top,x);
       if (side) tools.unshift(seats[side<0?0:1]);
-      return own(Manifold.difference([body,through,...tools]));
+      return own(Manifold.difference([body,through,...tools,...gaps]));
     });
     const meshes = bodies.map((body,i)=>{
       const {id,side} = entries[i];
@@ -146,15 +164,15 @@ function clampParts(wasm,spec,x,rail,charge) {
     });
     // Nominal hardware envelopes and direct outside insertion paths. Keep them
     // out of the part inventory and the STL files.
-    const reach = stepped ? end+c.length+c.headHeight : end;
-    const shaft = alongY(circle(c.diameter/2,c.z),stepped?-reach:-c.seat,c.length-c.seat);
+    const reach = sweep ? end+c.length+c.headHeight : end;
+    const shaft = alongY(circle(c.diameter/2,c.z),sweep?-reach:-c.seat,c.length-c.seat);
     const headPath = alongY(circle(c.head/2,c.z),-reach,-c.seat);
     const nutPath = alongY(hexagon(c.nutFlats,c.z),c.seat,reach);
     for (const body of bodies) {
       for (const hardware of [shaft,headPath,nutPath]) separate(body,hardware);
       if (rail) separate(body,rail);
     }
-    if (rail) for (const envelope of [through,headPath,nutPath,...(stepped?[shaft]:[])]) separate(rail,envelope);
+    if (rail) for (const envelope of [through,headPath,nutPath,...(sweep?[shaft]:[])]) separate(rail,envelope);
     return meshes;
   });
 }

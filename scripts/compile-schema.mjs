@@ -27,6 +27,8 @@ for (const version of [1,2,3,4]) {
   // sides. Avoid Ajv's CommonJS-only helper for uniqueItems on objects.
   delete tripart.properties.tripart.properties.pending.uniqueItems;
   await generate('validateTripart.js',standaloneCode(ajv,ajv.compile(tripart.properties.tripart)));
+  const zones = await load('project-v10.schema.json');
+  await generate('validateZones.js',standaloneCode(ajv,ajv.compile(zones.properties.zones)));
 }
 
 // Embed only the four published examples. Opening a copy needs no file request.

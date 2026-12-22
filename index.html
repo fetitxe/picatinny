@@ -156,6 +156,25 @@
             <p class="hint" id="splitHint"></p>
             <svg id="splitDiagram" viewBox="0 0 320 158" role="img"></svg>
           </fieldset>
+          <fieldset id="zoneLayout">
+            <legend data-text="zoneLayout"></legend>
+            <div class="segments">
+              <label><input id="continuous" type="radio" name="grip" checked><span data-text="continuous"></span></label>
+              <label><input id="segmented" type="radio" name="grip"><span data-text="segmented"></span></label>
+            </div>
+            <div id="zoneSettings" hidden>
+              <div id="zoneFields" class="pair">
+                <label><span data-text="zoneCount"></span><select id="zoneCount"></select></label>
+              </div>
+              <p class="hint" data-text="zoneInfo"></p>
+              <svg id="zoneDrawing" viewBox="0 0 320 70" role="img"></svg>
+              <p class="hint" id="zoneDetails"></p>
+              <div class="heading"><span id="zoneMode"></span><button id="zoneReset" data-text="zoneReset"></button></div>
+              <div class="pair" id="zoneCenters"></div>
+            </div>
+            <p class="hint" role="status" id="zoneNotice"></p>
+            <button type="button" class="remove" id="zoneClear" hidden data-text="zoneClear"></button>
+          </fieldset>
           <fieldset id="closure">
             <legend data-text="closure"></legend>
             <p class="hardware" data-text="bolt"></p>
@@ -303,6 +322,7 @@
         <h3 data-text="tubeBand"></h3><p data-text="tubeFit"></p><p data-text="tubeFile"></p>
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
         <h3 data-text="tripartite"></h3><p data-text="tripartGuide"></p><p data-text="tripartFile"></p>
+        <h3 data-text="zoneLayout"></h3><p data-text="zoneGuide"></p><p data-text="zoneFile"></p>
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
         <h3 data-text="slidingStop"></h3><p data-text="stopInstructions"></p>
@@ -334,6 +354,7 @@
         <a href="./project-v7.schema.json" data-text="schemaFaces" download></a>
         <a href="./project-v8.schema.json" data-text="schemaTube" download></a>
         <a href="./project-v9.schema.json" data-text="schemaTripart" download></a>
+        <a href="./project-v10.schema.json" data-text="schemaZones" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./rail-v1.schema.json" data-text="schema" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>

@@ -21,6 +21,7 @@ import { hasFaces } from './face-catalog.js';
 import { defaultLugs } from './lugs.js';
 import { lugEditor } from './lug-editor.js';
 import { tubeEditor } from './tube-editor.js';
+import { zoneEditor } from './zone-editor.js';
 
 const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
@@ -64,6 +65,7 @@ const fixings = fixingEditor({ startCopy,project:()=>design,current:()=>design.r
 });
 
 const changeClamp = (clamp,edited=true,delay=0)=>update({...design,clamp},edited,delay);
+const zones = zoneEditor({current:()=>design.clamp,update:changeClamp,startCopy,t,fmt,displayed,measure});
 const objectFixings = fixingEditor({ startCopy,project:()=>design,current:()=>design.clamp,update:changeClamp,t,fmt,displayed,prefix:'obj-' });
 
 function presentRail() {
@@ -136,7 +138,8 @@ function presentClamp() {
   el('tripartite').checked = active;
   el('bipartite').checked = !active;
   el('splitFields').hidden = active;
-  el('boltHint').textContent = t(active?'tripartBolt':'boltHint');
+  zones.render(resolution.clamp);
+  el('boltHint').textContent = t(active?'tripartBolt':'boltHint')+(design.clamp.zones?.enabled?' '+t('zoneBolt'):'');
   for (const key of clampKeys) {
     const field = el(key);
     field.removeAttribute('aria-invalid');
@@ -167,7 +170,7 @@ el('stopOptions').innerHTML = sides.map(side=>{
     '_info"></button><p class="hint" id="'+id+'_info"></p></section>';
 }).join('');
 function startCopy(key) {
-  if (design.clamp?.tripart) return true;
+  if (design.clamp?.zones || (design.clamp?.tripart && key!=='zone')) return true;
   if (!confirm(t(key+(original?'CopyConfirm':'Confirm')))) return false;
   if (!original) original = {design,dirty,context};
   return true;
@@ -246,9 +249,12 @@ function presentFields() {
   if (design.clamp) presentClamp();
   presentStops();
   const {mount,spec} = resolution;
-  el('mountInfo').textContent = !resolution.clamp || (both && !spec) ? '' : !both ? t('virtual') :
-    mount ? t('position').replace('{n}',mount.index+1).replace('{count}',spec.centers.length)
-      .replace('{x}',fmt(mount.x)) : t(resolution.errors.some(e=>e.code==='mountBlocked')?'mountBlocked':'noMount');
+  const locator = resolution.clamp?.zones?.locator;
+  el('mountInfo').textContent = !resolution.clamp || (both && !spec) ? '' :
+    !both ? (locator?t('zoneVirtual').replace('{x}',fmt(locator.x)):t('virtual')) :
+    mount ? t(resolution.clamp.zones?'zoneMount':'position').replace('{n}',mount.index+1).replace('{count}',spec.centers.length)
+      .replace('{x}',fmt(mount.x)).replace('{slot}',fmt(mount.slot??mount.x)) :
+      t(resolution.errors.some(e=>e.code==='mountBlocked')?'mountBlocked':'noMount');
 }
 
 function showErrors() {
@@ -256,9 +262,9 @@ function showErrors() {
   list.replaceChildren();
   const canSave = canSaveDesign(design);
   el('save').disabled = !canSave;
-  const message = ({kind,id,field,code,min,max,other,otherId,component,lug})=>
+  const message = ({kind,id,field,code,min,max,other,otherId,component,lug,zone})=>
     (kind||field.endsWith('adjustment')?t(component||'rail')+' · ':'')+
-    (lug?lugs.fieldName({lug,field}):t(kind || field.replace(/^obj-/,'')))+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
+    (zone?zones.title(field):lug?lugs.fieldName({lug,field}):t(kind || field.replace(/^obj-/,'')))+(id?' '+id.toUpperCase():'')+' · '+t(code).replace('{min}',fmt(min)).replace('{max}',fmt(max))
       +(other?' '+t(other)+' '+otherId.toUpperCase()+'.':'');
   el('warnings').replaceChildren(...resolution.warnings.map(issue=>{
     const p = document.createElement('p');

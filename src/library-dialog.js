@@ -59,10 +59,11 @@ export function libraryDialog({t,download,open,current,onShow}) {
   function entryCard(entry) {
     const {title,tags,project,id} = entry;
     const card = node('article'), info = node('div'), actions = node('div',null,'lib-row-actions');
-    const {base,tube} = features(project);
+    const {base,tube,tripart,zones} = features(project);
     const label = t(supportType(project))+(base.active?' · '+t('lugs'):'')+(base.faces?' · '+t('faceOptions'):'')+
       (tube?.enabled?' · '+t('tubeEnabled'):'')+(tube?.band?' · '+t('tubeBand'):'')+
-      (project.tripart?.active?' · '+t('tripartite'):'')+(base.auxiliaries?' · '+t('aux'):'');
+      (tripart?.active?' · '+t('tripartite'):'')+(zones?.enabled?' · '+t('segmented'):'')+
+      (base.auxiliaries?' · '+t('aux'):'');
     card.dataset.id = id;
     info.append(node('p',label+' · v'+project.schema,'eyebrow'),node('h3',title));
     if (tags.length) {

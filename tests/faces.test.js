@@ -199,7 +199,7 @@ test('P1-G v7 preserves previous projects v1–v6 exactly when the last pocket i
 test('P1-G v7 strict public schemas, library, interleaved groups, invalid coordinates and versions',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const d = withStop({rail:add({...rail,base:'lugs',lugs:defaultLugs()},['tape','holes','magnet']),

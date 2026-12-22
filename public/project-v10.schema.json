@@ -1,0 +1,32 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"Picatinny · Zonas de sujeción de la Mordaza · v10",
+  "description":"UTF-8, hasta 65536 bytes. Los centros X se miden desde el centro del cuerpo. El valor null indica el reparto automático. Se admiten borradores con conflictos geométricos.",
+  "type":"object","additionalProperties":false,
+  "required":["product","schema","reference","rules","catalog","unit","definition","zones"],
+  "properties":{
+    "product":{"const":"alpha-tactical.picatinny"},
+    "schema":{"const":10},
+    "reference":{"const":"mil-std-1913-1995-cn1-1999"},
+    "rules":{"const":"zones-1"},
+    "catalog":{"const":"civil-8"},
+    "unit":{"const":"mm"},
+    "definition":{"oneOf":[
+      {"$ref":"project-v9.schema.json#/properties/definition"},
+      {"$ref":"project-v9.schema.json"}
+    ]},
+    "zones":{
+      "type":"object","additionalProperties":false,
+      "required":["enabled","count","span","centers"],
+      "properties":{
+        "enabled":{"type":"boolean"},
+        "count":{"type":"integer","minimum":2,"maximum":6},
+        "span":{"$ref":"project-v4.schema.json#/$defs/mm"},
+        "centers":{"oneOf":[
+          {"type":"null"},
+          {"type":"array","minItems":2,"maxItems":6,"items":{"$ref":"project-v4.schema.json#/$defs/mm"}}
+        ]}
+      }
+    }
+  }
+}

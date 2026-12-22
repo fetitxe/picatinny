@@ -4,6 +4,7 @@ import { faceMargins, facePositions } from './face-layout.js';
 import { isFace, faceFloor } from './face-catalog.js';
 import { clearPending, faceSide, lipConflict } from './tripart.js';
 import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
+import { zoneConflict } from './zones.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, classicKinds, maxItems } from './fixing-catalog.js';
 
@@ -42,7 +43,7 @@ export function separation(a,b) {
 }
 
 function obstructs(spec,p) {
-  if (!spec.onClamp || !short(Math.abs(p.x)-p.dx-closureBand)) return false;
+  if (!spec.onClamp || !short(Math.abs(p.x-(spec.zones?.locator.x??0))-p.dx-closureBand)) return false;
   // The head seat is the highest cut of the shared transverse closure.
   return !p.face || p.openings.some(t=>spec.roof-t.depth<closureZ+headPocket/2+faceFloor-1e-9);
 }
@@ -52,6 +53,7 @@ function distance(spec,a,b) {
 function fits(spec,p,others) {
   const {edge,profile} = margins(spec,p);
   return !short(edge) && !short(profile) && !obstructs(spec,p) && !lipConflict(spec,p,faceFloor) &&
+    !zoneConflict(spec,p,faceFloor) &&
     !tubeConflict(spec.tube,reserve(spec,p)) && others.every(q=>!short(distance(spec,p,q)));
 }
 
@@ -123,6 +125,26 @@ function* candidates(spec,shape,count,obstacles) {
   }
   const primary = bands.map(rows=>rows[0]).filter(y=>y!==undefined);
   if (!primary.length) return;
+  if (spec.zones) {
+    // Visit each pad before filling the remaining rows. The locator
+    // occupies only one of them. Fit a full footprint inside both ends.
+    const gap = shape.dx+minFeature;
+    const {pads,span,locator} = spec.zones;
+    if (span<2*gap-1e-9) return;
+    const limit = locator.x;
+    for (const {x} of pads) for (const y of primary) yield [x,y];
+    for (const {lo,hi,x} of pads) {
+      const points = [x,lo+gap+.0001,hi-gap-.0001];
+      for (let i=0;i<count;i++) points.push(lo+gap+i*(2*shape.dx+minFeature+.0001));
+      for (const side of [-1,1]) {
+        points.push(limit+side*(closureBand+gap+.0001));
+        for (const q of obstacles) points.push(q.x+side*(q.dx+gap+.0001));
+      }
+      for (const pos of points) if (pos>=lo+gap-1e-9 && pos<=hi-gap+1e-9)
+        for (const y of bands.flat()) yield [pos,y];
+    }
+    return;
+  }
   const columns = Math.ceil(count/primary.length);
   const xs = n=>Array.from({ length:n },(_,i)=>length*((i+.5)/n-.5));
   if (spec.onClamp) {
@@ -320,6 +342,8 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
         errors.push({...element,field:kind+'-'+id+'-assign',code:'pendingFace'});
       if (lipConflict(spec,p,faceFloor)) errors.push({...element,field:kind+'-'+id+'-y',code:'lipConflict'});
       const {edge,profile,pad} = margins(spec,p);
+      const zoneIssue = zoneConflict(spec,p,faceFloor);
+      if (zoneIssue) errors.push({...element,code:zoneIssue});
       const blocked = tubeConflict(spec.tube,reserve(spec,p));
       if (blocked) errors.push({...element,field:kind+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});

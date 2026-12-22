@@ -2,6 +2,7 @@ import { section, toMM } from './reference.js';
 import { ticks, minFeature, resolveRail } from './rail.js';
 import { isBand, screws, seats, strap } from './fixing-catalog.js';
 import { faceShape, faceIssues, isFace } from './face-catalog.js';
+import { resolveZones } from './zones.js';
 
 export const protectedY = toMM(section.outside)/2;
 export const clampBand = protectedY+.3;
@@ -33,7 +34,10 @@ export function surface(draft) {
   const dims = ['clampLength','clampWidth','clampHeight'].map(key=>ticks(draft[key]));
   if (!dims.every(n=>n>0)) return;
   const [length,width,thickness] = dims.map(toMM);
+  const zones = resolveZones(draft);
+  if (draft.zones?.enabled && !zones) return;
   return {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
+    ...(zones?{zones}:{}),
     ...(draft.tripart?{tripart:draft.tripart}:{}),
     seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
 }

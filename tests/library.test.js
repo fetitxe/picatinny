@@ -35,7 +35,7 @@ test('P1-D original examples, previews, ES/EN and isolated editable copies',()=>
 
 test('P1-D public envelope schema with all project schemas and a conflicting draft',()=>{
   const ajv = new Ajv2020({strict:true});
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const draft = parseDesign(examples.project);
@@ -103,7 +103,7 @@ test('P1-D full validation locates the bad entry and leaves the previous snapsho
   assert.throws(()=>parseLibrary(deep),e=>e.entry===1 && ['invalidFile','foreign'].includes(e.message));
   for (const [bad,code] of [[{...base,id:'a0'},'duplicateID'],[{...base,id:'a/b'},'libraryID'],
     [{...base,id:'x'.repeat(65)},'libraryID'],[{...base,mesh:{}},'libraryEntry'],
-    [null,'libraryEntry'],[{...base,project:{...project,schema:10}},'version'],
+    [null,'libraryEntry'],[{...base,project:{...project,schema:11}},'version'],
     [{...base,project:{...project,reference:'future'}},'version'],
     [{...base,project:{...project,asset:'http://example.invalid'}},'invalidFile'],
     [{...base,project:{...project,unit:'cm'}},'invalidFile'],

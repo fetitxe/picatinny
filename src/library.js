@@ -78,8 +78,9 @@ export async function readLibrary(file) {
 // Unwrap only the documented layers, after the corresponding reader has
 // validated the file. A tube can in turn contain pockets, lugs and stops.
 export function features(project) {
-  const support = project.schema===9 ? project.definition : project;
-  return {base:support.definition??support,tube:support.tube};
+  const layout = project.schema===10 ? project.definition : project;
+  const support = layout.schema===9 ? layout.definition : layout;
+  return {base:support.definition??support,tube:support.tube,tripart:layout.tripart,zones:project.zones};
 }
 
 export function supportType(project) {

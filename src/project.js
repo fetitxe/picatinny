@@ -4,6 +4,7 @@ import validateAssembly from './generated/validate3.js';
 import validateCurrent from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
+import validateZones from './generated/validateZones.js';
 import { consistentTargets } from './tripart.js';
 import validateFaces from './generated/validateFaces.js';
 import { hasFaces, isFace } from './face-catalog.js';
@@ -26,6 +27,7 @@ const withAux = { ...header,schema:5,rules:'auxiliaries-1',catalog:'civil-3' };
 const withLugs = { ...header,schema:6,rules:'lugs-1',catalog:'civil-4' };
 const withTube = { ...header,schema:8,rules:'tube-1',catalog:'civil-6' };
 const withTripart = { ...header,schema:9,rules:'tripart-1',catalog:'civil-7' };
+const withZones = { ...header,schema:10,rules:'zones-1',catalog:'civil-8' };
 const withFaces = { ...header,schema:7,rules:'faces-1',catalog:'civil-5' };
 
 export const newDesign = ()=>({rail:currentSupport(blank())});
@@ -83,7 +85,7 @@ function printable(data) {
   const encoder = new TextEncoder();
   const text = JSON.stringify(data,null,2)+'\n';
   if (encoder.encode(text).length<=byteLimit) return text;
-  if (![7,8,9].includes(data.schema)) return null;
+  if (![7,8,9,10].includes(data.schema)) return null;
   const compact = JSON.stringify(data)+'\n';
   return encoder.encode(compact).length<=byteLimit ? compact : null;
 }
@@ -215,7 +217,20 @@ function readTube(file) {
   return {...body,rail:{...body.rail,tube:tubeDefinition(tube)}};
 }
 
+function zoneDefinition(row) {
+  if (!row || typeof row.span!=='string' || (row.centers!==null &&
+      (!Array.isArray(row.centers) || row.centers.some(x=>typeof x!=='string')))) return null;
+  const clean = {...row,span:decimal(row.span),centers:row.centers?.map(decimal)??null};
+  return validateZones(clean)?clean:null;
+}
+
 function designFile(design) {
+  if (design.clamp && Object.hasOwn(design.clamp,'zones')) {
+    const {zones,...clamp} = design.clamp;
+    const clean = zoneDefinition(zones);
+    const definition = designFile({...design,clamp});
+    return clean && definition ? {...withZones,definition,zones:clean} : null;
+  }
   if (design.clamp && Object.hasOwn(design.clamp,'tripart')) {
     const {tripart,...clamp} = design.clamp;
     if (!validateTripart(tripart) || !consistentTargets(clamp,tripart)) return null;
@@ -269,6 +284,15 @@ export function serializeDesign(design) {
 }
 export function parseDesign(text) {
   const file = decode(text);
+  if (file.schema===10) {
+    const {definition,zones,...meta} = file;
+    if (['reference','rules','catalog'].some(k=>meta[k]!==withZones[k])) throw new Error('version');
+    if (Object.keys(meta).length!==Object.keys(withZones).length || meta.unit!=='mm' ||
+        ![3,4,5,6,7,8,9].includes(definition?.schema) || !validateZones(zones)) throw new Error('invalidFile');
+    const body = parseDesign(JSON.stringify(definition));
+    if (!body.clamp) throw new Error('invalidFile');
+    return {...body,clamp:{...body.clamp,zones:zoneDefinition(zones)}};
+  }
   if (file.schema===9) {
     const {definition,tripart,...meta} = file;
     if (['reference','rules','catalog'].some(k=>meta[k]!==withTripart[k])) throw new Error('version');
