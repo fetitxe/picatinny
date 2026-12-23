@@ -6,7 +6,7 @@ import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
 import { surface, bevel } from './operations.js';
-import { m4 as closure,closureFor } from './closure.js';
+import { m4 as closure,closureFor,upperZ,cover } from './closure.js';
 import { resolveStops, blocksStop, sides, withStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 import { checkTripart, steppedSections } from './tripart.js';
@@ -96,6 +96,13 @@ function readClamp(input,errors) {
   }
   const hardware=closureFor(input);
   const result = {length,width,height,split,closure:hardware,bottom:hardware.bottom,top:height+hardware.bottom};
+  if (input.secondBolt) {
+    const issue={field:'secondBolt',component:'clamp'};
+    if (!zones) errors.push({...issue,code:'secondZones'});
+    if (input.control) errors.push({...issue,code:'secondControl'});
+    const top=upperZ+Math.max(hardware.headPocket,hardware.nutPocket)/2+cover;
+    if (result.top<top-1e-9) errors.push({...issue,code:'secondHeight',min:top-hardware.bottom});
+  }
   if (zones) result.zones = zones;
   if (input.tripart) result.tripart = input.tripart;
   if (Object.hasOwn(input,'control')) {
@@ -119,6 +126,7 @@ function blocksMount(cut,x,clamp) {
     if (hookConflict(clamp.hook,cut,x) || wallPath(clamp.wall,cut,x,clamp.top)) return true;
     if (!clamp.drive && (c.metric==='M3' || clamp.tripart?.active || clamp.zones || clamp.wall || clamp.hook)) {
       const radius = cut.y<0 ? c.head/2 : c.nutFlats/Math.sqrt(3);
+      if (clamp.raised && Math.abs(cut.x-x-clamp.raised.x)-cut.dx-radius<minFeature-1e-9) return true;
       if (Math.abs(cut.x-x-(clamp.zones?.locator.x??0))-cut.dx-radius<minFeature-1e-9) return true;
     }
     if (clamp.cuts?.some(p=>blocksApproach(p,cut,x))) return true;
@@ -187,7 +195,7 @@ export function regenerateDesignBlock(design,part,key) {
     if (proposal.error==='noSpace') continue;
     if (!central || !proposal.candidate) return proposal;
     const points = proposal.candidate.blocks.find(b=>b.id===key).items;
-    const [a,b] = points.map(p=>Number(p.x));
+    const a=Number(points[0].x),b=Number(points.at(-1).x);
     const distance = points.length===1 ? Math.abs(a) : a-b;
     if (distance<score || (distance===score && a<left)) {
       left = a;

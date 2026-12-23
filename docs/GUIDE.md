@@ -4,7 +4,7 @@
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-**Local build · P2.5a · 0.27.0.** The editor opens projects v1–v20 and saves every project in [v20](../public/project-v20.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [M3 report](ETAPA-P2-5a.md) and [IP review](REVISION-PI.md) in Spanish.
+**Local build · P2.5b · 0.28.0.** The editor opens projects v1–v21 and saves every project in [v21](../public/project-v21.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [second screw and panel report](ETAPA-P2-5b.md) and [IP review](REVISION-PI.md) in Spanish.
 
 **Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
 
@@ -47,7 +47,9 @@ New projects start with both ends off and **Smooth** preselected. Earlier files 
 
 ## Drill the center of the Rail
 
-Open the [six-part example](ejemplo-p2-1c.json) or start with the default Rail. On a flat minimal base, choose **Fasteners → Center fastening**. One group holds one or two M3 or M4 socket heads. Try two M4 screws on the six-slot Rail. The openings reach the first and last slots. Referencing the groove floor keeps the transverse paths open. Referencing the crest blocks both stops. Depth is always shown from the crest. A dash means no positions. Add a Clamp to see its available positions.
+Open the [six-part example](ejemplo-p2-1c.json) or start with the default Rail. On a flat minimal base, choose **Fasteners → Center fastening**. The default layout holds one or two M3 or M4 socket heads. Try two M4 screws on the six-slot Rail. The openings reach the first and last slots. Referencing the groove floor keeps the transverse paths open. Referencing the crest blocks both stops. Depth is always shown from the crest. A dash means no positions. Add a Clamp to see its available positions.
+
+For an existing slotted panel, select **Panel · 20 mm pitch** and 2–8 points. The [example](ejemplo-p2-5b.json) uses X = −20, 0 and +20 mm. Two points keep the outer pair. You can skip sites. Keep manual center distances at multiples of 20 mm or regenerate the group. Check the actual panel and hardware before installing the Rail, then the Clamp.
 
 **Edit centers** allows X between slots and keeps Y at zero. Adjust the seat or X, or regenerate only this group. Save unresolved conflicts in JSON. Install the Rail first. Remove the Clamp and stops before accessing the heads again. Check the actual driver, screw length and mounting surface.
 
@@ -100,10 +102,11 @@ Choose **Add guided rigid lid** or open the [example with a lid](ejemplo-p2-4.js
 
 ## Try segmented grip
 
-1. Add the Clamp to the initial six-slot Rail. Under **Longitudinal grip**, select **Segmented**. Two 10 mm zones share a 24 mm body. The dot marks the single M4. The closest zone to the body center takes the closure. Ties go to the lower X.
+1. Add the Clamp to the initial six-slot Rail. Under **Longitudinal grip**, select **Segmented**. Two 10 mm zones share a 24 mm body. The first dot marks the locator. The closest zone to the body center takes the closure. Ties go to the lower X.
 2. Use **Front** and **Section → X** to compare the closure at −5.0038 mm, the gap at +0.9962 mm and the second pad at +6.9962 mm. Section coordinates refer to the Rail. Zone and fastening centers refer to the Clamp.
 3. Enter 4 mm for X2 to trigger a spacing error. Try 5 mm or choose **Regenerate zones** to replace only this set of centers. Through holes and side pockets need a complete pad. Top pockets may span gaps if at least 1 mm of floor remains. Check the other reservations after moving a pad.
 4. Choose two or three pieces independently of the zone count. Use 2–6 equal zones of 10–120 mm with at least 1 mm between them and at each end. Six 10 mm zones need at least 67 mm of body and sufficient Rail length. The 0.5 mm relief under the continuous upper body is a digital convention.
+5. Enable **Second raised screw** with conventional M3 or M4 screws. Both screws share the same size. The lower one locates the Clamp in one slot. The raised one crosses the farthest pad. Try 16 mm body height with M4 and then M3. Only M3 leaves 1 mm above its pocket at this height. Disable the second screw before switching to continuous grip, knob or cam.
 
 See [P1-J checks and limitations](ETAPA-P1-9.md) in Spanish.
 
@@ -165,12 +168,12 @@ The inspection modes are alternatives. A new model revision opens assembled. Cha
 3. Search by title or tag and filter by component type. **Duplicate** creates another entry. **Edit details** changes the title and tags. To keep a design variant, open a copy, edit it and add the current project again.
 4. **Download collection** includes all entries, even those hidden by filters. Use **Open collection** to load the file in another session. Loading the collection leaves the project in the editor untouched.
 
-Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v20 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
+Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v21 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
 
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a two-piece Clamp yields five files, or six with the tube bridge. A three-piece Clamp adds one more. Hardware is excluded.
-- **Save JSON** always downloads a v20 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
+- **Save JSON** always downloads a v21 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

@@ -1,3 +1,4 @@
+import { dualCases } from './dual-cases.mjs';
 import { metricCases } from './metric-cases.mjs';
 import { lidCases } from './lid-cases.mjs';
 import { hookCases } from './hook-cases.mjs';
@@ -48,6 +49,7 @@ export function* axialCases() {
 }
 
 export function* cases() {
+  yield* dualCases();
   yield* metricCases();
   yield* lidCases();
   yield* hookCases();
@@ -145,6 +147,11 @@ export function references(design,meshes) {
       cylinders.push([1,at,bolt.z,bolt.bore/2]);
       if (owner==='clamp') {
         if (side<0 && !clamp.drive) cylinders.push([1,at,bolt.z,bolt.headPocket/2]);
+        if (clamp.raised) {
+          const high=x+clamp.raised.x;
+          cylinders.push([1,high,clamp.raised.z,bolt.bore/2]);
+          if (side<0) cylinders.push([1,high,clamp.raised.z,bolt.headPocket/2]);
+        }
         cuts = clamp.cuts.filter(p=>faceSide(clamp,p.y)===side);
       }
     }
@@ -162,7 +169,9 @@ export function references(design,meshes) {
     }
     const small=owner==='clamp' && id!=='hook_lid' && clamp.closure.metric==='M3' ?
       {at:x+(clamp.zones?.locator.x??0),side}:undefined;
-    return {id,small,...(id==='hook_lid'?{lid:{...clamp.hook,origin:x}}:{}),...(hook?{hook:{...hook,origin:x}}:{}),...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
+    const raised=owner==='clamp' && clamp.raised ?
+      {at:x+clamp.raised.x,metric:clamp.closure.metric,side}:undefined;
+    return {id,small,raised,...(id==='hook_lid'?{lid:{...clamp.hook,origin:x}}:{}),...(hook?{hook:{...hook,origin:x}}:{}),...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
       axial:cuts.filter(p=>p.kind==='axial').map(p=>[p.x,p.radius,p.rim,p.seat]),
       ends:id==='rail'?[[-1,spec.left],[1,spec.right]].filter(([,e])=>e.smooth)
         .map(([sign,e])=>[sign,spec.length/2,e.length,e.rise]):[],

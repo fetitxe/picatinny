@@ -1,3 +1,4 @@
+import { ticks } from './reference.js';
 import { screws,seats } from './fixing-catalog.js';
 
 // Nominal straight hardware. Only the clamp seats vary with the hardware.
@@ -14,3 +15,15 @@ const standard=(metric,length,thread,seat,headPocket,nutPocket)=>{
 export const m4=standard('M4',30,20,12.7,7.4,7.2);
 export const m3=standard('M3',30,30,13.2,5.9,5.7);
 export const closureFor=d=>d.bolt==='M3'?m3:m4;
+
+// The first bolt alone indexes a slot. The other crosses only the upper body.
+export const upperZ=6.5;
+export const cover=1;
+export function raisedAxis(draft,zones) {
+  if (!draft.secondBolt || !zones || draft.control) return;
+  const from=ticks(zones.locator.x);
+  const distance=p=>Math.abs(ticks(p.x)-from);
+  // Pads are sorted by X. Keep the smaller X on a tie, even after manual reordering.
+  const pad=zones.pads.reduce((a,b)=>distance(a)>=distance(b)?a:b);
+  return {x:pad.x,id:pad.id,z:upperZ};
+}

@@ -70,7 +70,7 @@ try {
     assert(!resources.some(r=>r.path.includes('replicad')));
     const latest = await download('a[download][href="./example-complete.json"]');
     assert.deepEqual(JSON.parse(latest),JSON.parse(await readFile('public/example-complete.json')));
-    await page.setInputFiles('#file',{name:'v20.json',mimeType:'application/json',buffer:latest});
+    await page.setInputFiles('#file',{name:'v21.json',mimeType:'application/json',buffer:latest});
     await page.locator('.part-row').nth(6).waitFor({state:'attached'});
     await ready();
     assert.equal(await page.locator('.part-row').count(),7);

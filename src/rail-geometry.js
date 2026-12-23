@@ -46,7 +46,9 @@ function inspectRail(mesh, spec, solid) {
   const { positions:p, indices:t } = mesh;
   for (let i=0; i<t.length; i+=3) {
     const [a,b,c] = [3*t[i],3*t[i+1],3*t[i+2]];
-    if ([a,b,c].some(j => Math.abs(p[j+2]+depth) > .0001)) continue;
+    // Only horizontal faces belong to the floor. A thin side facet can have
+    // all three Z values within the dimensional tolerance of that plane.
+    if (p[a+2]!==p[b+2] || p[a+2]!==p[c+2] || Math.abs(p[a+2]+depth)>.0001) continue;
     const x = (p[a]+p[b]+p[c])/3;
     const index = Math.round((x-spec.centers[0])/toMM(section.pitch));
     if (index < 0 || index >= floor.length ||

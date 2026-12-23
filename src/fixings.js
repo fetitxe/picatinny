@@ -1,3 +1,5 @@
+import { panelCenters,aligned } from './panel.js';
+import { cover } from './closure.js';
 import { hookConflict } from './hook.js';
 import { wallConflict } from './bracket.js';
 import { axialIssue } from './axial.js';
@@ -10,7 +12,7 @@ import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
 import { zoneConflict } from './zones.js';
 import { controlCut } from './controls.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
-import { createBlock, requested, active, pattern, rotates, maxItems, identify, usesPattern, circular } from './fixing-catalog.js';
+import { createBlock, requested, active, pattern, rotates, maxItems, maxCount, identify, usesPattern, circular } from './fixing-catalog.js';
 
 import { adjustment, corners, footprint, dimensions, hasFinish,
   protectedY, reserve, short, surface } from './operations.js';
@@ -48,6 +50,10 @@ export function separation(a,b) {
 
 function obstructs(spec,p) {
   if (spec.control && controlCut(spec,p)) return true;
+  if (spec.raised && short(Math.abs(p.x-spec.raised.x)-p.dx-spec.closureBand)) {
+    const top=spec.raised.z+Math.max(spec.closure.headPocket,spec.closure.nutPocket)/2;
+    if (!p.face || p.openings.some(t=>spec.roof-t.depth<top+cover-1e-9)) return true;
+  }
   if (!spec.onClamp || !short(Math.abs(p.x-(spec.zones?.locator.x??0))-p.dx-spec.closureBand)) return false;
   // The head seat is the highest cut of the shared transverse closure.
   return !p.face || p.openings.some(t=>spec.roof-t.depth<spec.closure.z+spec.closure.headPocket/2+faceFloor-1e-9);
@@ -157,6 +163,7 @@ function* candidates(spec,shape,count,obstacles) {
       for (let i=0;i<count;i++) points.push(lo+gap+i*(2*shape.dx+minFeature+.0001));
       for (const side of [-1,1]) {
         points.push(limit+side*(spec.closureBand+gap+.0001));
+        if (spec.raised) points.push(spec.raised.x+side*(spec.closureBand+gap+.0001));
         for (const q of obstacles) points.push(q.x+side*(q.dx+gap+.0001));
       }
       for (const pos of points) if (pos>=lo+gap-1e-9 && pos<=hi-gap+1e-9)
@@ -200,6 +207,13 @@ function place(spec,block,reserved,count) {
     }
     items.push(item);
     used.push(cut);
+  }
+  if (block.grid===20 && count>=2) {
+    const xs=panelCenters(spec.length,shape.rim,count,x=>{
+      const p={...shape,x,y:0};
+      return fits(spec,p,reserved) && !spec.excluded?.(p);
+    });
+    return xs.map((x,i)=>point('p'+(i+1),x,0,0));
   }
   if (block.kind==='axial' && count===2) {
     for (const [x,y] of positions) {
@@ -301,6 +315,11 @@ export function changeGeneral(draft,key,changes) {
   const block = {...current,...changes};
   if (block.kind!==current.kind && !(circular.includes(current.kind) && circular.includes(block.kind)))
     throw new Error('invalidFile');
+  if (changes.grid===20) block.count=Math.max(2,block.count);
+  if (changes.grid===null) {
+    delete block.grid;
+    block.count=Math.min(2,block.count);
+  }
   if (changes.pattern==='amps') {
     if (!circular.includes(block.kind)) throw new Error('invalidFile');
     block.count = 4;
@@ -331,7 +350,7 @@ export function changeItem(draft,key,id,changes) {
 }
 export function appendItem(draft,key) {
   const block = draft.blocks.find(b=>b.id===key);
-  if (block.items.length>=maxItems || (block.kind==='axial' && active(block).length>=2)) return draft;
+  if (block.items.length>=maxItems || (block.kind==='axial' && active(block).length>=(block.grid?maxCount:2))) return draft;
   const spec = surface(draft);
   // An explicit addition never redistributes the existing items.
   const single = {...block,pattern:undefined};
@@ -376,6 +395,10 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
     }
     if (block.mode==='auto' && !items.length && !limits.length && spec)
       errors.push({...group,code:isFace(kind)?'faceSpace':'noSpace'});
+    if (block.grid && !aligned(items)) {
+      const id=active(block)[0].id;
+      errors.push({...group,id,field:key+'-'+id+'-x',code:'panelAlignment'});
+    }
     if (kind==='pinlock') warnings.push({...group,code:block.mode==='manual'?'customReceiver':'machineReceiver'});
     if (block.mode==='manual') {
       if (active(block).length!==requested(block))

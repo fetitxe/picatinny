@@ -154,6 +154,10 @@ el('tripartite').onchange = ()=>{
   }
   changeClamp(switchLayout(design.clamp,true));
 };
+el('secondBolt').onchange = e=>{
+  const {secondBolt,...body}=design.clamp;
+  changeClamp(e.target.checked?{...body,secondBolt:true}:body);
+};
 el('control').onchange = e=>{
   const key = e.target.value;
   changeClamp(selectControl(design.clamp,key));
@@ -206,6 +210,12 @@ function presentControl(active) {
     option.disabled = true;
     limits.push(t(nameOf(other))+' · '+t(reason.code));
   }
+  const second=el('secondBolt'), raised=resolution.clamp?.raised;
+  second.checked=!!clamp.secondBolt;
+  second.disabled=!second.checked && (!clamp.zones?.enabled || !!clamp.control);
+  second.removeAttribute('aria-invalid');
+  el('secondHelp').textContent=raised ? t('secondPosition').replace('{n}',raised.id+1)
+    .replace('{x}',fmt(raised.x)).replace('{z}',fmt(raised.z)).replace('{metric}',clamp.bolt??'M4') : t('secondGuide');
   el('controlLimits').textContent = limits.join(' ');
   el('controlHardware').textContent = key==='m3'?t('smallBolt'):!clamp.control?t('bolt'):!drive?t('controlUnavailable'):
     t('controlInfo').replace('{n}',drive.length).replace('{depth}',fmt(drive.depth));
@@ -214,6 +224,10 @@ function presentControl(active) {
   el('controlNote').hidden = !clamp.control;
   el('boltHint').textContent = (key==='m3'?t('smallBoltInfo'):t(clamp.control?(cam?'camInfo':'knobInfo'):(active?'tripartBolt':'boltHint')))+
     (clamp.zones?.enabled?' '+t('zoneBolt').replace('{metric}',clamp.bolt??'M4'):'');
+  if (raised) {
+    el('controlHardware').textContent=t('secondOrder').replace('{metric}',clamp.bolt??'M4');
+    el('boltHint').textContent=key==='m3'?t('smallBoltInfo'):t('secondGuide');
+  }
   el('controlTravel').setAttribute('aria-label',t('controlTravel'));
   el('controlTravel').max = cam?90:360;
   el('travelEnd').textContent = t(cam?'raised':'loose');

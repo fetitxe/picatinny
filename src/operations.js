@@ -1,11 +1,11 @@
-import { closureFor } from './closure.js';
+import { closureFor,raisedAxis } from './closure.js';
 import { resolveHook } from './hook.js';
 import { resolveBracket } from './bracket.js';
 import { exitEdge } from './lugs.js';
 import { axialSeat } from './axial.js';
 import { section, toMM } from './reference.js';
 import { ticks, minFeature, resolveRail } from './rail.js';
-import { isBand, screws, seats, strap } from './fixing-catalog.js';
+import { isBand, maxCount, screws, seats, strap } from './fixing-catalog.js';
 import { faceShape, faceIssues, isFace } from './face-catalog.js';
 import { resolveZones } from './zones.js';
 
@@ -39,7 +39,7 @@ export function surface(draft) {
   const closure=closureFor(draft);
   const spec = {length,closure,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
     ...(draft.control?{control:draft.control}:{}),
-    ...(zones?{zones}:{}),
+    ...(zones?{zones,raised:raisedAxis(draft,zones)}:{}),
     ...(draft.tripart?{tripart:draft.tripart}:{}),
     seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:closure.gap/2,closureBand:closure.band,roof:thickness+closure.bottom};
   const wall=resolveBracket(draft,spec);
@@ -92,7 +92,7 @@ export function dimensions(block,spec) {
   const issues = [];
   if (kind==='axial') {
     if (!['M3','M4'].includes(block.metric) || !['floor','crest'].includes(block.datum) ||
-        ![1,2].includes(block.count)) issues.push({kind,field:'axial-metric',code:'checkInputs'});
+        (block.grid===20 ? !Number.isInteger(block.count) || block.count<2 || block.count>maxCount : ![1,2].includes(block.count))) issues.push({kind,field:'axial-metric',code:'checkInputs'});
     if (spec && !spec.minimal) issues.push({kind,field:'axial-regenerate',code:'axialBase'});
   } else if (isBand(kind)) {
     const min = block.preset==='t50r' ? [strap.width,strap.thickness] : [0,0];

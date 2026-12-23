@@ -1,0 +1,81 @@
+{
+  "product": "alpha-tactical.picatinny",
+  "schema": 21,
+  "reference": "mil-std-1913-1995-cn1-1999",
+  "rules": "project-10",
+  "catalog": "civil-9",
+  "unit": "mm",
+  "rail": {
+    "driver": "count",
+    "value": "6",
+    "left": "none",
+    "leftLength": "5",
+    "leftRise": "2",
+    "right": "none",
+    "rightLength": "5",
+    "rightRise": "2",
+    "base": "minimal",
+    "thickness": "3",
+    "width": "26",
+    "independent": false,
+    "negative": "5.1641",
+    "positive": "5.1641",
+    "leftProfile": "smooth",
+    "rightProfile": "smooth",
+    "finish": "auto",
+    "adjustment": null,
+    "blocks": [
+      {
+        "id": "axial",
+        "kind": "axial",
+        "mode": "auto",
+        "items": [
+          {
+            "id": "p1",
+            "x": "-20",
+            "y": "0",
+            "angle": 0,
+            "removed": false
+          },
+          {
+            "id": "p2",
+            "x": "0",
+            "y": "0",
+            "angle": 0,
+            "removed": false
+          },
+          {
+            "id": "p3",
+            "x": "20",
+            "y": "0",
+            "angle": 0,
+            "removed": false
+          }
+        ],
+        "metric": "M4",
+        "count": 3,
+        "datum": "floor",
+        "grid": 20
+      }
+    ]
+  },
+  "clamp": {
+    "clampLength": "24",
+    "clampWidth": "36",
+    "clampHeight": "18",
+    "split": "0",
+    "finish": "auto",
+    "adjustment": null,
+    "zones": {
+      "enabled": true,
+      "count": 2,
+      "span": "10",
+      "centers": null
+    },
+    "tripart": {
+      "active": true,
+      "pending": []
+    },
+    "secondBolt": true
+  }
+}

@@ -34,7 +34,7 @@ def polygon(poly):
 
 def check(path):
     data = json.loads(path.with_suffix(".json").read_text())
-    require(data["schema"] == 20, "version")
+    require(data["schema"] == 21, "version")
     rail = data["rail"]
     block, = rail["blocks"]
     n = block["count"]
@@ -76,7 +76,7 @@ def check(path):
     for y in [-5, 5]:
         close(intersections(tri, 0, y, -1.454),
               [-length/2, *(u+d for u in slots for d in (-2.6162, 2.6162)), length/2])
-    floors = np.all(np.abs(tri[:, :, 2]+2.9972) < .0001, axis=1)
+    floors = (np.abs(mesh.face_normals[:, 2]-1) < 1e-9) & np.all(np.abs(tri[:, :, 2]+2.9972) < .0001, axis=1)
     centers = tri[floors, :, 0].mean(axis=1)
     for i, x in enumerate(slots):
         actual = mesh.area_faces[floors][np.abs(centers-x)<2.6163].sum()
@@ -91,22 +91,23 @@ def normalized(data):
     return re.sub(rb"Open CASCADE STEP translator 8\.0 \d+", b"PRODUCT_ID", data)
 
 
-models = sorted((out/"models").glob("*.stl"))
-require(len(models) == 31, "run verify:axial-models")
-rows = [check(p) for p in models]
-parts = ["rail", "clamp_left", "clamp_center", "clamp_right", "stop_left", "stop_right"]
-for engine in sys.argv[1:]:
-    folder = out/engine
-    rows.append(check(folder/"between.stl"))
-    for ext in ["stl", "step"]:
-        with zipfile.ZipFile(folder/("assembly-"+ext+".zip")) as archive:
-            require(archive.namelist() == ["picatinny_"+part+"_mm."+ext for part in parts], "inventory")
-            for part, file in zip(parts, archive.namelist()):
-                data = archive.read(file)
-                if ext == "step":
-                    require(normalized(data) == normalized((matrix/("axial-cam3_"+part+".step")).read_bytes()), file)
-                else:
-                    require(data == (out/"models/assembly"/(part+".stl")).read_bytes(), file)
-    print(engine, len(parts), "STL and STEP")
-print(len(rows), "rails, max volume difference", max(r["error"] for r in rows))
-(out/"sections.json").write_text(json.dumps(rows, indent=2))
+if __name__ == "__main__":
+    models = sorted((out/"models").glob("*.stl"))
+    require(len(models) == 31, "run verify:axial-models")
+    rows = [check(p) for p in models]
+    parts = ["rail", "clamp_left", "clamp_center", "clamp_right", "stop_left", "stop_right"]
+    for engine in sys.argv[1:]:
+        folder = out/engine
+        rows.append(check(folder/"between.stl"))
+        for ext in ["stl", "step"]:
+            with zipfile.ZipFile(folder/("assembly-"+ext+".zip")) as archive:
+                require(archive.namelist() == ["picatinny_"+part+"_mm."+ext for part in parts], "inventory")
+                for part, file in zip(parts, archive.namelist()):
+                    data = archive.read(file)
+                    if ext == "step":
+                        require(normalized(data) == normalized((matrix/("axial-cam3_"+part+".step")).read_bytes()), file)
+                    else:
+                        require(data == (out/"models/assembly"/(part+".stl")).read_bytes(), file)
+        print(engine, len(parts), "STL and STEP")
+    print(len(rows), "rails, max volume difference", max(r["error"] for r in rows))
+    (out/"sections.json").write_text(json.dumps(rows, indent=2))

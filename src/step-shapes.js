@@ -98,6 +98,12 @@ function clampBody(ops,spec,{id,side,origin:[x]}) {
     const path = hexagon(closure.nutPocket,closure.z).map(([u,z])=>[axis+u,at,z]);
     tools.push(ops.prism(path,[0,end-at,0]));
   }
+  if (spec.raised) {
+    const at=x+spec.raised.x,z=spec.raised.z;
+    tools.push(ops.cylinder([at,-end,z],[0,1,0],closure.bore/2,2*end));
+    if (side<0) tools.push(ops.cylinder([at,-end,z],[0,1,0],closure.headPocket/2,end-closure.seat));
+    if (side>0) tools.push(ops.prism(hexagon(closure.nutPocket,z).map(([u,h])=>[at+u,closure.seat,h]),[0,end-closure.seat,0]));
+  }
   for (const [a,b] of spec.zones?.gaps??[]) {
     const lo = a===-spec.length/2?a-1:a, hi = b===spec.length/2?b+1:b;
     tools.push(ops.box([x+lo,-end,spec.bottom-1],[hi-lo,2*end,zoneRules.relief-spec.bottom+1]));

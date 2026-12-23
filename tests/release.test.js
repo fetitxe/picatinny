@@ -31,7 +31,7 @@ test('P1-M eight bilingual gallery entries match their portable files, support a
   }
 });
 
-test('P2-B all twenty project versions migrate together, validate and reload identically',()=>{
+test('P2-B all twenty-one project versions migrate together, validate and reload identically',()=>{
   const ajv=new Ajv2020({strict:true});
   const schema=name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
   const versions=JSON.parse(readFileSync('tests/fixtures/p2-a.json','utf8')).slice(0,11);
@@ -42,8 +42,9 @@ test('P2-B all twenty project versions migrate together, validate and reload ide
     {project:JSON.parse(readFileSync('docs/ejemplo-p2-2.json'))},
     {project:JSON.parse(readFileSync('docs/ejemplo-p2-3.json'))},
     {project:JSON.parse(readFileSync('docs/ejemplo-p2-4.json'))},
+    {project:JSON.parse(readFileSync('docs/ejemplo-p2-5a.json'))},
     {project:JSON.parse(gallery.fixings)});
-  const entries=Array.from({length:20},(_,index)=>{
+  const entries=Array.from({length:21},(_,index)=>{
     const v=index+1, name=(['rail','rail','assembly'][index]??'project')+'-v'+v;
     ajv.addSchema(schema(name),name+'.schema.json');
     assert.equal(versions[index].project.schema,v);
@@ -56,11 +57,11 @@ test('P2-B all twenty project versions migrate together, validate and reload ide
   assert(validate(JSON.parse(text)),JSON.stringify(validate.errors));
   assert.deepEqual(parseLibrary(text),parseLibrary(JSON.stringify(raw)));
   for(const [i,e] of parseLibrary(text).entries()) {
-    assert.equal(e.project.schema,20);
+    assert.equal(e.project.schema,21);
     assert.deepEqual(parseDesign(JSON.stringify(e.project)),parseDesign(JSON.stringify(entries[i].project)));
   }
   const future=JSON.parse(text);
-  future.entries.at(-1).project.schema=21;
+  future.entries.at(-1).project.schema=22;
   assert(!validate(future));
   assert.throws(()=>parseLibrary(JSON.stringify(future)));
   assert.equal(serializeLibrary(parseLibrary(text)),text);

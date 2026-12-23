@@ -1,3 +1,4 @@
+import { panelMinimum } from './panel.js';
 import { maxBlocks, pattern, usesPattern, identify } from './fixing-catalog.js';
 import { isFace } from './face-catalog.js';
 import { coreHalf } from './lugs.js';
@@ -84,7 +85,7 @@ export function offer(design,part,block,spec=surface(design[part])) {
   if (block.kind==='axial') {
     if (!spec.minimal) return disabled('axialBase');
     if (blocks.some(b=>b.kind==='axial')) return disabled('axialLimit');
-    const span = block.count*(2*footprint(block).rim+minFeature)+minFeature;
+    const span = block.grid ? panelMinimum(footprint(block).rim,block.count) : block.count*(2*footprint(block).rim+minFeature)+minFeature;
     if (less(spec.length,span)) return dimension('length',span);
   }
   const issue = dimensions(block)[0];
@@ -95,6 +96,7 @@ export function offer(design,part,block,spec=surface(design[part])) {
   const next = {...draft,blocks:[...blocks,fresh]};
   const {candidate,error} = regenerateDesignBlock({...design,[part]:next},part,fresh.id);
   if (candidate) return {state:'ready',candidate};
+  if (error==='noSpace' && block.grid) return disabled('panelSpace');
   if (error==='noSpace' && !usesPattern(block)) return {state:'manual',candidate:next,code:'manualOffer'};
   return disabled(error==='noSpace'?'patternReserved':error);
 }

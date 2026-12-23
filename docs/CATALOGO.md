@@ -2,7 +2,7 @@
 
 El [editor de P2.1b](ETAPA-P2-1b.md) agrupa esta selección en Tornillería y Paso de cinta. Los [alojamientos de cara](FIJACIONES-DE-CARA.md) forman una familia independiente.
 
-La [fijación central](ETAPA-P2-1c.md) se limita a la base mínima plana. Aprovecha los pasantes M3 y M4 y la holgura de cabeza cilíndrica de esta tabla. El asiento se refiere al fondo de ranura o a la cresta. El patrón AMPS y la métrica M5 se mantienen fuera del bloque central.
+La [fijación central](ETAPA-P2-1c.md) se limita a la base mínima plana. Aprovecha los pasantes M3 y M4 y la holgura de cabeza cilíndrica de esta tabla. El asiento se refiere al fondo de ranura o a la cresta. El patrón AMPS y la métrica M5 se mantienen fuera del bloque central. [P2.5b](ETAPA-P2-5b.md) añade al mismo bloque la distribución para panel con 2–8 puntos y separaciones múltiplos de 20 mm.
 
 ## Primer recorrido
 
@@ -58,7 +58,7 @@ El generador protege el canal completo frente a otros bloques y evita que una br
 
 ## Superficies, conflictos y acabado
 
-En el Raíl se usa la cara superior de las alas de la base ampliada y se protege la banda central de ±10,6045 mm. En la Mordaza, la zona útil empieza fuera de ±10,9045 mm. Para el cierre se reserva en X la semianchura máxima del alojamiento hexagonal, 7,2/√3 mm a cada lado. Son reservas conservadoras para todo el espesor. La búsqueda automática es acotada y puede quedar una solución manual aunque falle la búsqueda. Nunca se amplía una pieza para forzar una distribución.
+En el Raíl se usa la cara superior de las alas de la base ampliada y se protege la banda central de ±10,6045 mm. En la Mordaza, la zona útil empieza fuera de ±10,9045 mm. Para cada tornillo convencional se reserva en X la semianchura máxima del alojamiento hexagonal, 7,2/√3 mm para M4 y 5,7/√3 mm para M3 a cada lado. Los rebajes superiores pueden cruzar la reserva si mantienen 1 mm de fondo sobre el alojamiento. La búsqueda automática es acotada y puede quedar una solución manual aunque falle la búsqueda. Nunca se amplía una pieza para forzar una distribución.
 
 Las reservas se comprueban antes de generar la malla. Al regenerar un bloque montado se consideran también los centros admisibles del Raíl, las piezas independientes y los accesos del cierre. Ante un fallo o cancelación se mantiene el original. Una corrección manual preserva el resto de centros. Un error geométrico en cualquier pestaña bloquea los STL, STEP y ZIP. Los conflictos que tengan una representación numérica válida se pueden guardar y volver a abrir.
 
@@ -74,6 +74,6 @@ Las reservas se comprueban antes de generar la malla. Al regenerar un bloque mon
 - [Escuadra lateral](ETAPA-P2-2.md) en A de la bipartida continua. Pared XZ de 14–120 × 14–80 mm, espesor de 2–10 mm. Un punto M4 opcional en coordenadas X y Z locales con ajuste de pasantes. La referencia de poste requiere apoyo circular de Ø12,7 mm y acceso interior de Ø8 mm.
 - [Gancho abierto](ETAPA-P2-3.md) sobre A de la bipartida continua. Entrada superior, cable paralelo a X de Ø2–8 mm, longitud de 8–40 mm, holgura de 0,3 mm por lado. Se conserva la posición al desactivarlo. La escuadra usa la misma cara.
 - [Tapa rígida](ETAPA-P2-4.md) opcional vinculada al gancho. Tiene cuerpo y archivos propios, apoyos a dos alturas y extracción vertical de 15 mm. No queda enclavada.
-- El [esquema vigente v20](../public/project-v20.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
+- El [esquema vigente v21](../public/project-v21.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
 
 Los [resultados y las instrucciones de prueba](ETAPA-5.md) separan la verificación digital de las comprobaciones físicas pendientes.

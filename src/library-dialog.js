@@ -66,7 +66,7 @@ export function libraryDialog({t,download,open,current,onShow}) {
     const label = t(supportType(project))+(rail?.base==='lugs'?' · '+t('lugs'):'')+(hasFaces(project)?' · '+t('faceOptions'):'')+
       (tube?.enabled?' · '+t('tubeEnabled'):'')+(tube?.band?' · '+t('tubeBand'):'')+
       (tripart?.active?' · '+t('tripartite'):'')+(zones?.enabled?' · '+t('segmented'):'')+
-      (clamp?.bolt?' · '+t('smallBolt'):control?' · '+t(nameOf(control)):'')+(auxiliaries?' · '+t('aux'):'');
+      (clamp?.bolt?' · '+t('smallBolt'):control?' · '+t(nameOf(control)):'')+(clamp?.secondBolt?' · '+t('secondBolt'):'')+(auxiliaries?' · '+t('aux'):'');
     card.dataset.id = id;
     info.append(node('p',label+' · v'+project.schema,'eyebrow'),node('h3',title));
     if (tags.length) {

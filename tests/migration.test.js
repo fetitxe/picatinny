@@ -17,7 +17,7 @@ import { createBlock,kinds } from '../src/fixing-catalog.js';
 const wasm = await init();
 wasm.setup();
 const fixture = ['p2-a','p2-1a'].flatMap(name=>JSON.parse(readFileSync('tests/fixtures/'+name+'.json')));
-const validate = new Ajv2020({strict:true}).compile(JSON.parse(readFileSync('public/project-v20.schema.json')));
+const validate = new Ajv2020({strict:true}).compile(JSON.parse(readFileSync('public/project-v21.schema.json')));
 const sample = id=>structuredClone(fixture.find(f=>f.id===id).project);
 const load = record=>parseDesign(JSON.stringify(record));
 const save = design=>JSON.parse(serializeDesign(design));
@@ -33,14 +33,14 @@ for (const {id,project,hash,errors} of fixture) test('P2-B · migrate '+id+' and
   const bytes = serializeDesign(original);
   const file = JSON.parse(bytes);
   assert(validate(file),JSON.stringify(validate.errors));
-  assert.equal(file.schema,20);
+  assert.equal(file.schema,21);
   assert.equal(bytes.match(/"schema":/g).length,1);
   assert(!('definition' in file || 'support' in file || 'faces' in file));
   const result = parseDesign(bytes);
   assert.deepEqual(result,original);
   assert.equal(serializeDesign(result),bytes);
   assert.equal(serializeDesign(duplicateDesign(result)),bytes);
-  assert.equal(save(restoreDefaults(result)).schema,20);
+  assert.equal(save(restoreDefaults(result)).schema,21);
   assert.deepEqual(resolveDesign(result).errors.map(e=>e.code),errors);
   if (hash) assert.equal(exported(result),hash);
   else {
@@ -84,7 +84,7 @@ test('P2-B · finish, correction and the two rail-only entry points are independ
     assert.deepEqual(await readDesign(new Blob([bytes.padEnd(size)])),mixed);
   await assert.rejects(readDesign(new Blob([bytes.padEnd(byteLimit+1)])),/tooLarge/);
   await assert.rejects(readDesign(new Blob([new Uint8Array([0xff])])),/invalidFile/);
-  assert.equal(save(newDesign()).schema,20);
+  assert.equal(save(newDesign()).schema,21);
 });
 
 test('P2-B · order, automatic anchors, manual identities, removals and dormant data',()=>{
@@ -113,7 +113,7 @@ test('P2-B · order, automatic anchors, manual identities, removals and dormant 
 test('P2-B · check headers, nested shapes, hidden fields and references before conversion',()=>{
   for (const {project} of fixture.slice(0,11)) {
     for (const patch of [{reference:'unknown'},{unit:'in'},{catalog:'invalid'},{rules:'other'},
-      {product:'other'},{unknown:true},{schema:21}]) assert.throws(()=>load({...project,...patch}));
+      {product:'other'},{unknown:true},{schema:22}]) assert.throws(()=>load({...project,...patch}));
   }
   for (const mutate of [f=>f.definition.definition.schema=12,f=>f.definition.reference='unknown',
     f=>f.definition.definition.definition.definition.support.unit='in',f=>delete f.definition.zones,
@@ -128,12 +128,12 @@ test('P2-B · check headers, nested shapes, hidden fields and references before 
   const v4 = sample('mixed');
   delete v4.rail.adjustment;
   assert.throws(()=>load(v4),/invalidFile/);
-  const v20 = save(load(sample('v11')));
+  const v21 = save(load(sample('v11')));
   for (const change of [f=>delete f.rail.finish,f=>delete f.clamp.adjustment,
     f=>f.rail.finish='unknown',f=>f.clamp.finish=false,f=>f.definition=sample('v1'),
     f=>f.rail.base='lugs',f=>f.clamp.tube=f.rail.tube,f=>f.auxiliaries[1]=f.auxiliaries[0],
-    f=>f.schema=21,f=>f.rules='controls-1',f=>f.catalog='unknown']) {
-    const corrupt = structuredClone(v20);
+    f=>f.schema=22,f=>f.rules='controls-1',f=>f.catalog='unknown']) {
+    const corrupt = structuredClone(v21);
     change(corrupt);
     assert.throws(()=>load(corrupt));
   }
@@ -148,14 +148,14 @@ test('P2-B · whole library conversion, duplicate and late failure leave source 
   assert.deepEqual(parseLibrary(serializeLibrary(current)),current);
   for (const [i,{project,...info}] of current.entries()) {
     assert.deepEqual({...info,project}, {...entries[i],project:save(load(entries[i].project))});
-    assert.equal(project.schema,20);
+    assert.equal(project.schema,21);
   }
   const more = putEntry(entries,{title:'Copia',tags:'Cámara',project:entries[0].project});
-  assert.equal(more.at(-1).project.schema,20);
+  assert.equal(more.at(-1).project.schema,21);
   more.at(-1).project.rail.value='987';
   assert.deepEqual(more[0],current[0]);
   const bad = structuredClone(entries);
-  bad.at(-1).project.schema=21;
+  bad.at(-1).project.schema=22;
   assert.throws(()=>parseLibrary(library(bad)),e=>e.entry===entries.length && e.message==='version');
   assert.equal(library(entries),raw);
 });

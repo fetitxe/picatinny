@@ -110,6 +110,24 @@ def inspect(path, ref):
     require(euler == ref["euler"], ("Euler", euler, ref["euler"]))
     match_axes(cylinders, ref["cylinders"])
     match_axes(cones, [[x, y, z-r] for x, y, r, z in ref["cones"]])
+    if ref.get("raised"):
+        raised = ref["raised"]
+        x, side = raised["at"], raised["side"]
+        small = raised["metric"] == "M3"
+        seat, bore, head, nut = (13.2, 1.7, 2.95, 2.85) if small else (12.7, 2.25, 3.7, 3.6)
+        hits = IntCurvesFace_ShapeIntersector()
+        hits.Load(solid, 1e-7)
+        if side:
+            hits.Perform(gp_Lin(gp_Pnt(x+2.55, 0, 6.5), gp_Dir(0, 1, 0)), -100, 100)
+            require(hits.IsDone(), "upper seat")
+            close([max(side*hits.WParameter(i+1) for i in range(hits.NbPnt()))], [seat])
+        probes = [(12, bore), (14, head if side < 0 else nut)] if side else [(0, bore)]
+        for y, r in probes:
+            hits.Perform(gp_Lin(gp_Pnt(x, side*y, 0), gp_Dir(0, 0, 1)), -100, 200)
+            require(hits.IsDone(), "upper bore")
+            levels = [hits.WParameter(i+1) for i in range(hits.NbPnt())]
+            for z in (6.5-r, 6.5+r):
+                close([min(levels, key=lambda a: abs(a-z))], [z])
     if ref.get("small"):
         x, side = ref["small"]["at"], ref["small"]["side"]
         hits = IntCurvesFace_ShapeIntersector()

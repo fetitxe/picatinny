@@ -119,12 +119,12 @@ test('P2-D face loss, shared bracket, alternative closures, preservation and iso
   assert.equal(regenerateHook(design({length:'40',x:'12'})),undefined);
 });
 
-test('P2-D strict v20 migration and library with disabled or conflicting hooks',()=>{
+test('P2-D strict v21 migration and library with disabled or conflicting hooks',()=>{
   const old=JSON.parse(readFileSync('docs/ejemplo-p2-2.json'));
   assert.equal(old.schema,17);
   const previous=read(old);
   assert.equal(previous.clamp.hook,undefined);
-  assert.equal(file(previous).schema,20);
+  assert.equal(file(previous).schema,21);
   const current=file(design({x:'2'}));
   assert.throws(()=>read({...current,schema:17,rules:'project-6'}));
   const items=[old,current,file(design({x:'-22'})),file(design({enabled:false}))].map((project,i)=>

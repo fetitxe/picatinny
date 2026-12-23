@@ -1,5 +1,12 @@
 export const zoneLabels = {
   es:{
+    secondBolt:'Segundo tornillo elevado',secondZones:'El segundo tornillo requiere sujeción segmentada. Actívala o quita el segundo tornillo.',
+    secondControl:'Usa dos tornillos convencionales de la misma métrica. Para usar pomo o leva quita el segundo tornillo.',
+    secondHeight:'Aumenta la altura de la Mordaza a {min} mm como mínimo para dejar 1 mm sobre los alojamientos.',
+    secondGuide:'En la Mordaza segmentada puedes añadir un segundo tornillo convencional de la misma métrica. Se sitúa en la zona más alejada del localizador. En empate se elige la de menor X. Solo el primero ocupa una ranura.',
+    secondPosition:'Segundo {metric} en X{n} · X local = {x} mm, Z = {z} mm. Solo cierre transversal.',
+    secondOrder:'Dos tornillos {metric} × 30 y dos tuercas. Coloca primero el inferior y luego el elevado. Llave recta por A y tuercas reemplazables por B. Retira en orden inverso.',
+
     zoneLayout:'Sujeción longitudinal',continuous:'Continua',segmented:'Segmentada',
     zoneCount:'Zonas',zoneSpan:'Largo por zona',zoneReset:'Regenerar zonas',zoneClear:'Quitar ajustes de zonas',
     zoneInfo:'De 10 a 120 mm por zona. Deja 1 mm o más entre zonas y en cada extremo. Edita X desde el centro del cuerpo.',
@@ -7,8 +14,8 @@ export const zoneLabels = {
     zoneSaved:'Se conservan los centros para volver a la segmentada.',
     zoneDatum:'el plano de apoyos o huecos',
     zoneVirtual:'Centro del cuerpo en X = 0 mm · {metric} en X = {x} mm',
-    zoneMap:'Las franjas claras indican los huecos inferiores. La banda transversal gris reserva el cierre.',
-    zoneDrawing:'Vista lateral esquemática de los apoyos. El círculo identifica el único cierre.',
+    zoneMap:'Las franjas claras indican los huecos inferiores. Las bandas grises reservan los cierres.',
+    zoneDrawing:'Vista lateral esquemática de los apoyos. El círculo inferior identifica el localizador.',
     zoneSpace:'El reparto necesita al menos {min} mm de cuerpo. Revisa longitud, cantidad o largo por zona.',
     zoneOverlap:'Deja al menos 1 mm de hueco respecto a las demás zonas.',
     zoneMismatch:'Hay {min} centros personalizados para {max} zonas. Recupera la cantidad anterior o regenera las zonas.',
@@ -24,6 +31,13 @@ export const zoneLabels = {
     zoneFile:'El JSON conserva los centros al elegir Continua. Regenerar zonas sustituye el reparto completo sin mover las fijaciones.',
   },
   en:{
+    secondBolt:'Second raised screw',secondZones:'The second screw requires segmented grip. Enable it or remove the second screw.',
+    secondControl:'Use two conventional screws of the same size. Remove the second screw to use a knob or cam.',
+    secondHeight:'Increase Clamp height to at least {min} mm to keep 1 mm above the pockets.',
+    secondGuide:'On a segmented Clamp you can add a second conventional screw of the same size. It uses the pad farthest from the locator. Ties go to the lower X. Only the first screw occupies a slot.',
+    secondPosition:'Second {metric} at X{n} · Local X = {x} mm, Z = {z} mm. Transverse closure only.',
+    secondOrder:'Two {metric} × 30 screws and two nuts. Fit the lower screw first, then the upper one. Straight key from A and replaceable nuts from B. Remove in reverse order.',
+
     zoneLayout:'Longitudinal grip',continuous:'Continuous',segmented:'Segmented',
     zoneCount:'Zones',zoneSpan:'Zone length',zoneReset:'Regenerate zones',zoneClear:'Remove zone settings',
     zoneInfo:'Use 10 to 120 mm per zone. Leave at least 1 mm between zones and at each end. Edit X from the body center.',
@@ -31,8 +45,8 @@ export const zoneLabels = {
     zoneSaved:'The centers are saved for the segmented layout.',
     zoneDatum:'pad or gap plane',
     zoneVirtual:'Body center at X = 0 mm · {metric} at X = {x} mm',
-    zoneMap:'Light bands show gaps underneath. The transverse gray band reserves the closure.',
-    zoneDrawing:'Schematic side view of the pads. The circle marks the single closure.',
+    zoneMap:'Light bands show gaps underneath. Gray bands reserve closure space.',
+    zoneDrawing:'Schematic side view of the pads. The lower circle marks the locator.',
     zoneSpace:'This layout needs a body at least {min} mm long. Check body length, count or zone length.',
     zoneOverlap:'Leave a gap of at least 1 mm to every other zone.',
     zoneMismatch:'There are {min} custom centers for {max} zones. Restore the previous count or regenerate the zones.',

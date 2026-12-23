@@ -89,6 +89,11 @@ export function controlHalf(spec,index,x,analytic=false) {
     volume -= spec.zones.free*area;
     volume += surface.corners.length*bevel**2/2*(zoneRules.relief-spec.bottom);
   }
+  if (spec.raised) {
+    // Entire upper bore lies above the stepped lip on both architectures.
+    const area=analytic?disk(c.bore/2):above+below.area;
+    volume-=area*(seat-side*inner)+pocket*(span-seat);
+  }
   const w = side<0 && spec.wall;
   if (w) {
     const area = !w.hole ? 0 : analytic ? disk(w.hole.radius) : integrals(circle(w.hole.radius,0)).area;
@@ -104,12 +109,13 @@ export function controlHalf(spec,index,x,analytic=false) {
 }
 
 export function controlCenter(spec,x,analytic=false) {
-  const {above,cap}=toolsFor(spec.closure);
+  const {above,below,cap}=toolsFor(spec.closure);
   const {foot,neck,ledge} = shoulder;
   const gross = 2*spec.length*(foot*ledge+neck*(spec.top-ledge));
   const gaps = (spec.zones?.free??0)*2*foot*zoneRules.relief;
+  const upper = spec.raised ? 2*neck*(analytic?disk(spec.closure.bore/2):above+below.area) : 0;
   return {min:[x-spec.length/2,-foot,0],max:[x+spec.length/2,foot,spec.top],
-    volume:gross-2*foot*(analytic?cap:above)-loss(halfSurface(spec,0),analytic?disk:undefined)-gaps};
+    volume:gross-upper-2*foot*(analytic?cap:above)-loss(halfSurface(spec,0),analytic?disk:undefined)-gaps};
 }
 
 export function controlStop(x,analytic=false) {
@@ -180,6 +186,9 @@ function clampParts(wasm,spec,x,rail,charge) {
     const through = alongY(bore,-end,end);
     const {drive} = spec;
     const seats = [drive?null:alongY(pockets[0],-end,-c.seat),alongY(pockets[1],drive?.seat??c.seat,end)];
+    const upper=spec.raised;
+    const atUpper=(path,a,b)=>alongY(path.map(([u,z])=>[u+upper.x-spec.zones.locator.x,z+upper.z-c.z]),a,b);
+    const second=upper && atUpper(bore,-end,end);
     const entries = bodiesFor(spec);
     const bodies = clampSections(spec).map((section,i)=>{
       const {side} = entries[i];
@@ -192,6 +201,11 @@ function clampParts(wasm,spec,x,rail,charge) {
         if (hole) tools.push(alongY(circle(hole.radius,hole.z).map(([u,z])=>[u+hole.x,z]),y-1,inner+1));
       }
       if (side && (side>0 || !drive)) tools.unshift(seats[side<0?0:1]);
+      if (upper) {
+        tools.push(second);
+        if (side<0) tools.push(atUpper(pockets[0],-end,-c.seat));
+        if (side>0) tools.push(atUpper(pockets[1],c.seat,end));
+      }
       body=own(Manifold.difference([body,through,...tools,...gaps]));
       // Finish the carrier before fusing the overhang. Bevel tools extend past its edge.
       if (side<0 && spec.hook) {
@@ -204,7 +218,7 @@ function clampParts(wasm,spec,x,rail,charge) {
       const {id,side} = entries[i];
       for (let j=0;j<i;j++) separate(body,bodies[j]);
       const expected = side ? controlHalf(spec,side<0?0:1,x) : controlCenter(spec,x);
-      return verifySolid(body,id,expected,Math.abs(side)+channels(halfSurface(spec,side))+(side<0 && spec.wall?.hole?1:0),charge);
+      return verifySolid(body,id,expected,Math.abs(side)+Number(!!upper)+channels(halfSurface(spec,side))+(side<0 && spec.wall?.hole?1:0),charge);
     });
     // Nominal hardware envelopes and direct outside insertion paths. Keep them
     // out of the part inventory and the STL files.
@@ -251,8 +265,16 @@ function clampParts(wasm,spec,x,rail,charge) {
     const shaft = alongY(circle(c.diameter/2,c.z),sweep?-reach:-c.seat,c.length-c.seat);
     const headPath = alongY(circle(c.head/2,c.z),-reach,-c.seat);
     const nutPath = alongY(hexagon(c.nutFlats,c.z),c.seat,reach);
+    const paths=[shaft,headPath,nutPath];
+    if (upper) {
+      const extra=[atUpper(circle(c.diameter/2,c.z),-reach,c.length-c.seat),
+        atUpper(circle(c.head/2,c.z),-reach,-c.seat),atUpper(hexagon(c.nutFlats,c.z),c.seat,reach)];
+      for (const a of extra) for (const b of paths) separate(a,b);
+      if (rail) for (const a of [second,...extra]) separate(rail,a);
+      paths.push(...extra);
+    }
     for (const body of bodies) {
-      for (const hardware of [shaft,headPath,nutPath]) separate(body,hardware);
+      for (const hardware of paths) separate(body,hardware);
       if (rail) separate(body,rail);
     }
     if (rail) for (const envelope of [through,headPath,nutPath,...(sweep?[shaft]:[])]) separate(rail,envelope);
@@ -337,6 +359,7 @@ export function generateDesign(wasm,design) {
     const rail = generateRail(wasm,design.rail,solid=>{
       const axes = auxiliaries.map(p=>({x:p.x,pin:c}));
       if (mount) axes.push({x:mount.slot??mount.x,pin:clamp.closure});
+      if (mount && clamp.raised) axes.push({x:mount.x+clamp.raised.x,pin:{...clamp.closure,z:clamp.raised.z}});
       for (const p of spec.cuts) if (p.kind==='axial') checkAxial(wasm,p,solid,axes,spec);
       if (spec.tube) bridge = tubePart(wasm,spec,solid,charge);
       if (clamp) halves = clampParts(wasm,clamp,mount.x,solid,charge);

@@ -1,5 +1,8 @@
 export const fixingLabels = {
   es: {
+    panel20:'Panel · paso de 20 mm',panelSpace:'No hay un reparto centrado disponible. Revisa las reservas, la cantidad y el asiento.',
+    panelAlignment:'Los centros deben estar separados por múltiplos de 20 mm. Corrige X o regenera el bloque.',
+    panelHint:'De 2 a 8 puntos en el eje. Se priorizan los extremos y se reparten los intermedios en múltiplos de 20 mm. Comprueba el panel y sus herrajes por separado.',
     axial:'Fijación central',axialDatum:'Asiento · avanzado',floor:'Desde el fondo',crest:'Desde la cresta',
     axialTouches:'abertura en',axialBlocks:'bloquea {metric} en',axialClamp:'Mordaza · admisibles',axialStops:'Topes disponibles',
     axialBase:'La fijación central requiere una base mínima plana. Recupera esa base o retira el bloque.',
@@ -10,7 +13,7 @@ export const fixingLabels = {
     axialStop:'La cabeza central impide pasar el M4 del tope. Usa el fondo de ranura o mueve la fijación.',
     axialCenters:'X desde el centro del cuerpo en mm, también entre ranuras. Y permanece en 0. Al editar se fijan todos los centros.',
     axialHint:'Fija primero el Raíl. Retira Mordaza y topes para acceder desde arriba. Profundidad medida desde la cresta. El guion indica que no hay posiciones.',
-    axialGuide:'En base mínima plana, elige Fijación central. Un tornillo M3 o M4 se acerca al centro y dos se separan al máximo. Cada alojamiento cilíndrico puede abrir una o varias ranuras. La cabeza queda por debajo del fondo salvo que elijas la cresta. Revisa las posiciones de paso del cierre antes de añadir el bloque. Usa una herramienta recta que quepa en el diámetro de la cabeza y comprueba el montaje real.',
+    axialGuide:'En base mínima plana, elige Fijación central. Un tornillo M3 o M4 se acerca al centro y dos se separan al máximo. Para un panel elige el paso de 20 mm en Distribución y de 2 a 8 puntos. Cada alojamiento cilíndrico puede abrir una o varias ranuras. La cabeza queda por debajo del fondo salvo que elijas la cresta. Revisa las posiciones de paso del cierre antes de añadir el bloque. Usa una herramienta recta que quepa en el diámetro de la cabeza y comprueba el montaje real.',
     amps:'AMPS', holes:'Pasantes', ties:'Bridas', sample:'Probar AMPS y bridas en una base de 50 mm',
     fixHint:'Elige Fijación central en la base mínima plana o fija en los laterales de la base ampliada o las orejetas.',
     mapHint:'Planta de la base · X hacia la derecha y +Y arriba. Franja del perfil reservada salvo para la fijación central. Los trazos discontinuos indican reservas.',
@@ -39,6 +42,9 @@ export const fixingLabels = {
     exampleFix:'Descargar ejemplo de AMPS y bridas',
   },
   en: {
+    panel20:'Panel · 20 mm pitch',panelSpace:'No centered layout is available. Check clearances, count and seat.',
+    panelAlignment:'Centers must be spaced in multiples of 20 mm. Correct X or regenerate the group.',
+    panelHint:'2 to 8 points on the centerline. The outermost available sites come first, with inner sites spaced in multiples of 20 mm. Check the actual panel and hardware separately.',
     axial:'Center fastening',axialDatum:'Seat · advanced',floor:'From groove floor',crest:'From crest',
     axialTouches:'opens into',axialBlocks:'blocks {metric} at',axialClamp:'Clamp · available',axialStops:'Available stops',
     axialBase:'Center fastenings require a flat minimal base. Restore this base or remove the group.',
@@ -49,7 +55,7 @@ export const fixingLabels = {
     axialStop:'The installed head blocks the stop bolt. Use the groove floor or move the fastening.',
     axialCenters:'X in mm from the body center, including between slots. Y stays at 0. Editing locks all centers.',
     axialHint:'Attach the Rail first. Remove the Clamp and stops for access from above. Depth is measured from the crest. A dash means no positions.',
-    axialGuide:'For a flat minimal base, choose Center fastening. One M3 or M4 screw goes near the center and two are spaced as far apart as possible. Each counterbore can open into several slots. The head sits below the groove floor unless you select the crest. Check closure positions before adding the group. Use a straight driver within the head diameter and check the actual assembly.',
+    axialGuide:'For a flat minimal base, choose Center fastening. One M3 or M4 screw goes near the center and two are spaced as far apart as possible. For a panel choose the 20 mm pitch layout and 2 to 8 points. Each counterbore can open into several slots. The head sits below the groove floor unless you select the crest. Check closure positions before adding the group. Use a straight driver within the head diameter and check the actual assembly.',
     amps:'AMPS', holes:'Through holes', ties:'Cable ties', sample:'Try AMPS and cable ties on a 50 mm base',
     fixHint:'Choose Center fastening on the flat minimal base or use the sides of the extended base or lugs.',
     mapHint:'Base plan · X to the right and +Y up. The profile strip is reserved except for center fastenings. Dashed lines mark reservations.',

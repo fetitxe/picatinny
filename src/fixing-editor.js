@@ -56,7 +56,8 @@ function drawMap(spec,errors,t,el,titleOf) {
   shape('rect',{x:X(-length/2),y:Y(protectedY),width:length*scale,height:2*protectedY*scale},'strip');
   if (spec.zones) for (const [a,b] of spec.zones.gaps)
     shape('rect',{x:X(a),y:Y(base.max),width:(b-a)*scale,height:base.width*scale},'zone-gap');
-  if (spec.onClamp) shape('rect',{x:X((spec.zones?.locator.x??0)-spec.closureBand),y:Y(base.max),width:2*spec.closureBand*scale,height:base.width*scale},'strip');
+  if (spec.onClamp) for (const center of [spec.zones?.locator.x??0,spec.raised?.x])
+    if (center!=null) shape('rect',{x:X(center-spec.closureBand),y:Y(base.max),width:2*spec.closureBand*scale,height:base.width*scale},'strip');
   if (spec.tube) {
     const {x,r,span,band} = spec.tube;
     shape('rect',{x:X(-length/2),y:Y(r),width:length*scale,height:2*r*scale},'control-tube');
@@ -193,8 +194,11 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     if (!isBand(kind) && !isFace(kind)) select(settings,key+'-metric',t('metric'),
       axial?['M3','M4']:Object.keys(screws),metric=>general({metric}));
     if (!usesPattern(block)) select(settings,key+'-count',t('quantity'),
-      Array.from({length:axial?2:maxCount},(_,i)=>i+1),count=>general({count}));
+      Array.from({length:block.grid?maxCount-1:axial?2:maxCount},(_,i)=>i+(block.grid?2:1)),count=>general({count}));
     if (axial) {
+      select(settings,key+'-grid',t('fixLayout'),['byCountPattern','panel20'],
+        v=>general({grid:v==='panel20'?20:null}),true);
+      if (block.grid) node('p',root,t('panelHint'),'hint');
       select(settings,key+'-datum',t('axialDatum'),['floor','crest'],datum=>general({datum}),true);
       const report = node('p',root,'','axial-report');
       report.id = key+'-report';
@@ -255,7 +259,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       const next = appendItem(current(),key);
       change(next);
       el(key+'-'+next.blocks.find(b=>b.id===key).items.at(-1).id+'-x').focus();
-    }).disabled = items.length>=maxItems || (axial && active(block).length>=2);
+    }).disabled = items.length>=maxItems || (axial && active(block).length>=(block.grid?maxCount:2));
     const failure = node('p',root,'','fix-failure');
     failure.id = prefix+key+'-failure';
     failure.setAttribute('role','status');
@@ -290,7 +294,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     finish.textContent = t(draft.base==='lugs'?'lugFinish':modern?'finishHint':'legacyHint');
     input.removeAttribute('aria-invalid');
     if (document.activeElement!==input) input.value = displayed(draft.adjustment??'0');
-    const key = JSON.stringify([document.documentElement.lang,modern,blocks.map(b=>[b.id,b.kind,b.pattern,b.preset,b.items.map(i=>[i.id,i.removed])])]);
+    const key = JSON.stringify([document.documentElement.lang,modern,blocks.map(b=>[b.id,b.kind,b.pattern,b.grid,b.preset,b.items.map(i=>[i.id,i.removed])])]);
     if (key!==signature) {
       const focused = document.activeElement;
       const keep = el('groups').contains(focused) && focused.matches('input,select');
@@ -309,7 +313,10 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     for (const b of blocks) {
       const k = b.id, kind = b.kind;
       showPoints(k);
-      if (kind==='axial') el(k+'-report').textContent = describeAxial(t,project());
+      if (kind==='axial') {
+        el(k+'-grid').value=b.grid?'panel20':'byCountPattern';
+        el(k+'-report').textContent=describeAxial(t,project());
+      }
       el(k+'-mode').textContent = t(b.mode)+' · '+active(b).length+'/'+requested(b);
       el(k+'-manual').hidden = b.mode==='auto' || (!rotates(kind)&&!usesPattern(b));
       if (isFace(kind)) {

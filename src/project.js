@@ -1,3 +1,4 @@
+import { aligned } from './panel.js';
 import validate from './generated/validate1.js';
 import validateBlocks from './generated/validate2.js';
 import validateAssembly from './generated/validate3.js';
@@ -9,7 +10,8 @@ import validateV16 from './generated/validate16.js';
 import validateV17 from './generated/validate17.js';
 import validateV18 from './generated/validate18.js';
 import validateV19 from './generated/validate19.js';
-import validateProject from './generated/validate20.js';
+import validateV20 from './generated/validate20.js';
+import validateProject from './generated/validate21.js';
 import validateV4 from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
@@ -30,7 +32,7 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
-const current = { ...header,schema:20,rules:'project-9',catalog:'civil-9' };
+const current = { ...header,schema:21,rules:'project-10',catalog:'civil-9' };
 const readers = new Map([
   [13,['project-2',validateV13]],
   [14,['project-3',validateV14]],
@@ -39,6 +41,7 @@ const readers = new Map([
   [17,['project-6',validateV17]],
   [18,['project-7',validateV18]],
   [19,['project-8',validateV19]],
+  [20,['project-9',validateV20]],
   [current.schema,[current.rules,validateProject]],
 ]);
 const flat = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
@@ -69,6 +72,7 @@ function consistent(blocks,historical=true) {
     if (!rotates(b.kind) && b.items.some(i=>i.angle!==0)) return false;
     if (b.mode==='manual') return b.items.length>0;
     if (b.items.length===0) return true;
+    if (b.grid && !aligned(b.items)) return false;
     if (b.items.length!==requested(b)) return false;
     return b.items.every((item,index)=>{
       if (item.id!=='p'+(index+1) || item.removed) return false;
@@ -253,7 +257,7 @@ function validProject(file,validateSchema=validateProject) {
 }
 
 function component(part,draft) {
-  const {blocks,adjustment,finish,lugs,tube,zones,tripart,control,bolt,bracket,hook,...body} = draft;
+  const {blocks,adjustment,finish,lugs,tube,zones,tripart,control,bolt,secondBolt,bracket,hook,...body} = draft;
   const data = part==='rail' ? normalize(body) : normalizeClamp(body);
   if (!data) return null;
   data.finish = Object.hasOwn(draft,'finish') ? finish : hasFinish(draft)?'auto':'plain';
@@ -266,6 +270,7 @@ function component(part,draft) {
   if (Object.hasOwn(draft,'tripart')) data.tripart = tripart;
   if (Object.hasOwn(draft,'control')) data.control = control;
   if (Object.hasOwn(draft,'bolt')) data.bolt = bolt;
+  if (Object.hasOwn(draft,'secondBolt')) data.secondBolt = secondBolt;
   if (Object.hasOwn(draft,'bracket')) {
     const {length,height,thickness,point} = bracket;
     data.bracket = {...bracket,length:decimal(length),height:decimal(height),thickness:decimal(thickness),

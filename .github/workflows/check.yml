@@ -38,6 +38,8 @@ jobs:
       - run: npm run verify:lid
       - run: npm run verify:metric-models
       - run: npm run verify:metric
+      - run: npm run verify:dual-models
+      - run: npm run verify:dual
       - run: npm run verify:library
       - run: npm run verify:auxiliary
       - run: npm run verify:lugs

@@ -14,12 +14,15 @@ function draw(spec,t,fmt) {
   const gap = Math.min(...z.gaps.slice(1,-1).map(([a,b])=>b-a));
   detail.textContent = t('zoneDetails').replace('{metric}',spec.closure.metric).replace('{n}',z.locator.id+1)
     .replace('{x}',fmt(z.locator.x)).replace('{gap}',fmt(gap));
+  if (spec.raised) detail.textContent+=' '+t('secondPosition').replace('{metric}',spec.closure.metric)
+    .replace('{n}',spec.raised.id+1).replace('{x}',fmt(spec.raised.x)).replace('{z}',fmt(spec.raised.z));
   svg.setAttribute('aria-label',t('zoneDrawing')+' '+detail.textContent);
   svg.innerHTML = '<path fill="#899b72" d="M12 9h296v18H12Z"/>'+
     z.pads.map(p=>'<rect x="'+X(p.lo)+'" y="26" width="'+z.span*scale+'" height="19" fill="'+
       (p===z.locator?'#446c81':'#65794e')+'"/><text x="'+X(p.x)+'" y="62">'+(p.id+1)+'</text>').join('')+
     '<path d="M160 4V48" stroke="#384332" stroke-dasharray="3 3"/>'+
-    '<circle cx="'+X(z.locator.x)+'" cy="31" r="4" fill="white" stroke="#304758" stroke-width="1.5"/>';
+    '<circle cx="'+X(z.locator.x)+'" cy="31" r="4" fill="white" stroke="#304758" stroke-width="1.5"/>'+
+    (spec.raised?'<circle cx="'+X(spec.raised.x)+'" cy="19" r="4" fill="#304758" stroke="white"/>':'');
 }
 
 export function zoneEditor({current,update,t,fmt,displayed,measure}) {

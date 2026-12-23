@@ -18,7 +18,9 @@ export function describeAxial(t,design) {
   const report = axialReport(design);
   if (!report?.openings.length) return t('checkInputs');
   const {count,openings,mounts,stops} = report;
+  const block=design.rail.blocks.find(b=>b.kind==='axial');
   const lines = [t('count')+' · '+count+'  (−X → +X)'];
+  if (block?.grid) lines.push(t('panel20')+' · X (mm) '+block.items.filter(i=>!i.removed).map(i=>i.x).join(' / '));
   for (const p of openings) lines.push(p.id.toUpperCase()+' · '+t('axialTouches')+' '+numbers(p.touched)+
     ' · '+t('axialBlocks').replace('{metric}',design.clamp?.bolt??'M4')+' '+numbers(p.blocked));
   if (mounts) lines.push(t('axialClamp')+' ('+mounts.length+') · '+numbers(mounts));
@@ -55,6 +57,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
   const layout = select('new-pattern','fixLayout');
   const angle = select('new-angle','angle');
   const count = select('new-count','quantity');
+  const grid = select('new-grid','fixLayout');
   const datum = select('new-datum','axialDatum');
   const sizes = ['span','gap','travel'].map(key=>{
     const label = node('label',fields);
@@ -97,11 +100,14 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
       options(choice,!prefix && family.value==='fastener'?[...list,'axial']:list);
       const axial = choice.value==='axial';
       options(metric,axial?['M3','M4']:Object.keys(screws),'M4');
+      options(grid,['byCountPattern','panel20']);
+      grid.parentElement.hidden=!axial;
       options(datum,['floor','crest']);
       datum.parentElement.hidden = !axial;
       options(layout,['byCountPattern','amps']);
       options(angle,['0','90']);
-      options(count,Array.from({length:axial?2:maxCount},(_,i)=>String(i+1)));
+      const panel=axial && grid.value==='panel20';
+      options(count,Array.from({length:panel?maxCount-1:axial?2:maxCount},(_,i)=>String(i+(panel?2:1))));
       for (const {caption,title} of controls) caption.textContent = t(title);
       if (family.value==='passage') choice.previousSibling.textContent = t('preset');
       previous = [language,...controls.map(c=>c.input.value)].join('/');
@@ -114,7 +120,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
     angle.parentElement.hidden = !rotates(kind)&&!pattern;
     count.parentElement.hidden = pattern;
     if (option!==kind) {
-      count.value = String(createBlock(kind).count);
+      count.value = kind==='axial' && grid.value==='panel20'?'2':String(createBlock(kind).count);
       for (const {key,input} of sizes) input.value = displayed(b[key]??'');
       option = kind;
     }
@@ -126,6 +132,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
       b[key] = input.value;
     }
     if (!pattern) b.count = Number(count.value);
+    if (b.datum && grid.value==='panel20') b.grid=20;
     if (b.datum) b.datum = datum.value;
     if (b.metric) b.metric = metric.value;
     if ('angle' in b) b.angle = Number(angle.value);

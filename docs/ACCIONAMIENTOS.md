@@ -1,6 +1,6 @@
 # Accionamientos de la Mordaza · referencias y límites
 
-El [cierre M3 de P2.5a](ETAPA-P2-5a.md) es una alternativa de tornillo convencional. Los dos mandos descritos aquí siguen requiriendo M4.
+El [cierre M3 de P2.5a](ETAPA-P2-5a.md) es una alternativa de tornillo convencional. Los dos mandos descritos aquí siguen requiriendo M4. El [segundo tornillo elevado](ETAPA-P2-5b.md) se limita al cierre convencional de la Mordaza segmentada. La selección de un mando conserva la petición en conflicto.
 
 P1.10 incorpora dos opciones para soportes civiles de fotografía y observación. En ambas, el **cierre transversal** depende del mando elegido y de su tornillo. La **localización longitudinal** sigue dependiendo de un único vástago M4 en una ranura. La división transversal y la distribución de apoyos se eligen por separado.
 

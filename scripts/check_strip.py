@@ -21,7 +21,7 @@ def near(actual, expected, tolerance=.0001):
 def check(path):
     data = json.loads(path.with_suffix(".json").read_text())
     rail = data["rail"]
-    require(data["schema"] == 20 and rail["lugs"]["expanded"], "version")
+    require(data["schema"] == 21 and rail["lugs"]["expanded"], "version")
     cuts = [(b["kind"], b.get("metric"), float(p["x"]), float(p["y"]))
             for b in rail.get("blocks", []) for p in b["items"]]
     holes = sum({"magnet": 0, "nuts": 2}.get(k, 1) for k, metric, x, y in cuts)
