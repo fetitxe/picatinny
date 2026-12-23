@@ -21,7 +21,7 @@ for (const includeFaces of [false,true]) {
   const full = withStop(withStop(design,'left',true),'right',true);
   const text = serializeDesign(full);
   const data = JSON.parse(text);
-  assert.equal(data.schema,18);
+  assert.equal(data.schema,19);
   assert.deepEqual(parseDesign(text),full);
   const formatted = Buffer.byteLength(JSON.stringify(data,null,2)+'\n');
   const bytes = Buffer.byteLength(text);

@@ -6,7 +6,7 @@
   <meta name="description" content="Configura soportes modulares para fotografía y observación. Inspecciona el Raíl y la Mordaza en 3D y descarga STL, STEP, ZIP y proyectos JSON en tu navegador.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171c19">
-  <title>Picatinny · Alpha Tactical</title>
+  <title>Picatinny · fetitxe</title>
   <link rel="stylesheet" href="./src/palette.css">
   <link rel="stylesheet" href="./src/style.css">
   <link rel="stylesheet" href="./src/editor.css">
@@ -19,7 +19,6 @@
 <body>
   <header>
     <div class="wrap brandbar">
-      <img src="/brand/alpha-tactical.svg" width="184" height="66" alt="Alpha Tactical">
       <div class="product"><strong>PICATINNY</strong><span data-text="tool"></span></div>
       <label class="locale"><span data-text="language"></span>
         <select id="lang"><option value="es">Español</option><option value="en">English</option></select>
@@ -230,7 +229,9 @@
               <div class="pair" id="hookFields"></div>
               <div class="heading"><span id="hookMode"></span><button type="button" id="hookReset" data-text="hookReset"></button></div>
               <p class="hint" id="hookOpening"></p>
+              <label><input id="hookCover" type="checkbox"><span data-text="lidOption"></span></label>
               <p class="hint" data-text="hookGuide"></p>
+              <p class="hint" id="lidInfo" data-text="lidInfo" hidden></p>
             </div>
             <p class="hint" role="status" id="hookNotice"></p>
           </fieldset>
@@ -301,6 +302,7 @@
               <label id="cableBar"><span data-text="hookDown"></span>
                 <input type="range" min="0" max="100" step="1" value="0" id="cableTravel">
                 <span data-text="hookUp"></span>
+                <output id="lidPosition" for="cableTravel" hidden></output>
               </label>
             </div>
             <div id="postPreview" hidden>
@@ -393,12 +395,13 @@
         <h3 data-text="tubeBand"></h3><p data-text="tubeFit"></p><p data-text="tubeFile"></p>
         <h3 data-text="clamp"></h3><p data-text="clampGuide"></p>
         <h3 data-text="tripartite"></h3><p data-text="tripartGuide"></p><p data-text="tripartFile"></p>
-        <h3 data-text="hookTitle"></h3><p data-text="hookGuide"></p><p data-text="hookLimits"></p>
+        <h3 data-text="hookTitle"></h3><p data-text="hookGuide"></p><p data-text="hookLimits"></p><p data-text="lidInfo"></p>
         <h3 data-text="wallTitle"></h3><p data-text="wallGuide"></p><p data-text="wallLimits"></p>
         <h3 data-text="zoneLayout"></h3><p data-text="zoneGuide"></p><p data-text="zoneFile"></p>
         <h3 data-text="control"></h3><p data-text="controlGuide"></p><p data-text="sweepGuide"></p>
         <p data-text="closureGuide"></p>
         <p data-text="weaverGuide"></p>
+        <p data-text="referenceNotice"></p>
         <h3 data-text="slidingStop"></h3><p data-text="stopInstructions"></p>
         <p data-text="stopGuide"></p>
         <h3 data-text="parts"></h3><p data-text="partsGuide"></p>
@@ -416,8 +419,6 @@
         <p data-text="machineReceiver"></p>
         <h3 data-text="advanced"></h3><p data-text="adjustHint"></p>
         <p data-text="finishHint"></p>
-        <a href="https://rammount.com/products/RAM-B-347U" target="_blank" rel="noopener noreferrer">RAM Mounts · RAM-B-347U</a>
-        <a href="https://www.hellermanntyton.es/productos/bridas-de-dentado-interno/t50r/111-05013" target="_blank" rel="noopener noreferrer">HellermannTyton · T50R</a>
         <h3 data-text="files"></h3><p data-text="fileGuide"></p>
         <p data-text="projectGuide"></p>
         <p data-text="auxFileGuide"></p>
@@ -428,7 +429,7 @@
         <a href="./example-faces.json" data-text="facesCard" download></a>
         <a href="./example-lugs.json" data-text="lugsCard" download></a>
         <a href="./example-project.json" data-text="exampleProject" download></a>
-        <a href="./project-v18.schema.json" data-text="schemaProject" download></a>
+        <a href="./project-v19.schema.json" data-text="schemaProject" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>
         <a href="./example-assembly.json" data-text="exampleSet" download></a>
@@ -464,7 +465,7 @@
     <p class="scope" data-text="scope"></p>
   </main>
   <footer class="wrap">
-    <span>Picatinny <span id="release"></span> · Alpha Tactical</span>
+    <span>Picatinny <span id="release"></span> · fetitxe</span>
     <a target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/fetitxe" data-text="support"></a>
   </footer>
   <dialog id="libraryDialog" aria-labelledby="libraryHeading">

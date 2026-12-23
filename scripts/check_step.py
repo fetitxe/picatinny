@@ -110,6 +110,21 @@ def inspect(path, ref):
     require(euler == ref["euler"], ("Euler", euler, ref["euler"]))
     match_axes(cylinders, ref["cylinders"])
     match_axes(cones, [[x, y, z-r] for x, y, r, z in ref["cones"]])
+    if ref.get("lid"):
+        h = ref["lid"]
+        y, z = h["y"], h["roof"]
+        a, b = y-h["diameter"]-3.6, y+3
+        hits = IntCurvesFace_ShapeIntersector()
+        hits.Load(solid, 1e-7)
+        for pos in [h["lo"]+.1, h["x"], h["hi"]-.1]:
+            for station, bottom in [(a-1, 4), (a+1, 8), (h["cable"]["y"], 11.3), (b-1, 10), (b+1, 6)]:
+                hits.Perform(gp_Lin(gp_Pnt(h["origin"]+pos, station, 0), gp_Dir(0, 0, 1)), -100, 200)
+                require(hits.IsDone(), "lid section")
+                close(sorted(hits.WParameter(i+1) for i in range(hits.NbPnt())), [z+bottom, z+14.3])
+        for station, ranges in [(7, [a-2.3, a-.3, b+.3, b+2.3]), (11, [a-2.3, a+3, y, b+2.3])]:
+            hits.Perform(gp_Lin(gp_Pnt(h["origin"]+h["x"], 0, z+station), gp_Dir(0, 1, 0)), -100, 100)
+            require(hits.IsDone(), "lid skirts")
+            close(sorted(hits.WParameter(i+1) for i in range(hits.NbPnt())), ranges)
     if ref.get("hook"):
         h = ref["hook"]
         hits = IntCurvesFace_ShapeIntersector()
@@ -199,6 +214,8 @@ def contacts(parts):
         gap = distance.Value()
         if a == "rail" and b.startswith(("clamp", "stop")):
             require(gap <= .3001, (a, b, gap))
+        if b == "hook_lid" and a == "clamp_a":
+            require(gap < .0001, ("lid seat", gap))
         pairs.append([a, b, gap])
     return pairs
 

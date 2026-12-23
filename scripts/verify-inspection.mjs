@@ -1,3 +1,4 @@
+import { legacySTL } from './legacy-stl.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir,readFile,writeFile } from 'node:fs/promises';
@@ -53,7 +54,7 @@ try {
       const event = page.waitForEvent('download');
       await click(id);
       const file = await event, data = await readFile(await file.path());
-      files[file.suggestedFilename()] = createHash('sha256').update(data).digest('hex');
+      files[file.suggestedFilename()] = createHash('sha256').update(id==='download'?legacySTL(data):data).digest('hex');
     }
     assert.equal(Object.keys(files).length,6);
     assert.equal(files['picatinny_assembly_mm.zip'],'c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665');

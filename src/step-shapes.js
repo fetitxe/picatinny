@@ -1,3 +1,4 @@
+import { lidSection,lidTarget } from './lid.js';
 import { hookSection } from './hook.js';
 import { endTools } from './ends.js';
 import { closure,clampSections } from './assembly.js';
@@ -27,6 +28,7 @@ export function stepTarget({spec,clamp},{id,owner,origin:[x],side,role}) {
     return {min:[x-b.length/2,-t.span,b.bottom],max:[x+b.length/2,t.span,b.top],
       volume:(b.base.width*b.base.thickness-circularSegment(t))*b.length-loss(b,disk)};
   }
+  if (role==='lid') return lidTarget(clamp.hook,x);
   if (owner==='clamp') return side?controlHalf(clamp,side<0?0:1,x,true):controlCenter(clamp,x,true);
   if (role==='stop') return controlStop(x,true);
   throw new Error('unsupported');
@@ -116,6 +118,7 @@ export function construct(ops,{spec,clamp},entry) {
     const blank = ops.box([start,-t.span,b.bottom],[b.length,b.base.width,b.base.thickness]);
     return ops.cut(blank,[seat(ops,t,start,b.length),...fastenings(ops,b,b.top)]);
   }
+  if (role==='lid') return alongX(ops,lidSection(clamp.hook),x+clamp.hook.lo,clamp.hook.length);
   if (owner==='clamp') return clampBody(ops,clamp,entry);
   if (role==='stop') {
     const body = alongX(ops,stopSection(),x-stop.length/2,stop.length);

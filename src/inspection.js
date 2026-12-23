@@ -8,6 +8,7 @@ export function shiftY(entry,view) {
 }
 
 export function shiftZ(entry,view) {
+  if (view.mode==='exploded' && entry?.role==='lid') return view.distance;
   return view.mode==='exploded' && entry?.role==='bridge' ? -view.distance : 0;
 }
 

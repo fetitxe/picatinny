@@ -1,3 +1,4 @@
+import { legacySTL } from '../scripts/legacy-stl.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -187,7 +188,7 @@ test('P2-B · replay P1 gallery, all 60 diagnostics, generated volumes and seven
     const d = parseDesign(readFileSync('public/example-'+name+'.json','utf8'));
     assert.deepEqual(resolveDesign(d).inventory.parts.map(p=>p.id),ids);
     const bytes = exportFile(d,generateDesign(wasm,d)).data;
-    assert.equal(createHash('sha256').update(new Uint8Array(bytes)).digest('hex'),hash);
+    assert.equal(createHash('sha256').update(legacySTL(bytes)).digest('hex'),hash);
   }
   const bases = {minimal:base,lugs,expanded:wide,tube:{...base,tube},wings:{...wide,tube}};
   for (const [name,rail] of Object.entries(bases)) for (const k of [...kinds,...faceKinds]) {

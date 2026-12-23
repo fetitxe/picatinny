@@ -15,6 +15,7 @@ export function hookEditor({current,update,t,displayed,measure,fmt}) {
     field.oninput=()=>edit({[key]:field.value},110);
     field.onblur=()=>{field.value=displayed(field.value);};
   }
+  el('hookCover').onchange=e=>edit({lid:e.target.checked});
   el('hookEnabled').onchange=e=>{
     const b=row();
     if (!e.target.checked && [b.length,b.diameter,b.x??'0'].some(v=>ticks(v)===null)) {
@@ -38,6 +39,8 @@ export function hookEditor({current,update,t,displayed,measure,fmt}) {
     el('hookSettings').hidden=!b?.enabled;
     el('hookNotice').textContent=b && !b.enabled ? t('hookSaved') : '';
     if (!b?.enabled) return;
+    el('hookCover').checked=!!b.lid;
+    el('lidInfo').hidden=!b.lid;
     el('hookMode').textContent=t(b.x===null?'auto':'manual');
     el('hookReset').hidden=b.x===null;
     const h=spec?.hook;

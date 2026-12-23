@@ -1,3 +1,4 @@
+import { resolveLid } from './lid.js';
 import { ticks,toMM,minFeature,SCALE } from './reference.js';
 
 // Basler 2200000620 specifies the cable diameter only. All other
@@ -30,7 +31,9 @@ export function resolveHook(draft,spec,errors=[]) {
   const floor=roof+gauge,lip=floor+depth,top=roof+back;
   const radius=diameter/2;
   const cable={radius,y:y-opening/2,lo:lo-extra,hi:hi+extra,z:floor+radius,start:top+radius+clearance};
-  return {x,lo,hi,length,diameter,opening,y,inner,outer,roof,floor,lip,top,cable};
+  const h={x,lo,hi,length,diameter,opening,y,inner,outer,roof,floor,lip,top,cable};
+  if (b.lid) h.lid=resolveLid(h);
+  return h;
 }
 
 // Single CCW section. Only [y,inner] touches the roof of A.
@@ -42,7 +45,7 @@ export function hookSection({y,inner,outer,roof,floor,lip,top}) {
 export function hookSupport(h,spec,bevel) {
   const margin=sign=>spec.corners.some(c=>c.side<0 && c.sign===sign)?bevel+minFeature:0;
   return h.lo>=-spec.length/2+margin(-1)-1e-9 && h.hi<=spec.length/2-margin(1)+1e-9 &&
-    !short(spec.seam-spec.halfGap-h.inner);
+    !short(spec.seam-spec.halfGap-(h.lid?.right??h.inner));
 }
 
 // Exact distance from the finite swept cylinder to an axis-aligned box.
@@ -59,7 +62,7 @@ export function cableClearance(c,box) {
 export function hookConflict(h,p,origin=0) {
   if (!h) return false;
   const x=p.x-origin;
-  const dx=Math.max(0,h.lo-x,x-h.hi),dy=Math.max(0,h.outer-p.y,p.y-h.inner);
+  const dx=Math.max(0,h.lo-x,x-h.hi),dy=Math.max(0,(h.lid?.left??h.outer)-p.y,p.y-(h.lid?.right??h.inner));
   if (short(p.head?Math.hypot(dx,dy)-p.head:Math.max(dx-p.dx,dy-p.dy))) return true;
   return short(cableClearance(h.cable,{x0:x-p.dx,x1:x+p.dx,y0:p.y-p.dy,y1:p.y+p.dy,
     z0:h.roof,z1:p.headHeight===undefined?Infinity:h.roof+p.headHeight}));

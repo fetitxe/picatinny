@@ -1,3 +1,4 @@
+import { legacySTL } from './legacy-stl.mjs';
 // P2.1b. Serve two immutable builds on one loopback origin. No Git operations,
 // edits to the builds, public network access, service worker or analytics.
 import assert from 'node:assert/strict';
@@ -126,14 +127,14 @@ try {
   await visit();
   for (const {json,hash} of old) {
     await load(json);
-    assert.equal(sha(await download('download')),hash);
+    assert.equal(sha(legacySTL(await download('download'))),hash);
   }
   report.legacy = Object.fromEntries(old.map(r=>[r.name,r.hash]));
   report.checks.push('same origin '+prior+' to P2, language retained, migrated projects and identical geometry');
   await load(candidate.get('example-complete.json').body);
   const latest = await download('save');
   const assembled = await download('download');
-  assert.equal(sha(assembled),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
+  assert.equal(sha(legacySTL(assembled)),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
   await click('library');
   await click('collectionTab');
   await click('addEntry');
@@ -146,7 +147,7 @@ try {
   const cad = await download('download');
   assert.equal(cad.readUInt32LE(0),0x04034b50);
   await writeFile(resolve(folder,'assembly_step.zip'),cad);
-  report.checks.push('seven-piece project v18, collection v1, STL and STEP');
+  report.checks.push('seven-piece project v19, collection v1, STL and STEP');
   site = previous;
   await visit();
   await load(old[3].json);
@@ -164,7 +165,7 @@ try {
     await click('closeLibrary');
     assert.deepEqual(JSON.parse(await download('save')),JSON.parse(old[3].json));
   }
-  report.checks.push('rollback to '+prior+' rejects v18 and collection, keeps v4');
+  report.checks.push('rollback to '+prior+' rejects v19 and collection, keeps v4');
   site = candidate;
   await visit();
   await load(latest);
@@ -180,7 +181,7 @@ try {
   assert(assembled.equals(await download('download')));
   assert(latest.equals(await download('save')));
   assert.deepEqual(report.errors,[]);
-  report.checks.push('P2 restored, clean session, local collection and v18 byte-identical');
+  report.checks.push('P2 restored, clean session, local collection and v19 byte-identical');
   await writeFile(resolve(folder,'verification.json'),JSON.stringify(report,null,2)+'\n');
   console.log(engine,report.browser,report.checks.length,'checks',previous.size,candidate.size,'files');
 } catch (error) {

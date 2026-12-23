@@ -1,3 +1,4 @@
+import { legacySTL } from './legacy-stl.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { paceDownload } from './download-pacing.mjs';
@@ -154,7 +155,7 @@ try {
     }
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('canvas')));
-  report.tests.push('four v18 editable examples, metadata validation, keyboard, one viewer, replacement guard');
+  report.tests.push('four v19 editable examples, metadata validation, keyboard, one viewer, replacement guard');
 
   await page.setInputFiles('#file',file(conflict));
   await page.locator('#fileNotice.good').waitFor();
@@ -197,7 +198,7 @@ try {
   const saved = await download('saveLibrary');
   const entries = parseLibrary(saved.toString());
   assert.equal(entries.length,6);
-  assert.deepEqual(entries.map(e=>e.project.schema),Array(6).fill(18));
+  assert.deepEqual(entries.map(e=>e.project.schema),Array(6).fill(19));
   assert.equal(new Set(entries.map(e=>e.id)).size,6);
   assert.deepEqual(entries[4].project,JSON.parse(conflict));
   assert.deepEqual(entries[5].project,entries[4].project);
@@ -238,7 +239,7 @@ try {
     await ready();
     assert.equal(await page.evaluate(()=>navigator.onLine),false);
     const project = JSON.parse(await download('save'));
-    assert.equal(project.schema,18);
+    assert.equal(project.schema,19);
     assert.equal(project.rail.value,'7');
     const stl = await download('download');
     assert(stl.length>84 && stl.length===84+50*stl.readUInt32LE(80));
@@ -258,7 +259,7 @@ try {
   await count(historical.length);
   const converted = await download('saveLibrary');
   assert.equal(converted.toString(),serializeLibrary(mixed.entries));
-  assert(JSON.parse(converted).entries.every(e=>e.project.schema===18 && !e.project.definition && !e.project.support));
+  assert(JSON.parse(converted).entries.every(e=>e.project.schema===19 && !e.project.definition && !e.project.support));
   await load(converted);
   assert(converted.equals(await download('saveLibrary')));
   const broken = structuredClone(mixed);
@@ -272,7 +273,7 @@ try {
     await page.context().setOffline(false);
     report.tests.push('offline editing, JSON, STL and collection migration after initial load');
   }
-  report.tests.push('20 historical projects, conflicts, v18 conversion, invalid nested header and atomic rejection');
+  report.tests.push('20 historical projects, conflicts, v19 conversion, invalid nested header and atomic rejection');
   await load(saved);
   await count(6);
   assert(saved.equals(await download('saveLibrary')));
@@ -286,7 +287,7 @@ try {
     [originals[0],'libraryFormat'],
   ];
   for (const [change,code] of [
-    [e=>e.project.schema=19,'version'],
+    [e=>e.project.schema=20,'version'],
     [e=>e.project.rail.blocks[1].items[0].x='bad','invalidFile'],
     [e=>e.id=entries[0].id,'duplicateID'],
     [e=>e.url='https://example.invalid/'+marker,'libraryEntry'],
@@ -348,7 +349,7 @@ try {
   assert.equal(await dirty(),false);
   await row(3,'openEntry');
   await ready();
-  assert.equal(sha(await download('download')),'c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665');
+  assert.equal(sha(legacySTL(await download('download'))),'c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665');
   report.tests.push('independent edits, explicit removal, collection replacement and unchanged ZIP');
 
   await click('library');

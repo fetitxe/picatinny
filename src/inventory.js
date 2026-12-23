@@ -48,6 +48,9 @@ export function projectInventory(design,mountX=0) {
   if (rail?.tube?.band) entries.push({id:'tube_bridge',owner:'rail',role:'bridge',side:0,
     label:'tubeBridge',header:'civil tube saddle',color:0x79a9a0,origin:[toMM(ticks(rail.tube.x)??0),0,0]});
   if (clamp) for (const body of bodiesFor(clamp)) entries.push({...body,origin:[mountX,0,0]});
+  if (clamp?.hook?.enabled && clamp.hook.lid)
+    entries.push({id:'hook_lid',owner:'clamp',role:'lid',side:-1,label:'hookLid',
+      header:'civil cable guide lid',color:0x79a9a0,origin:[mountX,0,0]});
   for (const {id,side,x} of requestedStops(design)) {
     entries.push({id,owner:'aux',role:'stop',side:side==='left'?-1:1,label:id,
       header:'civil stop '+side,color:side==='left'?0xe08e55:0xd77969,origin:[x,0,0]});

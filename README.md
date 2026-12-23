@@ -1,10 +1,10 @@
-# Picatinny · Alpha Tactical
+# Picatinny · Generador de soportes civiles
 
 Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. **Componentes auxiliares** permite añadir un tope deslizante por lado.
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión local · P2.3 · 0.25.0.** La Mordaza bipartida continua admite un gancho abierto para guiar un cable de cámara. El editor abre proyectos v1–v18 y guarda cada proyecto o ficha de biblioteca en [v18](public/project-v18.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-3.md).
+**Versión local · P2.4 · 0.26.0.** La Mordaza bipartida continua admite un gancho con tapa rígida opcional para guiar un cable de cámara. El editor abre proyectos v1–v19 y guarda cada proyecto o ficha de biblioteca en [v19](public/project-v19.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-4.md) y la [revisión de propiedad industrial e intelectual](docs/REVISION-PI.md).
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
@@ -12,7 +12,7 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
 
-La [sujeción segmentada](docs/ETAPA-P1-9.md) permite repartir de dos a seis zonas bajo un cuerpo superior continuo por pieza. Funciona con ambas divisiones transversales. La [Mordaza tripartida continua](docs/ETAPA-P1-8.md) añade un cuerpo central y dos laterales. La bipartida sigue siendo la opción inicial. El Raíl permite un [asiento cóncavo y una abrazadera desmontable para tubo](docs/ETAPA-P1-7.md). La cara inferior del Raíl y las caras superiores de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación ARRI para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
+La [sujeción segmentada](docs/ETAPA-P1-9.md) permite repartir de dos a seis zonas bajo un cuerpo superior continuo por pieza. Funciona con ambas divisiones transversales. La [Mordaza tripartida continua](docs/ETAPA-P1-8.md) añade un cuerpo central y dos laterales. La bipartida sigue siendo la opción inicial. El Raíl permite un [asiento cóncavo y una abrazadera desmontable para tubo](docs/ETAPA-P1-7.md). La cara inferior del Raíl y las caras superiores de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación radial para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](public/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
@@ -56,8 +56,8 @@ En el Raíl abre **Fijaciones**. En la Mordaza usa **Fijaciones del objeto**. Pu
 | Familia | Qué elegir |
 |---|---|
 | Tornillería | Elige métrica y variante. Los taladros laterales circulares admiten una cantidad o el patrón de cuatro puntos AMPS. Para oblongos ajusta el recorrido y la orientación. |
-| Paso de cinta | Brida T50R de 5,2 × 1,8 mm o correa de 13 × 2 mm como medidas iniciales del hueco. Cambiar el preajuste de un bloque existente conserva sus medidas y vuelve a comprobar los límites. |
-| Alojamientos de cara | Cinta adhesiva, imán de disco o preparación ARRI. Comprueba el fondo en la vista inferior del Raíl o superior de la Mordaza. |
+| Paso de cinta | Brida de 5,2 × 1,8 mm o correa de 13 × 2 mm como medidas iniciales del hueco. Cambiar el preajuste de un bloque existente conserva sus medidas y vuelve a comprobar los límites. |
+| Alojamientos de cara | Cinta adhesiva, imán de disco o preparación radial. Comprueba el fondo en la vista inferior del Raíl o superior de la Mordaza. |
 
 Si **Añadir bloque** está desactivado, lee el motivo. **Revisar medida** lleva al campo que debes ajustar. Si el editor ofrece **Añadir para editar**, el reparto automático no encontró una solución completa. Añade puntos a mano o cambia los parámetros. Un bloque incompatible ya creado permanece editable y se puede guardar en un borrador.
 
@@ -103,7 +103,7 @@ El tubo discontinuo del esquema y los herrajes son referencias de control. Elige
 
 1. En el Raíl inicial de seis ranuras elige **Alojamientos de cara → Cinta adhesiva** y pulsa **Añadir bloque**. Pulsa **Ver desde abajo** para inspeccionar el rebaje de 30 × 12,4 × 0,3 mm. El largo y la orientación se pueden cambiar.
 2. Elige **Imán de disco**. Al espesor inicial de 3 mm le falta fondo. Sube el espesor a 4,2 mm, pulsa **Añadir bloque** y comprueba los dos alojamientos de Ø10,3 × 3,2 mm. Las dimensiones de la base siempre las eliges tú.
-3. En otro proyecto, elige base ampliada de 26 mm de ancho, espesor de 17 mm y **Preparación ARRI ⅜″**. Pulsa **Ver desde abajo**. Se reserva una cara plana de Ø22 mm para ocho localizadores y un pretaladro central de Ø7,9375 × 16 mm. **El STL sale sin rosca**. Requiere mecanizado y verificación posterior.
+3. En otro proyecto, elige base ampliada de 26 mm de ancho, espesor de 17 mm y **Patrón radial ⅜″**. Pulsa **Ver desde abajo**. Se reserva una cara plana de Ø22 mm para ocho localizadores y un pretaladro central de Ø7,9375 × 16 mm. **El STL sale sin rosca**. Requiere mecanizado y verificación posterior.
 4. Para probarla por arriba, usa una Mordaza sola de 46 × 48 × 27 mm con división centrada. Añade la preparación, elige cantidad 2 y pulsa **Ver desde arriba**. Cada mitad tiene una preparación independiente y su propio STL.
 
 La planta mantiene +Y hacia arriba. Al mirar la pieza desde abajo en el visor, +Y apunta hacia abajo. Para editar, usa los centros locales del componente. Regenerar sustituye solo el reparto del bloque elegido. Consulta las [referencias, reservas y límites físicos](docs/FIJACIONES-DE-CARA.md).
@@ -144,11 +144,15 @@ Para la comprobación digital se cierra primero la Mordaza. El extremo M4 del [N
 
 Abre el [ejemplo de gancho y dos topes](docs/ejemplo-p2-3.json) o elige **Mordaza → Gancho abierto**. Usa la bipartida continua con cierre convencional y deja la escuadra desactivada. El gancho queda integrado en A, por el lado −Y. Elige el diámetro del cable de 2 a 8 mm y la longitud del gancho de 8 a 40 mm. El eje X parte del centro de la Mordaza. **Centrar gancho** recupera únicamente su posición automática.
 
-El cable [Basler 2200000620](https://docs.baslerweb.com/basler-cable-usb3-microb-sl-a-s) de Ø5,7 mm máximo da una abertura de 6,3 mm. Cierra la Mordaza, coloca el cable paralelo a X y bájalo desde arriba. Usa el deslizador del visor para comprobar el tramo local. Retíralo en orden inverso. La guía queda abierta. Para rodear el cable con una brida, usa los pasos de cinta. Comprueba el montaje real, el espacio de los conectores y el radio de curvatura fuera del tramo. El cable y su recorrido quedan fuera del STL y STEP.
+El cable [Basler 2200000620](https://docs.baslerweb.com/basler-cable-usb3-microb-sl-a-s) de Ø5,7 mm máximo da una abertura de 6,3 mm. Cierra la Mordaza, coloca el cable paralelo a X y bájalo desde arriba. Usa el deslizador del visor para comprobar el tramo local. Retíralo en orden inverso. De forma predeterminada la guía queda abierta. Para rodear el cable con una brida, usa los pasos de cinta. Comprueba el montaje real, el espacio de los conectores y el radio de curvatura fuera del tramo. El cable y su recorrido quedan fuera del STL y STEP.
+
+Para rodear el cable, activa **Añadir tapa rígida guiada** o abre el [ejemplo con tapa](docs/ejemplo-p2-4.json). Coloca la tapa después del cable. Para desmontar, sube la tapa 15 mm y retírala antes de sacar el cable. Reserva espacio sobre todo el puente. La tapa está apoyada y puede levantarse libremente. No tiene cierre ni garantiza retención.
+
+El deslizador levanta primero la tapa y después el cable. El STL y el STEP de la tapa conservan su posición de montaje, incluso con el visor a mitad de recorrido. Al desactivar el gancho se conserva la selección. Los conflictos activos bloquean el modelo y permiten guardar el borrador JSON si sus campos son válidos.
 
 ## Recorrer los ocho ejemplos
 
-En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v18. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
+En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v19. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
 
 | Proyecto | Qué probar |
 |---|---|
@@ -159,7 +163,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v18. La
 | [Mordaza con pomo](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
 | [Conjunto de siete piezas](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
 
-Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v18. La colección mantiene su esquema v1 y convierte todas las entradas a v18 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
+Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v19. La colección mantiene su esquema v1 y convierte todas las entradas a v19 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
 
 ## Usar la biblioteca
 
@@ -174,7 +178,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 En la compilación local, el selector junto al botón de descarga cambia el formato para el conjunto, los grupos y las piezas. **STL** es el valor inicial. **STEP** carga el motor CAD bajo petición, unos 23 MB en bruto. Puedes cancelar durante la carga o entre piezas. Si falla, selecciona STL o vuelve a intentar con una pieza. Una descarga de varias piezas genera un ZIP. Descomprímelo e importa los archivos en el mismo sistema de coordenadas, sin centrado individual. Los cortes de inspección, las separaciones visuales y los herrajes de referencia quedan fuera.
 
-**Guardar JSON** descarga siempre un proyecto v18, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** descarga siempre un proyecto v19, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -206,6 +210,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Exportación STEP de P1.11](docs/ETAPA-P1-11.md) · prueba P1-L, matriz de cobertura, límites y reproducción de los lectores externos.
 - [Accionamientos de P1.10](docs/ETAPA-P1-10.md) · prueba P1-K, trayectorias, reservas, JSON v11 y resultados de `npm run verify:controls`.
 - [Fijación central de P2.1c](docs/ETAPA-P2-1c.md) · alturas, posiciones disponibles y pruebas de acceso.
+- [Tapa rígida de P2.4](docs/ETAPA-P2-4.md) · asiento, acceso, archivo y verificaciones.
 - [Gancho abierto de P2.3](docs/ETAPA-P2-3.md) · abertura, recorrido del cable y pruebas de acceso.
 - [Escuadra lateral de P2.2](docs/ETAPA-P2-2.md) · instalación, acceso y comprobaciones de STL y STEP.
 - [Extremos independientes de P2.1e](docs/ETAPA-P2-1e.md) · perfiles, apoyos y recorrido de montaje.
@@ -217,7 +222,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 
 El codificador ZIP adapta el de Killflash y conserva el [aviso MIT de HEXA contributors](public/licenses/HEXA.txt). Funciona localmente sin importar archivos del otro proyecto.
 
-La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. STEP usa [replicad-opencascadejs 1.2.1](public/licenses/OCCT.txt) en un segundo worker, con el [texto de LGPL 2.1](public/licenses/OCCT-LGPL.txt). Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La firma gráfica y la paleta proceden de los maestros de Alpha Tactical.
+La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. STEP usa [replicad-opencascadejs 1.2.1](public/licenses/OCCT.txt) en un segundo worker, con el [texto de LGPL 2.1](public/licenses/OCCT-LGPL.txt). Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La cabecera local identifica al autor como fetitxe. El editor es independiente de los fabricantes citados como fuentes.
 
 Una comprobación geométrica identifica problemas del modelo. El ajuste físico depende también de las contrapartes, el proceso y los ejemplares medidos. Este proyecto excluye las aplicaciones sobre armas, el cálculo de resistencia y la certificación de piezas.
 

@@ -1,3 +1,4 @@
+import { legacySTL } from '../scripts/legacy-stl.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -40,6 +41,6 @@ test('P1-I unchanged two-piece assembly ZIP at centre, offsets and limits',async
   ]) {
     const design = {...newDesign(),clamp:{...defaultClamp(),adjustment:null,split}};
     const file = exportFile(design,generateDesign(wasm,design));
-    assert.equal(createHash('sha256').update(new Uint8Array(file.data)).digest('hex'),expected);
+    assert.equal(createHash('sha256').update(legacySTL(file.data)).digest('hex'),expected);
   }
 });

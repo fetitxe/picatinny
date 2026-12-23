@@ -1,3 +1,4 @@
+import { legacySTL } from './legacy-stl.mjs';
 // Read-only smoke test of the deployed app. No designs or synthetic metrics leave the browser.
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -65,18 +66,18 @@ try {
     await page.locator('#fileNotice.good').waitFor();
     await ready();
     const zip = await download('#download');
-    assert.equal(sha(zip),baseline);
+    assert.equal(sha(legacySTL(zip)),baseline);
     assert(!resources.some(r=>r.path.includes('replicad')));
     const latest = await download('a[download][href="./example-complete.json"]');
     assert.deepEqual(JSON.parse(latest),JSON.parse(await readFile('public/example-complete.json')));
-    await page.setInputFiles('#file',{name:'v18.json',mimeType:'application/json',buffer:latest});
+    await page.setInputFiles('#file',{name:'v19.json',mimeType:'application/json',buffer:latest});
     await page.locator('.part-row').nth(6).waitFor({state:'attached'});
     await ready();
     assert.equal(await page.locator('.part-row').count(),7);
     await page.click('#select-clamp_center');
     assert.equal(await page.getAttribute('#select-clamp_center','aria-pressed'),'true');
     const assembly = await download('#download');
-    assert.equal(sha(assembly),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
+    assert.equal(sha(legacySTL(assembly)),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
     await page.selectOption('#cadFormat','step');
     const cad = await download('#download');
     assert.equal(cad.readUInt32LE(cad.length-22),0x06054b50);

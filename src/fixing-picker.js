@@ -73,7 +73,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
     const value = input.value;
     input.replaceChildren();
     for (const k of list) {
-      const text = input===metric||input===count?k:input===angle?k+'°':t(k)+(k==='ties'?' · T50R':'');
+      const text = input===metric||input===count?k:input===angle?k+'°':t(k);
       node('option',input,text).value = k;
     }
     input.value = list.includes(value)?value:initial;

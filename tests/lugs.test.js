@@ -1,3 +1,4 @@
+import { legacySTL } from '../scripts/legacy-stl.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -22,7 +23,7 @@ const model = rail=>generateDesign(wasm,{rail});
 const res = rail=>resolveDesign({rail});
 const roundtrip = design=>parseDesign(serializeDesign(design));
 const codes = rail=>res(rail).errors.map(e=>e.code);
-const hash = d=>createHash('sha256').update(new Uint8Array(exportFile(d,generateDesign(wasm,d)).data)).digest('hex');
+const hash = d=>createHash('sha256').update(legacySTL(exportFile(d,generateDesign(wasm,d)).data)).digest('hex');
 const close = (x,y)=>assert(Math.abs(x-y)<.0001,x+' vs '+y);
 function reject(rail,code) {
   assert(codes(rail).includes(code),JSON.stringify(res(rail).errors));
@@ -198,12 +199,12 @@ test('P1-F AMPS, combined stops and clamp, thin material and rotated slots',()=>
   assert(resolveDesign(withStop({rail:band},'left',true)).errors.some(e=>e.code==='stopAccess'));
 });
 
-test('P1-F v18 round trip, earlier projects, optional stops and strict schema',()=>{
+test('P1-F v19 round trip, earlier projects, optional stops and strict schema',()=>{
   for (const text of Object.values(examples)) {
     const prior = parseDesign(text);
     const d = {...prior,rail:{...prior.rail,base:'lugs',lugs:defaultLugs()}};
     const stored = JSON.parse(serializeDesign(d));
-    assert.equal(stored.schema,18);
+    assert.equal(stored.schema,19);
     assert.equal(stored.rail.base,'lugs');
     assert.deepEqual(roundtrip(d),d);
   }
@@ -212,7 +213,7 @@ test('P1-F v18 round trip, earlier projects, optional stops and strict schema',(
   const [record] = parseLibrary(serializeLibrary([{id:'lugs',title:'Camera',tags:[],project:stored}]));
   assert(matchesEntry(record,'','aux') && matchesEntry(record,'','rail'));
   assert.equal(record.project.rail.lugs.positive.centers[0],'-14.3');
-  assert.equal(JSON.parse(serializeDesign(restoreDefaults(design))).schema,18);
+  assert.equal(JSON.parse(serializeDesign(restoreDefaults(design))).schema,19);
   for (const change of [f=>f.schema=7,f=>f.rules='unknown',f=>f.unit='in',f=>f.active=0,
     f=>f.hidden=0,f=>f.support=stored,f=>delete f.rail.lugs,f=>f.auxiliaries=[],
     f=>f.rail.lugs.negative.enabled=1,f=>f.rail.lugs.other=true,f=>f.rail.lugs.negative.span=12,

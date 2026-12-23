@@ -199,8 +199,8 @@ test('AC-12 automatic, manual, conflict, language and independent copies round-t
     assert.notEqual(d.blocks[0].items[0].x,'200');
   }
   assert.equal(restore(changeItem(mixed(),'ties','p1',{x:'3,25'})).blocks[1].items[0].x,'3.25');
-  assert.equal(JSON.parse(serialize(blank())).schema,18);
-  assert.equal(JSON.parse(serialize(mixed())).schema,18);
+  assert.equal(JSON.parse(serialize(blank())).schema,19);
+  assert.equal(JSON.parse(serialize(mixed())).schema,19);
 });
 
 test('AC-12 reject foreign IDs, revisions, incomplete catalog and forged automatic patterns',()=>{

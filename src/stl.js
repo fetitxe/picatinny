@@ -13,7 +13,7 @@ export function encodeSTL(mesh,entry=mesh.part==='plate'?plate:standardParts.fin
 export function writeSTL({positions,indices,part},entry,target) {
   const count = indices.length/3;
   if (entry.id!==part || stlSize(count)!==target.byteLength) throw new Error('archive');
-  target.set(new TextEncoder().encode('ALPHA TACTICAL / Picatinny / '+entry.header+' / mm'));
+  target.set(new TextEncoder().encode('Picatinny / '+entry.header+' / mm'));
   const view = new DataView(target.buffer,target.byteOffset,target.byteLength);
   view.setUint32(80, count, true);
   let at = 84;

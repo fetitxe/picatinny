@@ -1,3 +1,4 @@
+import { lidCases } from './lid-cases.mjs';
 import { hookCases } from './hook-cases.mjs';
 import { bracketCases } from './bracket-cases.mjs';
 import { bar,endCases } from './end-cases.mjs';
@@ -46,6 +47,7 @@ export function* axialCases() {
 }
 
 export function* cases() {
+  yield* lidCases();
   yield* hookCases();
   yield* bracketCases();
   yield* endCases();
@@ -135,7 +137,7 @@ export function references(design,meshes) {
       }
       if (spec.tube) cylinders.push([0,0,spec.tube.z,spec.tube.r]);
       cuts = id==='tube_bridge'?bridgeSpec(spec.tube).cuts:spec.cuts;
-    } else {
+    } else if (id!=='hook_lid') {
       const at = x+(owner==='clamp'?clamp.zones?.locator.x??0:0);
       cylinders.push([1,at,closure.z,closure.bore/2]);
       if (owner==='clamp') {
@@ -155,7 +157,7 @@ export function references(design,meshes) {
       if (p.kind==='counterbore' || p.kind==='axial') cylinders.push([2,u,p.y,p.rim]);
       if (p.kind==='countersink') cones.push([u,p.y,p.rim,target.max[2]-(id==='rail'?9.3218:0)]);
     }
-    return {id,...(hook?{hook:{...hook,origin:x}}:{}),...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
+    return {id,...(id==='hook_lid'?{lid:{...clamp.hook,origin:x}}:{}),...(hook?{hook:{...hook,origin:x}}:{}),...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
       axial:cuts.filter(p=>p.kind==='axial').map(p=>[p.x,p.radius,p.rim,p.seat]),
       ends:id==='rail'?[[-1,spec.left],[1,spec.right]].filter(([,e])=>e.smooth)
         .map(([sign,e])=>[sign,spec.length/2,e.length,e.rise]):[],

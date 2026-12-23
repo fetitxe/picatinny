@@ -1,3 +1,4 @@
+import { lidRules } from './lid.js';
 import { sweptSection } from './hook.js';
 import { post } from './bracket.js';
 import * as THREE from 'three';
@@ -20,8 +21,13 @@ export function cableGuide(h,x) {
   root.add(cable,sweep);
   const origin=new THREE.Vector3(x+h.x,c.y,c.z);
   const box=new THREE.Box3().setFromObject(root).translate(origin);
-  return {root,origin,box,kind:'cable',
-    turn(percent){cable.position.z=(c.start-c.z)*percent/100;},
+  return {root,origin,box,kind:'cable',lift:0,
+    turn(percent) {
+      this.lift=h.lid?lidRules.lift*Math.min(1,percent/50):0;
+      const progress=h.lid?Math.max(0,percent-50)/50:percent/100;
+      sweep.visible=!h.lid || percent>=50;
+      cable.position.z=(c.start-c.z)*progress;
+    },
     dispose(){for (const mesh of root.children) {mesh.geometry.dispose();mesh.material.dispose();}}
   };
 }

@@ -34,6 +34,8 @@ jobs:
       - run: npm run verify:bracket
       - run: npm run verify:hook-models
       - run: npm run verify:hook
+      - run: npm run verify:lid-models
+      - run: npm run verify:lid
       - run: npm run verify:library
       - run: npm run verify:auxiliary
       - run: npm run verify:lugs

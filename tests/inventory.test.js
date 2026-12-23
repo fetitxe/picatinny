@@ -1,3 +1,4 @@
+import { legacySTL } from '../scripts/legacy-stl.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -20,7 +21,7 @@ import { labels } from '../src/rail-strings.js';
 const wasm = await init();
 wasm.setup();
 const text = name=>readFileSync('public/example-'+name+'.json','utf8');
-const sha = data=>createHash('sha256').update(Buffer.from(data)).digest('hex');
+const sha = data=>createHash('sha256').update(legacySTL(data)).digest('hex');
 const baseline = [
   ['rail',1,'726241ea00ba33f123969bc34a1d7d0b4d681f1f815459c066a87c7111b36f1a'],
   ['fixings',2,'725a205d80c070fd9675de397be02a1718d106c67bcd0bf9ab3329125c4a5cb2'],
@@ -176,9 +177,9 @@ test('P1-A two conflicts and simulated future revision never lose project decisi
   const active = parseDesign(draft);
   assert.deepEqual(resolveDesign(active).errors.map(e=>e.code),['profileConflict','closureReserve']);
   assert.throws(()=>generateDesign(wasm,active),/dimensions/);
-  const future = {...JSON.parse(draft),schema:19,auxiliaries:[{kind:'sample'}]};
+  const future = {...JSON.parse(draft),schema:20,auxiliaries:[{kind:'sample'}]};
   assert.throws(()=>parseDesign(JSON.stringify(future)),/version/);
-  assert.throws(()=>parseDesign(JSON.stringify({...future,schema:18})),/invalidFile/);
+  assert.throws(()=>parseDesign(JSON.stringify({...future,schema:19})),/invalidFile/);
   for (const extra of [{auxiliaries:[]},{schema:5},{parts:[]},{inventory:{}}]) {
     const d = {...active,...extra};
     assert.throws(()=>resolveDesign(d),/archive/);

@@ -1,0 +1,794 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Picatinny · Proyecto civil · v19",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["product","schema","reference","rules","catalog","unit"],
+  "properties": {
+    "product": {
+      "const": "alpha-tactical.picatinny"
+    },
+    "schema": {
+      "const": 19
+    },
+    "reference": {
+      "const": "mil-std-1913-1995-cn1-1999"
+    },
+    "rules": {
+      "const": "project-8"
+    },
+    "catalog": {
+      "const": "civil-9"
+    },
+    "unit": {
+      "const": "mm"
+    },
+    "rail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["driver","value","left","leftLength","leftRise","right","rightLength","rightRise","base","thickness","width","independent","negative","positive","finish","adjustment"],
+      "properties": {
+        "driver": {
+          "enum": ["length","count"]
+        },
+        "value": {
+          "$ref": "#/$defs/mm"
+        },
+        "leftProfile": { "const": "smooth" },
+        "rightProfile": { "const": "smooth" },
+        "left": {
+          "$ref": "#/$defs/end"
+        },
+        "leftLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "leftRise": {
+          "$ref": "#/$defs/mm"
+        },
+        "right": {
+          "$ref": "#/$defs/end"
+        },
+        "rightLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "rightRise": {
+          "$ref": "#/$defs/mm"
+        },
+        "base": {
+          "enum": ["minimal","expanded","lugs"]
+        },
+        "thickness": {
+          "$ref": "#/$defs/mm"
+        },
+        "width": {
+          "$ref": "#/$defs/mm"
+        },
+        "independent": {
+          "type": "boolean"
+        },
+        "negative": {
+          "$ref": "#/$defs/mm"
+        },
+        "positive": {
+          "$ref": "#/$defs/mm"
+        },
+        "blocks": {
+          "$ref": "#/$defs/railBlocks"
+        },
+        "adjustment": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/mm"
+            }
+          ]
+        },
+        "finish": {
+          "enum": ["plain","auto"]
+        },
+        "lugs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["negative","positive"],
+          "properties": {
+            "expanded": { "const": true },
+            "negative": {
+              "$ref": "#/$defs/row"
+            },
+            "positive": {
+              "$ref": "#/$defs/row"
+            }
+          }
+        },
+        "tube": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled","diameter","chord","band","x"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "diameter": {
+              "$ref": "#/$defs/mm"
+            },
+            "chord": {
+              "$ref": "#/$defs/mm"
+            },
+            "band": {
+              "type": "boolean"
+            },
+            "x": {
+              "$ref": "#/$defs/mm"
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "driver": {
+            "const": "count"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^-?[0-9]{1,6}$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "base": {
+                "const": "lugs"
+              }
+            }
+          },
+          "then": {
+            "required": ["lugs"],
+            "properties": {
+              "lugs": {}
+            }
+          }
+        }
+      ]
+    },
+    "clamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clampLength","clampWidth","clampHeight","split","finish","adjustment"],
+      "properties": {
+        "clampLength": {
+          "$ref": "#/$defs/mm"
+        },
+        "clampWidth": {
+          "$ref": "#/$defs/mm"
+        },
+        "clampHeight": {
+          "$ref": "#/$defs/mm"
+        },
+        "split": {
+          "$ref": "#/$defs/mm"
+        },
+        "blocks": {
+          "$ref": "#/$defs/blocks"
+        },
+        "adjustment": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/mm"
+            }
+          ]
+        },
+        "finish": {
+          "enum": ["plain","auto"]
+        },
+        "tripart": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["active","pending"],
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "pending": {
+              "type": "array",
+              "maxItems": 192,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["block","id","side"],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/item/properties/id"
+                  },
+                  "side": {
+                    "enum": [
+                      -1,
+                      0,
+                      1
+                    ]
+                  },
+                  "block": {
+                    "$ref": "#/$defs/blockId"
+                  }
+                }
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "active": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "pending": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        },
+        "zones": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled","count","span","centers"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 6
+            },
+            "span": {
+              "$ref": "#/$defs/mm"
+            },
+            "centers": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 6,
+                  "items": {
+                    "$ref": "#/$defs/mm"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "bracket": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "length",
+            "height",
+            "thickness",
+            "through",
+            "point"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "length": {
+              "$ref": "#/$defs/mm"
+            },
+            "height": {
+              "$ref": "#/$defs/mm"
+            },
+            "thickness": {
+              "$ref": "#/$defs/mm"
+            },
+            "through": {
+              "type": "boolean"
+            },
+            "point": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "z"
+                  ],
+                  "properties": {
+                    "x": {
+                      "$ref": "#/$defs/mm"
+                    },
+                    "z": {
+                      "$ref": "#/$defs/mm"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "hook": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "length",
+            "diameter",
+            "x"
+          ],
+          "properties": {
+            "lid": { "type": "boolean" },
+            "enabled": {
+              "type": "boolean"
+            },
+            "length": {
+              "$ref": "#/$defs/mm"
+            },
+            "diameter": {
+              "$ref": "#/$defs/mm"
+            },
+            "x": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/mm"
+                }
+              ]
+            }
+          }
+        },
+        "control": {
+          "type": "string",
+          "enum": ["knob","cam"]
+        }
+      }
+    },
+    "auxiliaries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind","side"],
+        "properties": {
+          "kind": {
+            "const": "stop"
+          },
+          "side": {
+            "enum": ["left","right"]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "mm": {
+      "type": "string",
+      "pattern": "^-?[0-9]{1,6}(\\.[0-9]{1,4})?$"
+    },
+    "end": {
+      "enum": ["none","free","stop"]
+    },
+    "angle": {
+      "enum": [
+        0,
+        90
+      ]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","x","y","angle","removed"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(p[1-8]|u([1-9]|1[0-6]))$"
+        },
+        "x": {
+          "$ref": "#/$defs/mm"
+        },
+        "y": {
+          "$ref": "#/$defs/mm"
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        },
+        "removed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "axial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "mode",
+        "items",
+        "metric",
+        "count",
+        "datum"
+      ],
+      "properties": {
+        "id": {
+          "const": "axial"
+        },
+        "kind": {
+          "const": "axial"
+        },
+        "mode": {
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "x",
+              "y",
+              "angle",
+              "removed"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(p[1-8]|u([1-9]|1[0-6]))$"
+              },
+              "x": {
+                "$ref": "#/$defs/mm"
+              },
+              "y": {
+                "const": "0"
+              },
+              "angle": {
+                "const": 0
+              },
+              "removed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "metric": {
+          "enum": [
+            "M3",
+            "M4"
+          ]
+        },
+        "count": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "datum": {
+          "enum": [
+            "floor",
+            "crest"
+          ]
+        }
+      }
+    },
+    "railBlocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/holes"
+          },
+          {
+            "$ref": "#/$defs/band"
+          },
+          {
+            "$ref": "#/$defs/slots"
+          },
+          {
+            "$ref": "#/$defs/face"
+          },
+          {
+            "$ref": "#/$defs/axial"
+          }
+        ]
+      }
+    },
+    "holes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","kind","mode","items","metric","count"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/blockId"
+        },
+        "kind": {
+          "enum": ["holes","counterbore","countersink","nuts","inserts"]
+        },
+        "mode": {
+          "enum": ["auto","manual"]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "metric": {
+          "enum": ["M3","M4","M5"]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "pattern": {
+          "const": "amps"
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        }
+      },
+      "if": {
+        "required": ["pattern"],
+        "properties": {
+          "pattern": {}
+        }
+      },
+      "then": {
+        "required": ["angle"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "const": 4
+          },
+          "angle": {}
+        }
+      },
+      "else": {
+        "properties": {
+          "angle": false
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/holes"
+          },
+          {
+            "$ref": "#/$defs/band"
+          },
+          {
+            "$ref": "#/$defs/slots"
+          },
+          {
+            "$ref": "#/$defs/face"
+          }
+        ]
+      }
+    },
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","kind","mode","items","metric","count","travel","angle"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/blockId"
+        },
+        "kind": {
+          "const": "slots"
+        },
+        "mode": {
+          "enum": ["auto","manual"]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "metric": {
+          "enum": ["M3","M4","M5"]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "travel": {
+          "$ref": "#/$defs/mm"
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled","count","span","reach","centers"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "span": {
+          "$ref": "#/$defs/mm"
+        },
+        "reach": {
+          "$ref": "#/$defs/mm"
+        },
+        "centers": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/mm"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "face": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","kind","mode","count","items"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/blockId"
+        },
+        "kind": {
+          "enum": ["tape","magnet","pinlock"]
+        },
+        "mode": {
+          "enum": ["auto","manual"]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        },
+        "span": {
+          "$ref": "#/$defs/mm"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "tape"
+          }
+        }
+      },
+      "then": {
+        "required": ["span","angle"],
+        "properties": {
+          "span": {},
+          "angle": {}
+        }
+      },
+      "else": {
+        "properties": {
+          "span": false,
+          "angle": false
+        }
+      }
+    },
+    "blockId": {
+      "type": "string",
+      "pattern": "^(amps|holes|slots|countersink|counterbore|nuts|inserts|ties|straps|tape|magnet|pinlock)(-[1-9][0-9]?)?$"
+    },
+    "band": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","kind","mode","items","count","angle","span","gap","preset"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/blockId"
+        },
+        "kind": {
+          "const": "band"
+        },
+        "mode": {
+          "enum": ["auto","manual"]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "angle": {
+          "$ref": "#/$defs/angle"
+        },
+        "span": {
+          "$ref": "#/$defs/mm"
+        },
+        "gap": {
+          "$ref": "#/$defs/mm"
+        },
+        "preset": {
+          "enum": ["t50r","custom"]
+        }
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": ["rail"],
+      "properties": {
+        "rail": {}
+      }
+    },
+    {
+      "required": ["clamp"],
+      "properties": {
+        "clamp": {}
+      }
+    }
+  ],
+  "description": "Una definición por proyecto, en mm. Hasta 64 KiB UTF-8. Identificador único de bloque por componente y de punto por bloque. El lector comprueba referencias, patrones y anclajes."
+}

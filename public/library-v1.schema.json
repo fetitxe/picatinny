@@ -43,7 +43,8 @@
               {"$ref": "project-v15.schema.json"},
               {"$ref": "project-v16.schema.json"},
               {"$ref": "project-v17.schema.json"},
-              {"$ref": "project-v18.schema.json"}
+              {"$ref": "project-v18.schema.json"},
+              {"$ref": "project-v19.schema.json"}
             ]
           }
         }

@@ -166,7 +166,19 @@ function travel() {
   viewer?.travel(enabled,Number(range.value));
 }
 el('showControl').onchange = travel;
+function lidPosition() {
+  const hasLid=!!resolution.clamp?.hook?.lid, range=el('cableTravel'), out=el('lidPosition');
+  const percent=Number(range.value);
+  out.hidden=!hasLid;
+  range.setAttribute('aria-label',t(hasLid?'lidTravel':'hookTravel'));
+  if (!hasLid) return range.removeAttribute('aria-valuetext');
+  const label=percent<=50?t('lidHeight').replace('{h}',fmt(percent*.3)):
+    t('lidCable').replace('{n}',String(2*percent-100));
+  out.textContent=label;
+  range.setAttribute('aria-valuetext',label);
+}
 function moveCable() {
+  lidPosition();
   const enabled=el('showCable').checked;
   el('cableTravel').disabled=!enabled;
   viewer?.travel(enabled,Number(el('cableTravel').value));
@@ -215,7 +227,7 @@ function presentClamp() {
   presentControl(active);
   renderBracket();
   renderHook(resolution.clamp);
-  el('cableTravel').setAttribute('aria-label',t('hookTravel'));
+  lidPosition();
   for (const key of clampKeys) {
     const field = el(key);
     field.removeAttribute('aria-invalid');
@@ -475,7 +487,8 @@ function update(next, edited=true, delay=0) {
     if (!edited) editor.reset();
     else editor.clear();
   }
-  if (!edited || design.clamp?.control!==next.clamp?.control) {
+  if (!edited || design.clamp?.control!==next.clamp?.control ||
+      design.clamp?.hook?.lid!==next.clamp?.hook?.lid || design.clamp?.hook?.enabled!==next.clamp?.hook?.enabled) {
     el('controlTravel').value = 0;
     el('showControl').checked = el('showPost').checked = el('showCable').checked = true;
     el('cableTravel').value='0';

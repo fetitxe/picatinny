@@ -1,6 +1,6 @@
 {
   "name": "picatinny",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "description": "Alpha Tactical · Raíl y Mordaza paramétricos para soportes civiles",
   "type": "module",
@@ -22,6 +22,8 @@
     "verify:browser": "node scripts/verify-browser.mjs",
     "verify:inventory": "node --expose-gc scripts/verify-inventory.mjs",
     "verify:inspection": "node scripts/verify-inspection.mjs",
+    "verify:lid": "node scripts/verify-lid.mjs",
+    "verify:lid-models": "node scripts/lid-models.mjs",
     "verify:hook": "node scripts/verify-hook.mjs",
     "verify:hook-models": "node scripts/hook-models.mjs",
     "verify:bracket": "node scripts/verify-bracket.mjs",

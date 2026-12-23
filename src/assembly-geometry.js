@@ -1,3 +1,4 @@
+import { lidSection,lidTarget } from './lid.js';
 import { hookSection,hookRules,sweptSection } from './hook.js';
 import { post } from './bracket.js';
 import { closure as c, resolveDesign, crossSections, clampSections } from './assembly.js';
@@ -222,6 +223,16 @@ function clampParts(wasm,spec,x,rail,charge) {
       const path=alongX(sweptSection(cable),x+cable.lo,x+cable.hi);
       for (const body of bodies) separate(body,path);
       if (rail) separate(rail,path);
+      const h=spec.hook;
+      if (h.lid) {
+        const prism=profile=>alongX(profile,x+h.lo,x+h.hi);
+        const lid=prism(lidSection(h)), travel=prism(lidSection(h,true));
+        const installed=alongX(sweptSection({...cable,start:cable.z}),x+cable.lo,x+cable.hi);
+        for (const target of [...bodies,installed,...(rail?[rail]:[])]) separate(target,travel);
+        separate(path,own(lid.translate([0,0,h.lid.lift])));
+        meshes.push(verifySolid(lid,'hook_lid',lidTarget(h,x),0,charge));
+        bodies.push(travel);
+      }
     }
     if (spec.wall?.hole) {
       const {y,inner,hole}=spec.wall;

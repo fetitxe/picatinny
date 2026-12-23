@@ -1,6 +1,6 @@
 export const controlLabels = {
   es:{
-    control:'Accionamiento',originalBolt:'Tornillo M4 × 30',handKnob:'Pomo manual · DIN 466',quickCam:'Leva rápida · GN 927',
+    control:'Accionamiento',originalBolt:'Tornillo M4 × 30',handKnob:'Pomo manual · DIN 466',quickCam:'Leva rápida · M4',
     controlInfo:'M4 × {n} DIN 933 desde B · asiento a {depth} mm de la cara exterior. Una sola ranura.',
     knobInfo:'En A, tuerca moleteada DIN 466 M4 de Ø16 mm. Una vuelta desplaza el pomo 0,7 mm. Reserva ±8 mm alrededor del eje. Para retirar el vástago hay que desenroscar el pomo.',
     camInfo:'En A, arandela 4,3 × 16 × 1,5 mm y GN 927-44-M4-A-B. La palanca se abre desde +X hacia −Y. Carrera nominal de 0,5 mm en 90°. Ajuste máximo de 2 mm. Desde el eje deja libres de −8 a +50 mm en X y ±8 mm en Z.',
@@ -17,7 +17,7 @@ export const controlLabels = {
     controlView:'Ver mando',controlTravel:'Recorrido del mando',tight:'Cerrado',loose:'Una vuelta',raised:'Abierto',
   },
   en:{
-    control:'Actuation',originalBolt:'M4 × 30 screw',handKnob:'Hand knob · DIN 466',quickCam:'Cam lever · GN 927',
+    control:'Actuation',originalBolt:'M4 × 30 screw',handKnob:'Hand knob · DIN 466',quickCam:'Cam lever · M4',
     controlInfo:'M4 × {n} DIN 933 from B · seat {depth} mm from the outside face. One slot.',
     knobInfo:'On A, Ø16 mm DIN 466 M4 knurled nut. One turn moves the knob 0.7 mm. Allow 8 mm around the axis. Unscrew it fully to remove the shaft.',
     camInfo:'On A, 4.3 × 16 × 1.5 mm washer and GN 927-44-M4-A-B. The lever opens from +X towards −Y. Nominal stroke of 0.5 mm over 90°. Maximum adjustment of 2 mm. From the shaft axis allow −8 to +50 mm in X and ±8 mm in Z.',

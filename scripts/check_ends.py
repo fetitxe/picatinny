@@ -38,7 +38,7 @@ def close(actual, expected, limit=.0001):
 
 def check(path):
     data = json.loads(path.with_suffix(".json").read_text())
-    require(data["schema"] == 18, "version")
+    require(data["schema"] == 19, "version")
     rail = data["rail"]
     block = next((b for b in rail.get("blocks", []) if b["kind"] == "axial"), None)
     holes = 4 if "lugs" in rail else 2 if "tube" in rail or block else 0

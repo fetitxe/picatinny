@@ -180,6 +180,8 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
     hidden = nextHidden;
     selected = nextSelected;
     const box = new THREE.Box3();
+    const lift=guide && showGuide && view.mode==='mounted' &&
+      !bodies.some(b=>b.entry?.owner==='clamp' && hidden.includes(b.name)) ? guide.lift : 0;
     for (const body of bodies) {
       const shown = !hidden.includes(body.name);
       const state = shown ? sectionState(body.stats,view) : 'empty';
@@ -187,6 +189,10 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
       updateCut(body,state);
       body.material.emissive.setHex(body.name===selected ? 0x433623 : 0);
       body.position.set(shiftX(body.entry,view),shiftY(body.entry,view),shiftZ(body.entry,view));
+      if (shown && lift && body.entry?.role==='lid') {
+        box.union(body.geometry.boundingBox);
+        body.position.z+=lift;
+      }
       // Keep framing stable while sweeping the plane past a part boundary.
       if (shown) box.union(body.geometry.boundingBox.clone().translate(body.position));
     }
@@ -272,7 +278,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
     travel(enabled,degrees) {
       if (!guide) return;
       guide.turn(degrees);
-      if (enabled===showGuide) return render();
+      if (enabled===showGuide && !bodies.some(b=>b.entry?.role==='lid')) return render();
       showGuide = enabled;
       display(hidden,selected);
     },

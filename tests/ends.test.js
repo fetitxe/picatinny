@@ -22,7 +22,7 @@ const reject = (d,code)=>{
 const good = d=>assert.deepEqual(resolveDesign(d).errors,[]);
 const near = (a,b)=>assert(Math.abs(a-b)<1e-8,a+' vs '+b);
 
-test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v18',()=>{
+test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v19',()=>{
   const prior=JSON.parse(readFileSync('docs/ejemplo-p2-1d.json'));
   const early=JSON.parse(readFileSync('tests/fixtures/p2-a.json'))[0].project;
   assert.equal(prior.schema,15);
@@ -36,7 +36,7 @@ test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v1
       assert.equal(saved(d).rail[side+'Profile'],undefined);
       assert.equal(newDesign().rail[side+'Profile'],'smooth');
     }
-    assert.equal(file(d).schema,18);
+    assert.equal(file(d).schema,19);
   }
   const both={rail:bar({left:'stop',right:'free',leftRise:'3.2',rightLength:'10'})};
   delete both.rail.leftProfile;
@@ -52,7 +52,7 @@ test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v1
     assert.throws(()=>resolveRail({...both.rail,rightProfile}));
   }
   assert.throws(()=>read({...bad,schema:15,rules:'project-4'}));
-  assert.throws(()=>read({...bad,schema:19}));
+  assert.throws(()=>read({...bad,schema:20}));
 });
 
 test('R-03 · length, rise and neighbouring ticks, stored conflicts and removable stops',()=>{
