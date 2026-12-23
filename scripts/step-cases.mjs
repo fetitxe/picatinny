@@ -1,3 +1,4 @@
+import {centerCases} from './center-cases.mjs';
 import { dualCases } from './dual-cases.mjs';
 import { metricCases } from './metric-cases.mjs';
 import { lidCases } from './lid-cases.mjs';
@@ -49,6 +50,7 @@ export function* axialCases() {
 }
 
 export function* cases() {
+  yield* centerCases();
   yield* dualCases();
   yield* metricCases();
   yield* lidCases();

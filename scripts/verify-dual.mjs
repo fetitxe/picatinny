@@ -86,7 +86,7 @@ try {
   await ready();
   await page.click('[data-context=clamp]');
   assert(!await page.isChecked('#secondBolt'));
-  assert.equal((await save()).schema,21);
+  assert.equal((await save()).schema,22);
   await load(project('dual-alone0'));
   await ready();
   await page.click('[data-context=clamp]');
@@ -125,7 +125,7 @@ try {
   await select('control','m3');
   await ready();
   assert.equal(await value('clampHeight'),'16');
-  checks.push('v20 to v21, single and double, ES/EN, retained conflicts, M4 and M3');
+  checks.push('v20 to v22, single and double, ES/EN, retained conflicts, M4 and M3');
   for (const key of ['dual-alone0','dual-panel1','dual-end2','dual-manual3']) {
     const name=key;
     const sample=project(key);

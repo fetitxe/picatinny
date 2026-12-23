@@ -27,7 +27,7 @@ for (const version of [1,2,3,4]) {
   // sides. Avoid Ajv's CommonJS-only helper for uniqueItems on objects.
   delete tripart.properties.tripart.properties.pending.uniqueItems;
   await generate('validateTripart.js',standaloneCode(ajv,ajv.compile(tripart.properties.tripart)));
-  for (const version of [12,13,14,15,16,17,18,19,20,21]) {
+  for (const version of [12,13,14,15,16,17,18,19,20,21,22]) {
     const project = await load('project-v'+version+'.schema.json');
     // validRequests and consistentTargets enforce uniqueness on stable keys.
     delete project.properties.auxiliaries.uniqueItems;

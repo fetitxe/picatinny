@@ -95,7 +95,7 @@ def check(path, d=25, chord=15.6718, minimum=3, width=15.6718, slots=6, x=None,
 for engine in sys.argv[1:] or ["chrome"]:
     folder = root / engine
     project = json.loads((folder/"picatinny_assembly_mm.json").read_bytes())
-    require(project["schema"] == 21 and project["rail"]["tube"]["x"] == "-22", "tube")
+    require(project["schema"] == 22 and project["rail"]["tube"]["x"] == "-22", "tube")
     require(len(project["auxiliaries"]) == 2, "stops")
     check(folder/"seat.stl")
     check(folder/"rod.stl", d=15, chord=12, minimum=5)

@@ -154,6 +154,10 @@ el('tripartite').onchange = ()=>{
   }
   changeClamp(switchLayout(design.clamp,true));
 };
+el('vJoint').onchange = e=>{
+  const {vJoint,...body}=design.clamp;
+  changeClamp(e.target.checked?{...body,vJoint:true}:body);
+};
 el('secondBolt').onchange = e=>{
   const {secondBolt,...body}=design.clamp;
   changeClamp(e.target.checked?{...body,secondBolt:true}:body);
@@ -234,6 +238,7 @@ function presentControl(active) {
 }
 function presentClamp() {
   const active = !!design.clamp.tripart?.active;
+  el('vJoint').checked=!!design.clamp.vJoint;
   el('tripartite').checked = active;
   el('bipartite').checked = !active;
   el('splitFields').hidden = active;

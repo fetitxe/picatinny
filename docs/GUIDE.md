@@ -4,7 +4,7 @@
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-**Local build · P2.5b · 0.28.0.** The editor opens projects v1–v21 and saves every project in [v21](../public/project-v21.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [second screw and panel report](ETAPA-P2-5b.md) and [IP review](REVISION-PI.md) in Spanish.
+**Local build · P2.6 · 0.29.0.** The editor opens projects v1–v22 and saves every project in [v22](../public/project-v22.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [V joint, center inserts and slicing report](ETAPA-P2-6.md) and [IP review](REVISION-PI.md) in Spanish.
 
 **Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
 
@@ -110,6 +110,14 @@ Choose **Add guided rigid lid** or open the [example with a lid](ejemplo-p2-4.js
 
 See [P1-J checks and limitations](ETAPA-P1-9.md) in Spanish.
 
+## Try the V joint and instrument plate
+
+Open the [P2.6 example](ejemplo-p2-6.json). Under **Transverse layout**, toggle **V joint**. The minimum height is 17.8 mm. A enters B on a two-piece Clamp. C enters both sides on a three-piece Clamp. Check the lateral clearance on a sample.
+
+Choose **Inserts → Center body** for a row of 1–8 blind M3, M4 or M5 inserts. Automatic positions use Y = 0. Use **Edit centers** for manual X and Y. Check the remaining floor. The example uses two M3 centers at X = ±10 mm. The reference plate and hardware are excluded from CAD.
+
+Switch to **Two pieces** to see a retained conflict. Return to **Three pieces** or explicitly select **Sides**. Correct manual centers or regenerate that group.
+
 ## Try the three-piece Clamp
 
 1. Add a Clamp. Under **Transverse layout**, select **Three pieces**. The two-piece split remains saved. In **Exploded**, sides A and B move along Y while center body C stays in place.
@@ -168,12 +176,12 @@ The inspection modes are alternatives. A new model revision opens assembled. Cha
 3. Search by title or tag and filter by component type. **Duplicate** creates another entry. **Edit details** changes the title and tags. To keep a design variant, open a copy, edit it and add the current project again.
 4. **Download collection** includes all entries, even those hidden by filters. Use **Open collection** to load the file in another session. Loading the collection leaves the project in the editor untouched.
 
-Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v21 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
+Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v22 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
 
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a two-piece Clamp yields five files, or six with the tube bridge. A three-piece Clamp adds one more. Hardware is excluded.
-- **Save JSON** always downloads a v21 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
+- **Save JSON** always downloads a v22 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

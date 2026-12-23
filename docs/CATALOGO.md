@@ -2,6 +2,8 @@
 
 El [editor de P2.1b](ETAPA-P2-1b.md) agrupa esta selección en Tornillería y Paso de cinta. Los [alojamientos de cara](FIJACIONES-DE-CARA.md) forman una familia independiente.
 
+La [Mordaza tripartida](ETAPA-P2-6.md) admite un bloque de insertos de objeto en C. La huella incluye la pared del catálogo y deja al menos 1 mm de fondo sobre canales y huecos. Cada bloque conserva su destino. Los pasantes y AMPS siguen limitados a los laterales.
+
 La [fijación central](ETAPA-P2-1c.md) se limita a la base mínima plana. Aprovecha los pasantes M3 y M4 y la holgura de cabeza cilíndrica de esta tabla. El asiento se refiere al fondo de ranura o a la cresta. El patrón AMPS y la métrica M5 se mantienen fuera del bloque central. [P2.5b](ETAPA-P2-5b.md) añade al mismo bloque la distribución para panel con 2–8 puntos y separaciones múltiplos de 20 mm.
 
 ## Primer recorrido
@@ -74,6 +76,6 @@ Las reservas se comprueban antes de generar la malla. Al regenerar un bloque mon
 - [Escuadra lateral](ETAPA-P2-2.md) en A de la bipartida continua. Pared XZ de 14–120 × 14–80 mm, espesor de 2–10 mm. Un punto M4 opcional en coordenadas X y Z locales con ajuste de pasantes. La referencia de poste requiere apoyo circular de Ø12,7 mm y acceso interior de Ø8 mm.
 - [Gancho abierto](ETAPA-P2-3.md) sobre A de la bipartida continua. Entrada superior, cable paralelo a X de Ø2–8 mm, longitud de 8–40 mm, holgura de 0,3 mm por lado. Se conserva la posición al desactivarlo. La escuadra usa la misma cara.
 - [Tapa rígida](ETAPA-P2-4.md) opcional vinculada al gancho. Tiene cuerpo y archivos propios, apoyos a dos alturas y extracción vertical de 15 mm. No queda enclavada.
-- El [esquema vigente v21](../public/project-v21.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
+- El [esquema vigente v22](../public/project-v22.schema.json) conserva por separado el acabado y la corrección. La ausencia histórica de ajuste mantiene el acabado original al migrar. El valor cero explícito sigue distinguiéndose del valor predeterminado. El proyecto admite 64 KiB.
 
 Los [resultados y las instrucciones de prueba](ETAPA-5.md) separan la verificación digital de las comprobaciones físicas pendientes.

@@ -155,7 +155,7 @@ try {
     }
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('canvas')));
-  report.tests.push('four v21 editable examples, metadata validation, keyboard, one viewer, replacement guard');
+  report.tests.push('four v22 editable examples, metadata validation, keyboard, one viewer, replacement guard');
 
   await page.setInputFiles('#file',file(conflict));
   await page.locator('#fileNotice.good').waitFor();
@@ -198,7 +198,7 @@ try {
   const saved = await download('saveLibrary');
   const entries = parseLibrary(saved.toString());
   assert.equal(entries.length,6);
-  assert.deepEqual(entries.map(e=>e.project.schema),Array(6).fill(21));
+  assert.deepEqual(entries.map(e=>e.project.schema),Array(6).fill(22));
   assert.equal(new Set(entries.map(e=>e.id)).size,6);
   assert.deepEqual(entries[4].project,JSON.parse(conflict));
   assert.deepEqual(entries[5].project,entries[4].project);
@@ -239,7 +239,7 @@ try {
     await ready();
     assert.equal(await page.evaluate(()=>navigator.onLine),false);
     const project = JSON.parse(await download('save'));
-    assert.equal(project.schema,21);
+    assert.equal(project.schema,22);
     assert.equal(project.rail.value,'7');
     const stl = await download('download');
     assert(stl.length>84 && stl.length===84+50*stl.readUInt32LE(80));
@@ -259,7 +259,7 @@ try {
   await count(historical.length);
   const converted = await download('saveLibrary');
   assert.equal(converted.toString(),serializeLibrary(mixed.entries));
-  assert(JSON.parse(converted).entries.every(e=>e.project.schema===21 && !e.project.definition && !e.project.support));
+  assert(JSON.parse(converted).entries.every(e=>e.project.schema===22 && !e.project.definition && !e.project.support));
   await load(converted);
   assert(converted.equals(await download('saveLibrary')));
   const broken = structuredClone(mixed);
@@ -273,7 +273,7 @@ try {
     await page.context().setOffline(false);
     report.tests.push('offline editing, JSON, STL and collection migration after initial load');
   }
-  report.tests.push('20 historical projects, conflicts, v21 conversion, invalid nested header and atomic rejection');
+  report.tests.push('20 historical projects, conflicts, v22 conversion, invalid nested header and atomic rejection');
   await load(saved);
   await count(6);
   assert(saved.equals(await download('saveLibrary')));
@@ -287,7 +287,7 @@ try {
     [originals[0],'libraryFormat'],
   ];
   for (const [change,code] of [
-    [e=>e.project.schema=22,'version'],
+    [e=>e.project.schema=23,'version'],
     [e=>e.project.rail.blocks[1].items[0].x='bad','invalidFile'],
     [e=>e.id=entries[0].id,'duplicateID'],
     [e=>e.url='https://example.invalid/'+marker,'libraryEntry'],

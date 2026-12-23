@@ -1,3 +1,4 @@
+import { guide } from './joint.js';
 import { lidSection,lidTarget } from './lid.js';
 import { hookSection,hookRules,sweptSection } from './hook.js';
 import { post } from './bracket.js';
@@ -79,7 +80,7 @@ export function controlHalf(spec,index,x,analytic=false) {
   const removed = (analytic?cap:above)*(seat-side*edge) + lower.area*(seat-toMM(topWidth)/2-c.relief)
     + lower.moment + pocket*(span-seat);
   const inner = stepped ? side*shoulder.upper : edge;
-  const gross = integrals(stepped?clampSections(spec)[2*index]:crossSections(spec)[index]).area*spec.length;
+  const gross = integrals(clampSections(spec)[stepped?2*index:index]).area*spec.length;
   const surface = halfSurface(spec,side);
   let volume = gross-removed-loss(surface,analytic?disk:undefined);
   if (spec.zones) {
@@ -105,13 +106,13 @@ export function controlHalf(spec,index,x,analytic=false) {
     volume+=h.length*gauge*(back+h.opening+gauge+depth);
   }
   return {min:[x-spec.length/2,h?.outer??(side<0?-span:inner),spec.bottom],
-    max:[x+spec.length/2,side<0?inner:span,h?.top??w?.top??spec.top],volume};
+    max:[x+spec.length/2,side<0?inner+(spec.vJoint&&!stepped?guide.reach:0):span,h?.top??w?.top??spec.top],volume};
 }
 
 export function controlCenter(spec,x,analytic=false) {
   const {above,below,cap}=toolsFor(spec.closure);
   const {foot,neck,ledge} = shoulder;
-  const gross = 2*spec.length*(foot*ledge+neck*(spec.top-ledge));
+  const gross = 2*spec.length*(foot*ledge+neck*(spec.top-ledge)+(spec.vJoint?guide.reach**2:0));
   const gaps = (spec.zones?.free??0)*2*foot*zoneRules.relief;
   const upper = spec.raised ? 2*neck*(analytic?disk(spec.closure.bore/2):above+below.area) : 0;
   return {min:[x-spec.length/2,-foot,0],max:[x+spec.length/2,foot,spec.top],

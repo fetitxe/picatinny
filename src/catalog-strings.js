@@ -23,8 +23,8 @@ export const catalogLabels = {
     copyNote:'Editas una copia. El original se conserva en esta pestaña. Guarda cada variante en su propio JSON.',
     backConfirm:'¿Volver al original y descartar los cambios de la copia?',
     discardCopy:'¿Sustituir la copia y el original en memoria? Se perderán todos los cambios sin guardar.',
-    projectGuide:'Duplicar permite editar una copia y recuperar el original durante esta sesión. Restablecer todo conserva los tipos de componentes y recupera sus valores iniciales. Regenerar solo sustituye un bloque. Al abrir un archivo de v1 a v18, el editor lo convierte a v21 en memoria sin modificar la geometría ni el original del disco. Los proyectos y las fichas de colección se descargan siempre en v21. Conserva tus archivos anteriores si necesitas volver a P1.',
-    exampleProject:'Descargar conjunto con fijaciones en ambas piezas',schemaProject:'Descargar el esquema JSON v21',
+    projectGuide:'Duplicar permite editar una copia y recuperar el original durante esta sesión. Restablecer todo conserva los tipos de componentes y recupera sus valores iniciales. Regenerar solo sustituye un bloque. Al abrir un archivo de v1 a v21, el editor lo convierte a v22 en memoria sin modificar la geometría ni el original del disco. Los proyectos y las fichas de colección se descargan siempre en v22. Conserva tus archivos anteriores si necesitas volver a P1.',
+    exampleProject:'Descargar conjunto con fijaciones en ambas piezas',schemaProject:'Descargar el esquema JSON v22',
   },
   en:{
     slots:'Slotted holes',countersink:'Countersinks',counterbore:'Counterbores',nuts:'Side-entry nuts',
@@ -50,7 +50,7 @@ export const catalogLabels = {
     copyNote:'Editing a copy. The original stays in this tab. Save each variant in its own JSON file.',
     backConfirm:'Return to the original and discard edits to the copy?',
     discardCopy:'Replace both the copy and the original in memory? All unsaved edits will be lost.',
-    projectGuide:'Duplicate creates an editable copy and keeps the original for this session. Reset all keeps the component types and restores defaults. Regenerate only replaces one group. Opening a v1–v18 file converts it to v21 in memory, preserving geometry and the original file on disk. Projects and collection entries always download as v21. Keep your older files if you need to return to P1.',
-    exampleProject:'Download assembly with fastenings on both components',schemaProject:'Download JSON schema v21',
+    projectGuide:'Duplicate creates an editable copy and keeps the original for this session. Reset all keeps the component types and restores defaults. Regenerate only replaces one group. Opening a v1–v21 file converts it to v22 in memory, preserving geometry and the original file on disk. Projects and collection entries always download as v22. Keep your older files if you need to return to P1.',
+    exampleProject:'Download assembly with fastenings on both components',schemaProject:'Download JSON schema v22',
   },
 };

@@ -38,7 +38,7 @@ for(const metric of ['M3','M4']) for(const datum of ['floor','crest']) {
     if (metric==='M4' && datum==='floor' && count===3) {
       const pair={rail,clamp:dual(3)};
       const sample=serializeDesign(pair);
-      assert.deepEqual(JSON.parse(sample),JSON.parse(await readFile('docs/ejemplo-p2-5b.json','utf8')));
+      assert.deepEqual(JSON.parse(sample),JSON.parse(serializeDesign(parseDesign(await readFile('docs/ejemplo-p2-5b.json','utf8')))));
       const combined=generateDesign(wasm,pair);
       const ready=resolveDesign(pair);
       const expected=references(pair,combined);

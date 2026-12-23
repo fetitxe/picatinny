@@ -37,7 +37,7 @@ export function surface(draft) {
   const zones = resolveZones(draft);
   if (draft.zones?.enabled && !zones) return;
   const closure=closureFor(draft);
-  const spec = {length,closure,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
+  const spec = {length,closure,vJoint:!!draft.vJoint,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
     ...(draft.control?{control:draft.control}:{}),
     ...(zones?{zones,raised:raisedAxis(draft,zones)}:{}),
     ...(draft.tripart?{tripart:draft.tripart}:{}),
@@ -80,8 +80,11 @@ export function footprint(block,angle,delta=0,upper=false) {
       return {radius,flats,dx:Math.max(s.head,flats)/2,dy:flats/Math.sqrt(3),
         depth:h.nutHeight+.2,headHeight:s.headHeight};
     }
-    case 'inserts':
-      return disk(h.hole/2+h.wall,{radius:h.hole/2,depth:h.insert+1,blind:true});
+    case 'inserts': {
+      const radius=h.hole/2,depth=h.insert+1;
+      const pocket=block.target==='center'?{target:'center',face:true,openings:[{x:0,y:0,radius,depth}]}:{};
+      return disk(radius+h.wall,{radius,depth,blind:true,...pocket});
+    }
     default: return disk(s.head/2,{headHeight:s.headHeight});
   }
 }
@@ -90,7 +93,11 @@ export function dimensions(block,spec) {
   const {kind} = block;
   if (isFace(kind)) return faceIssues(block,spec);
   const issues = [];
-  if (kind==='axial') {
+  if (block.target && spec) {
+    if (!spec.tripart?.active) issues.push({kind,field:kind+'-target',code:'centerOnly'});
+    else if (spec.roof<seats[block.metric].insert+2-1e-9)
+      issues.push({kind,field:'clampHeight',code:'centerFloor',min:seats[block.metric].insert+2-spec.closure.bottom});
+  } else if (kind==='axial') {
     if (!['M3','M4'].includes(block.metric) || !['floor','crest'].includes(block.datum) ||
         (block.grid===20 ? !Number.isInteger(block.count) || block.count<2 || block.count>maxCount : ![1,2].includes(block.count))) issues.push({kind,field:'axial-metric',code:'checkInputs'});
     if (spec && !spec.minimal) issues.push({kind,field:'axial-regenerate',code:'axialBase'});

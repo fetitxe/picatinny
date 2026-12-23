@@ -226,10 +226,10 @@ test('P1-K mounted guide travels independently and never joins the seven physica
   assert.equal(hash(roundtrip(all)),'8d8dab70f4fa73b277356feb9041aa54471857701f9d4577193355e3e85a1e47');
 });
 
-test('P1-K flat v21, public validation, libraries, rejected references',()=>{
+test('P1-K flat v22, public validation, libraries, rejected references',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21','project-v22'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const legacy = parseDesign(examples.assembly);
@@ -240,7 +240,7 @@ test('P1-K flat v21, public validation, libraries, rejected references',()=>{
   for (const d of revs) {
     const changed = {...d,clamp:selectControl(d.clamp,'cam')};
     const project = JSON.parse(serializeDesign(changed));
-    assert.equal(project.schema,21);
+    assert.equal(project.schema,22);
     const prior = JSON.parse(serializeDesign(d));
     assert.deepEqual(project,{...prior,clamp:{...prior.clamp,control:'cam'}});
     assert.deepEqual(roundtrip(changed),changed);

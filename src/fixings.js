@@ -1,3 +1,5 @@
+import { central,centralIssue,centerPositions } from './central.js';
+import { guideConflict } from './joint.js';
 import { panelCenters,aligned } from './panel.js';
 import { cover } from './closure.js';
 import { hookConflict } from './hook.js';
@@ -49,6 +51,7 @@ export function separation(a,b) {
 }
 
 function obstructs(spec,p) {
+  if (central(p)) return false;
   if (spec.control && controlCut(spec,p)) return true;
   if (spec.raised && short(Math.abs(p.x-spec.raised.x)-p.dx-spec.closureBand)) {
     const top=spec.raised.z+Math.max(spec.closure.headPocket,spec.closure.nutPocket)/2;
@@ -62,6 +65,7 @@ function distance(spec,a,b) {
   return separation(reserve(spec,a),reserve(spec,b));
 }
 function fits(spec,p,others) {
+  if ((central(p) && centralIssue(spec,p)) || guideConflict(spec,p)) return false;
   if (wallConflict(spec,p) || hookConflict(spec.hook,reserve(spec,p))) return false;
   if (p.flats && exitEdge(spec.base,p)===null) return false;
   if (p.kind==='axial' && axialIssue(spec,p)) return false;
@@ -89,6 +93,10 @@ function* candidates(spec,shape,count,obstacles) {
         const edge = sign<0 ? -base.min : base.max;
         if (edge-inner>=2*(shape.dy+minFeature)-1e-9) yield [pos,sign*(inner+edge)/2];
       }
+  }
+  if (central(shape)) {
+    yield* centerPositions(spec,shape,count,obstacles);
+    return;
   }
   if (shape.face) {
     yield* facePositions(spec,shape,count,obstacles);
@@ -258,7 +266,7 @@ export function changeSupport(previous,next) {
   if (sameOutline && old.seam===spec.seam) return next;
   // Moving the split alone never changes the usable P0 bands. Keep their
   // existing anchors as obstacles even when they were placed automatically.
-  const keep = b=>b.mode==='manual' || (b.kind==='axial' && !spec.minimal) || (sameOutline && !isFace(b.kind));
+  const keep = b=>b.mode==='manual' || (central(b) && !spec.tripart?.active) || (b.kind==='axial' && !spec.minimal) || (sameOutline && !isFace(b.kind));
   const fixed = next.blocks.filter(keep);
   const blocks = next.blocks.map(b=>{
     if (keep(b)) return b;
@@ -315,6 +323,12 @@ export function changeGeneral(draft,key,changes) {
   const block = {...current,...changes};
   if (block.kind!==current.kind && !(circular.includes(current.kind) && circular.includes(block.kind)))
     throw new Error('invalidFile');
+  if (changes.target===null || block.kind!=='inserts' || changes.pattern==='amps') delete block.target;
+  if (block.target) {
+    delete block.pattern;
+    delete block.angle;
+    if (!draft.tripart?.active && !current.target) return draft;
+  }
   if (changes.grid===20) block.count=Math.max(2,block.count);
   if (changes.grid===null) {
     delete block.grid;
@@ -329,7 +343,7 @@ export function changeGeneral(draft,key,changes) {
     delete block.pattern;
     delete block.angle;
   }
-  if (block.mode==='manual') return replace(draft,block);
+  if (block.mode==='manual' || (central(block) && !draft.tripart?.active)) return replace(draft,block.mode==='auto' && block.count!==current.count && block.items.length?{...block,mode:'manual'}:block);
   return replace(draft,generate(surface(draft),block,draft.blocks.filter(b=>b.id!==key)));
 }
 export function changeItem(draft,key,id,changes) {
@@ -429,6 +443,9 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
       if (blocked) errors.push({...element,field:key+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
       if (hookConflict(spec.hook,reserve(spec,p))) errors.push({...element,code:'hookFixing'});
       if (wallConflict(spec,p)) errors.push({...element,code:'wallFixing'});
+      const issue=central(p) && centralIssue(spec,p);
+      if (issue && issue!=='centerOnly') errors.push({...element,field:key+'-'+id+(issue==='centerMargin'?'-y':'-x'),code:issue});
+      if (guideConflict(spec,p)) errors.push({...element,field:key+'-'+id+'-y',code:'guideConflict'});
       if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
       if (p.flats && exitEdge(spec.base,p)===null) errors.push({...element,code:'lugMouth'});
       if (short(pad)) errors.push({...element,code:p.face?'faceGap':'lugFootprint'});
@@ -436,7 +453,7 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
         const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';
         errors.push({...element,field:key+'-'+id+'-'+axis,code:'edgeConflict'});
       }
-      if (short(profile)) errors.push({...element,field:key+'-'+id+'-y',code:p.face?'faceSeam':'profileConflict'});
+      if (!central(p) && short(profile)) errors.push({...element,field:key+'-'+id+'-y',code:p.face?'faceSeam':'profileConflict'});
       if (!short(Math.min(edge,profile)) && Math.min(edge,profile)<.25)
         warnings.push({...element,code:'nearEdge'});
       for (let j=0;j<index;j++) {

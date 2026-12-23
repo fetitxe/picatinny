@@ -1,3 +1,4 @@
+import { guidedSections,jointHeight } from './joint.js';
 import { resolveHook,hookSupport,hookConflict } from './hook.js';
 import { resolveBracket,wallPath } from './bracket.js';
 import { endRules } from './ends.js';
@@ -38,7 +39,7 @@ export function crossSections({width,top:roof,bottom,split}) {
 
 export function clampSections(spec) {
   const halves = crossSections(spec);
-  return spec.tripart?.active ? steppedSections(spec,halves) : halves;
+  return guidedSections(spec,spec.tripart?.active ? steppedSections(spec,halves) : halves);
 }
 
 // With a single centered shaft there is no pitch constraint on another slot.
@@ -96,6 +97,7 @@ function readClamp(input,errors) {
   }
   const hardware=closureFor(input);
   const result = {length,width,height,split,closure:hardware,bottom:hardware.bottom,top:height+hardware.bottom};
+  if (input.vJoint && height<jointHeight-1e-9) errors.push({component:'clamp',field:'clampHeight',code:'jointHeight',min:jointHeight});
   if (input.secondBolt) {
     const issue={field:'secondBolt',component:'clamp'};
     if (!zones) errors.push({...issue,code:'secondZones'});

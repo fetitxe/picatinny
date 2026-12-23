@@ -57,11 +57,11 @@ test('P2-F · lateral access blocked from either side and independent M4 stops',
   assert.deepEqual(errors({...axial,clamp:selectControl(small(),'standard')}),['axialMount']);
   assert.deepEqual(axialReport({rail:axial.rail}).stops,[[1],[]]);
 });
-test('P2-F · all four choices mutually exclusive, v19 preserved, v21 library, invalid mixtures rejected',()=>{
+test('P2-F · all four choices mutually exclusive, v19 preserved, v22 library, invalid mixtures rejected',()=>{
   const old=JSON.parse(readFileSync('docs/ejemplo-p2-4.json','utf8'));
   assert.equal(old.schema,19);
   assert.equal(resolveDesign(load(old)).clamp.closure.metric,'M4');
-  assert.equal(save(load(old)).schema,21);
+  assert.equal(save(load(old)).schema,22);
   assert.throws(()=>load({...old,clamp:{...old.clamp,bolt:'M3'}}));
   for (const key of ['knob','cam','standard']) {
     const d={clamp:selectControl(small(),key)};
@@ -74,6 +74,6 @@ test('P2-F · all four choices mutually exclusive, v19 preserved, v21 library, i
     assert.throws(()=>load({...d,clamp:{...d.clamp,...patch}}));
   const entries=[old,d].map((project,i)=>({id:'m'+i,title:'M'+i,tags:[],project}));
   const read=parseLibrary(serializeLibrary(entries));
-  assert.deepEqual(read.map(e=>e.project.schema),[21,21]);
+  assert.deepEqual(read.map(e=>e.project.schema),[22,22]);
   assert.deepEqual(read.map(e=>e.project.clamp.bolt),[undefined,'M3']);
 });

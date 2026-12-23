@@ -14,6 +14,14 @@ const less = (a,b)=>a<b-1e-9;
 // Only a necessary condition may disable a free layout. A bounded search
 // cannot prove that manual placement is impossible.
 function clearance(draft,spec,block) {
+  if (block.target==='center') {
+    if (!spec.tripart?.active) return disabled('centerOnly');
+    const min=2*block.count*footprint(block).dx+(block.count+1)*minFeature;
+    if (less(spec.length,min)) return dimension('clampLength',min);
+    const issue=dimensions(block,spec)[0];
+    if (issue) return dimension('clampHeight',issue.min);
+    return;
+  }
   const {base,band,onClamp,tube,tripart,seam,halfGap} = spec;
   const {dx,dy,face,blind} = footprint(block,block.angle,spec.delta,onClamp);
   const x = dx+minFeature, y = dy+minFeature;

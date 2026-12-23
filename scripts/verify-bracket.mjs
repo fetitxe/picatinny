@@ -129,7 +129,7 @@ try {
   await load(JSON.parse(await readFile('docs/ejemplo-p2-1e.json','utf8')));
   await ready();
   const prior=await save();
-  assert.equal(prior.schema,21);
+  assert.equal(prior.schema,22);
   assert.equal(prior.clamp?.bracket,undefined);
   for (const [name,key] of [['pair','wall-manual'],['assembly','wall-zip']]) {
     const sample=project(key);

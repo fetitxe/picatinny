@@ -10,8 +10,9 @@ import { paceDownload } from './download-pacing.mjs';
 const engine = process.env.RAIL_BROWSER || 'chrome';
 const out = 'artifacts/p2-1b/'+engine;
 await mkdir(out,{recursive:true});
-const url = 'http://127.0.0.1:4216/picatinny/';
-const server = await preview({preview:{host:'127.0.0.1',port:4216,strictPort:true}});
+const port = ({chrome:4216,msedge:4246,webkit:4256})[engine] ?? 4216;
+const url = 'http://127.0.0.1:'+port+'/picatinny/';
+const server = await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
 let browser;
 try {
   browser = engine==='webkit'?await webkit.launch():await chromium.launch({

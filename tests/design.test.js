@@ -12,16 +12,16 @@ test('AC-12 rail examples keep their settings, including inactive fields',()=>{
     const recovered = parseDesign(file);
     assert.ok(!recovered.clamp);
     const saved = JSON.parse(serializeDesign(recovered));
-    assert.equal(saved.schema,21);
+    assert.equal(saved.schema,22);
     assert.deepEqual(saved,JSON.parse(file));
   }
 });
-test('AC-12 v21 keeps both valid data and representable conflicts in either component',()=>{
+test('AC-12 v22 keeps both valid data and representable conflicts in either component',()=>{
   const expanded = { ...blank(),base:'expanded',width:'50' };
   const rail = changeItem(addBlock(expanded,'ties'),'ties','p1',{x:'200',angle:90});
   for (const design of [{clamp},{clamp,rail:blank()},{rail,clamp:{...clamp,split:'-100'}}]) {
     const text = serializeDesign(design);
-    assert.equal(JSON.parse(text).schema,21);
+    assert.equal(JSON.parse(text).schema,22);
     assert.ok(Buffer.byteLength(text)<byteLimit);
     const copy = parseDesign(text);
     assert.deepEqual(copy,design);

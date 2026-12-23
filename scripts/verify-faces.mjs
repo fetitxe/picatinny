@@ -14,8 +14,9 @@ import { parseLibrary } from '../src/library.js';
 const engine = process.env.RAIL_BROWSER || 'chrome';
 const out = resolve('artifacts/p1-6',engine);
 await mkdir(out,{recursive:true});
-const url = 'http://127.0.0.1:4209/picatinny/';
-const server = await preview({preview:{host:'127.0.0.1',port:4209,strictPort:true}});
+const port = ({chrome:4209,msedge:4239,webkit:4249})[engine] ?? 4209;
+const url = 'http://127.0.0.1:'+port+'/picatinny/';
+const server = await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
 let browser,page;
 const report = {engine,errors:[],tests:[],files:[]};
 const click = id=>page.click('#'+id);
@@ -114,7 +115,7 @@ try {
   await count(1);
   const combo = await railFile('combo');
   const saved = await download('save','picatinny_rail_mm.json','combo.json');
-  assert.equal(JSON.parse(saved).schema,21);
+  assert.equal(JSON.parse(saved).schema,22);
   await click('original');
   await ready();
   same(initial,await download('save'));
@@ -124,8 +125,8 @@ try {
   await answer(()=>click('magnet-remove'),true);
   await answer(()=>click('tape-remove'),true);
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,21);
-  report.tests.push('v21 copy, tape, insufficient floor, magnet, original and identical reload');
+  assert.equal(JSON.parse(await download('save')).schema,22);
+  report.tests.push('v22 copy, tape, insufficient floor, magnet, original and identical reload');
 
   const rail = {...newDesign().rail,base:'lugs',lugs:defaultLugs(),thickness:'7'};
   const mixed = addBlock(addBlock(addBlock(rail,'holes'),'tape'),'magnet');
@@ -279,7 +280,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(zip,await download('download'));
-    report.tests.push('v21 WebGL recovery, JSON accessible while geometry export is locked');
+    report.tests.push('v22 WebGL recovery, JSON accessible while geometry export is locked');
   }
   report.tests.push('all families on both faces, two stops, section, explosion, five individual files and identical ZIP');
 
@@ -289,14 +290,14 @@ try {
   await field('entryTitle','Private faces 47931');
   await click('applyEntry');
   await choice('libraryScope','aux');
-  assert.match(await text('entryList'),/Alojamientos de cara.*v21/);
+  assert.match(await text('entryList'),/Alojamientos de cara.*v22/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:22}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:23}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(zip,await download('download'));
   report.tests.push('library, filtering, unknown version keeps valid project');

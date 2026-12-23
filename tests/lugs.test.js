@@ -199,12 +199,12 @@ test('P1-F AMPS, combined stops and clamp, thin material and rotated slots',()=>
   assert(resolveDesign(withStop({rail:band},'left',true)).errors.some(e=>e.code==='stopAccess'));
 });
 
-test('P1-F v21 round trip, earlier projects, optional stops and strict schema',()=>{
+test('P1-F v22 round trip, earlier projects, optional stops and strict schema',()=>{
   for (const text of Object.values(examples)) {
     const prior = parseDesign(text);
     const d = {...prior,rail:{...prior.rail,base:'lugs',lugs:defaultLugs()}};
     const stored = JSON.parse(serializeDesign(d));
-    assert.equal(stored.schema,21);
+    assert.equal(stored.schema,22);
     assert.equal(stored.rail.base,'lugs');
     assert.deepEqual(roundtrip(d),d);
   }
@@ -213,7 +213,7 @@ test('P1-F v21 round trip, earlier projects, optional stops and strict schema',(
   const [record] = parseLibrary(serializeLibrary([{id:'lugs',title:'Camera',tags:[],project:stored}]));
   assert(matchesEntry(record,'','aux') && matchesEntry(record,'','rail'));
   assert.equal(record.project.rail.lugs.positive.centers[0],'-14.3');
-  assert.equal(JSON.parse(serializeDesign(restoreDefaults(design))).schema,21);
+  assert.equal(JSON.parse(serializeDesign(restoreDefaults(design))).schema,22);
   for (const change of [f=>f.schema=7,f=>f.rules='unknown',f=>f.unit='in',f=>f.active=0,
     f=>f.hidden=0,f=>f.support=stored,f=>delete f.rail.lugs,f=>f.auxiliaries=[],
     f=>f.rail.lugs.negative.enabled=1,f=>f.rail.lugs.other=true,f=>f.rail.lugs.negative.span=12,

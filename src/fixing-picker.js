@@ -31,7 +31,7 @@ export function describeAxial(t,design) {
 export function groupName(t,blocks,key) {
   const block = blocks?.find(b=>b.id===key);
   if (!block) return '';
-  const label = b=>usesPattern(b) ? (b.kind==='holes'?'':t(b.kind)+' · ')+t('amps') : t(variant(b));
+  const label = b=>b.target?t(b.kind)+' · '+t('centerBody'):usesPattern(b) ? (b.kind==='holes'?'':t(b.kind)+' · ')+t('amps') : t(variant(b));
   const same = blocks.filter(b=>label(block)===label(b))
     .sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
   return label(block)+(same.length>1?' #'+(same.indexOf(block)+1):'');
@@ -57,6 +57,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
   const layout = select('new-pattern','fixLayout');
   const angle = select('new-angle','angle');
   const count = select('new-count','quantity');
+  const target = select('new-target','insertTarget');
   const grid = select('new-grid','fixLayout');
   const datum = select('new-datum','axialDatum');
   const sizes = ['span','gap','travel'].map(key=>{
@@ -76,7 +77,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
     const value = input.value;
     input.replaceChildren();
     for (const k of list) {
-      const text = input===metric||input===count?k:input===angle?k+'°':t(k);
+      const text = input===metric||input===count?k:input===angle?k+'°':t(k==='center'?'centerBody':k);
       node('option',input,text).value = k;
     }
     input.value = list.includes(value)?value:initial;
@@ -100,6 +101,7 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
       options(choice,!prefix && family.value==='fastener'?[...list,'axial']:list);
       const axial = choice.value==='axial';
       options(metric,axial?['M3','M4']:Object.keys(screws),'M4');
+      options(target,['sideLane','center']);
       options(grid,['byCountPattern','panel20']);
       grid.parentElement.hidden=!axial;
       options(datum,['floor','crest']);
@@ -113,10 +115,15 @@ export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}
       previous = [language,...controls.map(c=>c.input.value)].join('/');
     }
     const kind = choice.value;
-    const pattern = circular.includes(kind) && layout.value==='amps';
+    const insert=prefix && kind==='inserts';
+    target.parentElement.hidden=!insert;
+    target.options[1].disabled=!surface?.tripart?.active;
+    const central=insert && target.value==='center';
+    const pattern = !central && circular.includes(kind) && layout.value==='amps';
     const b = pattern ? {...createBlock('amps'),kind} : createBlock(kind);
     metric.parentElement.hidden = !b.metric;
-    layout.parentElement.hidden = !circular.includes(kind);
+    layout.parentElement.hidden = central || !circular.includes(kind);
+    if (central) b.target='center';
     angle.parentElement.hidden = !rotates(kind)&&!pattern;
     count.parentElement.hidden = pattern;
     if (option!==kind) {

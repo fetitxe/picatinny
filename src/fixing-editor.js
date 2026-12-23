@@ -1,3 +1,4 @@
+import { remaining } from './central.js';
 import { fixingPicker, groupName, describeAxial } from './fixing-picker.js';
 import { circular, usesPattern, variant, screws, rotates, isBand, maxItems, maxCount, active, requested } from './fixing-catalog.js';
 import { addBlock, moveBlock, removeBlock, appendItem, changeGeneral, changeItem } from './fixings.js';
@@ -168,7 +169,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       node('span',label,title);
       const input = node('select',label);
       input.id = prefix+id;
-      for (const v of choices) node('option',input,translate?t(v):String(v)+(id.endsWith('angle')?'°':'')).value = v;
+      for (const v of choices) node('option',input,translate?t(v==='center'?'centerBody':v):String(v)+(id.endsWith('angle')?'°':'')).value = v;
       input.onchange = ()=>set(translate||id.endsWith('metric')?input.value:Number(input.value));
     };
     const number = (parent,id,title,set,unit=false)=>{
@@ -185,7 +186,11 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     };
     if (circular.includes(kind)) {
       select(settings,key+'-kind',t('variant'),circular,kind=>general({kind}),true);
-      select(settings,key+'-pattern',t('fixLayout'),['byCountPattern','amps'],
+      if (prefix && kind==='inserts') {
+        select(settings,key+'-target',t('insertTarget'),['sideLane','center'],value=>general({target:value==='center'?'center':null}),true);
+        if (block.target) node('p',root,t('centerHelp'),'hint');
+      }
+      if (!block.target) select(settings,key+'-pattern',t('fixLayout'),['byCountPattern','amps'],
         pattern=>general({pattern:pattern==='amps'?pattern:null}),true);
     }
     if (isBand(kind)) select(settings,key+'-preset',t('preset'),['ties','straps'],
@@ -294,7 +299,7 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
     finish.textContent = t(draft.base==='lugs'?'lugFinish':modern?'finishHint':'legacyHint');
     input.removeAttribute('aria-invalid');
     if (document.activeElement!==input) input.value = displayed(draft.adjustment??'0');
-    const key = JSON.stringify([document.documentElement.lang,modern,blocks.map(b=>[b.id,b.kind,b.pattern,b.grid,b.preset,b.items.map(i=>[i.id,i.removed])])]);
+    const key = JSON.stringify([document.documentElement.lang,modern,blocks.map(b=>[b.id,b.kind,b.pattern,b.target,b.grid,b.preset,b.items.map(i=>[i.id,i.removed])])]);
     if (key!==signature) {
       const focused = document.activeElement;
       const keep = el('groups').contains(focused) && focused.matches('input,select');
@@ -343,6 +348,10 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
         if (c.depth) info.push(t(c.flats?'channelHeight':'depthLabel')+' '+fmt(c.depth));
         else if (c.head) info.push(t('headReserve')+' Ø '+fmt(c.head*2));
         if (c.travel) info.push(t('slotTotal')+' '+fmt(c.travel+2*c.radius));
+        if (b.target && spec?.tripart?.active) {
+          const points=spec.cuts.filter(p=>p.block===k);
+          if (points.length) info.push(t('centerRemaining')+' '+fmt(Math.min(...points.map(p=>remaining(spec,p)))));
+        }
         el(k+'-sizes').textContent = info.map(s=>s+' mm').join(' · ');
       }
       const set = (id,val)=>{
@@ -352,7 +361,11 @@ export function fixingEditor({ project, current, update, t, fmt, displayed, rese
       };
       if (circular.includes(kind)) {
         set(k+'-kind',kind);
-        set(k+'-pattern',b.pattern||'byCountPattern');
+        if (prefix && kind==='inserts') {
+          set(k+'-target',b.target||'sideLane');
+          el(k+'-target').options[1].disabled=!draft.tripart?.active && !b.target;
+        }
+        if (!b.target) set(k+'-pattern',b.pattern||'byCountPattern');
       }
       if (isBand(kind)) set(k+'-preset',variant(b));
       for (const prop of ['metric','datum','count','angle','span','gap','travel']) if (prop in b && !(prop==='count'&&usesPattern(b))) set(k+'-'+prop,b[prop]);
