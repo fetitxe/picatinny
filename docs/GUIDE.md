@@ -6,6 +6,8 @@ Choose English in the top bar. The editor runs locally in a browser with WebGL 2
 
 **Local build · P2.6 · 0.29.0.** The editor opens projects v1–v22 and saves every project in [v22](../public/project-v22.schema.json). Conversion happens locally and leaves your original files untouched. GitHub Pages still serves P1. See the [V joint, center inserts and slicing report](ETAPA-P2-6.md) and [IP review](REVISION-PI.md) in Spanish.
 
+**Camera orientation study · P2.7.** Open the [AMPS example](ejemplo-p2-7.json) in the local build. The two-piece Clamp uses four blind M4 insert pockets with the pattern rotated 90°. Fit the plate after closing the Clamp and remove it before separating the halves. Check the actual plate, fastener length, seating, tool access and camera sweep. The purchased head is excluded from all downloads. See the [geometric checks in Spanish](ETAPA-P2-7.md).
+
 **Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
 
 ## Choose the transverse closure

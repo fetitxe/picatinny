@@ -86,6 +86,10 @@ Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza �
 4. Prueba **Tripartida** con la misma distribución. Para seis zonas de 10 mm, usa al menos 67 mm de cuerpo y un Raíl con espacio suficiente, por ejemplo de diez ranuras. Con **Continua** se guardan las zonas inactivas. **Quitar ajustes de zonas** pide confirmación.
 5. Activa **Segundo tornillo elevado** con cierre convencional. Usa la misma métrica en ambos. El tornillo inferior ocupa una ranura y el elevado cruza la zona más alejada. Prueba 16 mm de altura con M4 y después M3. Solo M3 conserva 1 mm sobre su alojamiento a esa altura. Desactiva el segundo tornillo antes de elegir sujeción continua, pomo o leva.
 
+### Orientar una cámara con una base comercial
+
+Abre la [configuración AMPS de P2.7](docs/ejemplo-p2-7.json) en la versión local. La Mordaza bipartida usa cuatro insertos M4 a 90°. Fija la placa después de cerrar la Mordaza y retírala antes de separar las mitades. La [ficha de montaje](docs/ETAPA-P2-7.md) distingue las cotas publicadas de los calibres de prueba. Comprueba los apoyos, el tornillo y el recorrido del dispositivo real. La articulación comercial queda fuera de las descargas.
+
 ### Probar la unión en V y la placa de instrumentación
 
 Abre el [ejemplo editable de P2.6](docs/ejemplo-p2-6.json). En **Mordaza → División transversal**, activa o desactiva **Unión en V** y observa el perfil. La altura mínima para la V es 17,8 mm. En la bipartida A entra en B. En la tripartida el cuerpo C entra en A y B. La guía mantiene juego lateral. Verifica las tolerancias con una probeta.

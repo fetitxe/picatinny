@@ -2,7 +2,7 @@
 
 Picatinny 0.29.0 · 23 de diciembre de 2026 · Revisión local P2-G · Uso civil
 
-La unión en V es opcional en las cuatro variantes de la Mordaza. La tripartida admite insertos ciegos en el cuerpo central C. [Abrir el ejemplo v22](ejemplo-p2-6.json) desde el editor para inspeccionar las tres piezas y el Raíl. Los aligeramientos siguen en evaluación, fuera del editor. No se ha publicado esta versión.
+La unión en V es opcional en las cuatro variantes de la Mordaza. La tripartida admite insertos ciegos en el cuerpo central C. [Abrir el ejemplo v22](ejemplo-p2-6.json) desde el editor para inspeccionar las tres piezas y el Raíl. P2.6 cerrada. Por decisión del usuario se mantienen desactivados los aligeramientos en las cuatro variantes. No se ha publicado esta versión.
 
 ## Unión entre piezas · M-01 a M-03
 
@@ -60,7 +60,7 @@ El [control de material](../experiments/p2-6/relief.mjs) exige 1 mm alrededor y 
 
 Se laminaron localmente 20 STL por separado en la orientación exportada, con Kiri:Moto 4.7.4, boquilla de 0,4 mm, filamento de 1,75 mm, capas de 0,2 mm, tres perímetros, cuatro capas superiores e inferiores, relleno al 20 %, soportes al 20 % y sin borde adicional. La repetición dio los mismos ocho totales de longitud y tiempo. Son estimaciones de ese perfil, pendientes de impresión.
 
-**Recomendación por familia.** Mantener desactivadas las dos continuas por el escaso ahorro frente al tiempo añadido. Descartar estas ventanas en las dos segmentadas por espesor insuficiente y conflicto con el segundo cierre. No se habilita ningún vaciado sin decisión posterior.
+**Decisión por familia.** Mantener desactivadas las dos continuas por el escaso ahorro frente al tiempo añadido. Descartar estas ventanas en las dos segmentadas por espesor insuficiente y conflicto con el segundo cierre. No se habilita ningún vaciado sin decisión posterior.
 
 ## Verificación digital ejecutada
 
