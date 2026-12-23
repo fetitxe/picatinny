@@ -84,6 +84,7 @@ function clampBody(ops,spec,{id,side,origin:[x]}) {
   if (i<0) throw new Error('unsupported');
   let body = alongX(ops,clampSections(spec)[i],x-spec.length/2,spec.length);
   const axis = x+(spec.zones?.locator.x??0), end = spec.width/2+1;
+  const closure=spec.closure;
   const tools = [ops.cylinder([axis,-end,closure.z],[0,1,0],closure.bore/2,2*end)];
   if (side<0 && spec.wall) {
     const {length,height,thickness,y,hole}=spec.wall;

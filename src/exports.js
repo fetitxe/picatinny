@@ -7,7 +7,7 @@ export const inventory = design=>projectInventory(design).parts.map(p=>p.id);
 
 export function exportFile(design,model,scope) {
   if ((design.auxiliaries || design.rail?.tube || design.rail?.lugs || design.rail?.blocks ||
-      design.clamp?.hook?.enabled || design.clamp?.control || design.clamp?.tripart || design.clamp?.zones || design.clamp?.blocks) &&
+      design.clamp?.hook?.enabled || design.clamp?.bolt || design.clamp?.control || design.clamp?.tripart || design.clamp?.zones || design.clamp?.blocks) &&
       resolveDesign(design).errors.length) throw new Error('dimensions');
   return exportInventory(projectInventory(design),model,scope);
 }

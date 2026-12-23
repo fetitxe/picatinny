@@ -177,9 +177,9 @@ test('P1-A two conflicts and simulated future revision never lose project decisi
   const active = parseDesign(draft);
   assert.deepEqual(resolveDesign(active).errors.map(e=>e.code),['profileConflict','closureReserve']);
   assert.throws(()=>generateDesign(wasm,active),/dimensions/);
-  const future = {...JSON.parse(draft),schema:20,auxiliaries:[{kind:'sample'}]};
+  const future = {...JSON.parse(draft),schema:21,auxiliaries:[{kind:'sample'}]};
   assert.throws(()=>parseDesign(JSON.stringify(future)),/version/);
-  assert.throws(()=>parseDesign(JSON.stringify({...future,schema:19})),/invalidFile/);
+  assert.throws(()=>parseDesign(JSON.stringify({...future,schema:20})),/invalidFile/);
   for (const extra of [{auxiliaries:[]},{schema:5},{parts:[]},{inventory:{}}]) {
     const d = {...active,...extra};
     assert.throws(()=>resolveDesign(d),/archive/);

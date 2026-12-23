@@ -9,8 +9,8 @@ export const cam = Object.freeze({washer:1.5,radius:8,plate:7.5,arm:44,half:6,ax
   travel:.5,adjust:2,recess:2.2,thread:8});
 export const nameOf = key=>key==='knob'?'handKnob':key==='cam'?'quickCam':'originalBolt';
 export function selectControl(body,key) {
-  const {control,...rest} = body;
-  return key==='standard'?rest:{...rest,control:key};
+  const {control,bolt,...rest} = body;
+  return key==='standard'?rest:key==='m3'?{...rest,bolt:'M3'}:{...rest,control:key};
 }
 
 // All dimensions in the axial stack are nominal. Move the seat of the

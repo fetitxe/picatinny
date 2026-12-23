@@ -3,7 +3,7 @@ import { sweptSection } from './hook.js';
 import { post } from './bracket.js';
 import * as THREE from 'three';
 import { cam,knob,hexHead } from './controls.js';
-import { closureZ } from './operations.js';
+import { closureZ } from './closure.js';
 
 // A temporary inspection guide in assembly coordinates. It never joins
 // the list of selectable parts or the buffers shared with the exporter.

@@ -5,18 +5,15 @@ import { blocksPin, touchesGroove } from './axial.js';
 import { section, toMM, topWidth, SCALE } from './reference.js';
 import { ticks, minFeature } from './rail.js';
 import { resolveProject, resolveBlocks, regeneration } from './fixings.js';
-import { surface, splitGap, clampBottom, headPocket, bevel } from './operations.js';
-import { m4, resolveStops, blocksStop, sides, withStop } from './auxiliary.js';
+import { surface, bevel } from './operations.js';
+import { m4 as closure,closureFor } from './closure.js';
+import { resolveStops, blocksStop, sides, withStop } from './auxiliary.js';
 import { projectInventory } from './inventory.js';
 import { checkTripart, steppedSections } from './tripart.js';
 import { resolveZones, zoneRules, bodyLengthRange } from './zones.js';
 import { resolveControl, controlObstacle, washerFlight, hexHead } from './controls.js';
 
-// Documented commercial envelopes and editor conventions, see docs/MORDAZA.md.
-export const closure = Object.freeze({
-  ...m4, headPocket, nutPocket:7.2,
-  seat:12.7, gap:splitGap, bottom:clampBottom, relief:.3,
-});
+export { closure };
 const c = closure;
 export const splitLimit = (toMM(topWidth)-c.gap)/2-1;
 export const bounds = Object.freeze({
@@ -46,7 +43,7 @@ export function clampSections(spec) {
 
 // With a single centered shaft there is no pitch constraint on another slot.
 // Test the section below the top plane, including radial travel in the bore.
-export function slotCheck(width,depth,shape='flat') {
+export function slotCheck(width,depth,shape='flat',c=closure) {
   if (!(width>0 && depth>0 && Number.isFinite(width+depth)) ||
       !['flat','round'].includes(shape) || (shape==='round' && Math.abs(2*depth-width)>1e-8))
     throw new Error('dimensions');
@@ -60,6 +57,7 @@ export function slotCheck(width,depth,shape='flat') {
 }
 
 export function checkClosure(spec) {
+  const c=spec.closure??closure;
   const seat = spec.drive?.seat??c.seat;
   const fits = spec.drive ?
     spec.drive.minOverlap>0 && spec.drive.depth>=hexHead.depth-1e-9 &&
@@ -73,7 +71,7 @@ export function checkClosure(spec) {
     c.z+Math.max(c.headPocket,c.nutPocket)/2<spec.top &&
     c.z-Math.max(c.headPocket,c.nutPocket)/2>spec.bottom &&
     Math.max(c.headPocket/2,c.nutPocket/Math.sqrt(3))<(spec.zones?.span??spec.length)/2 &&
-    slotCheck(toMM(section.groove),toMM(section.depth)).fits;
+    slotCheck(toMM(section.groove),toMM(section.depth),'flat',c).fits;
 }
 
 function readClamp(input,errors) {
@@ -92,7 +90,12 @@ function readClamp(input,errors) {
   const zones = resolveZones(input,errors);
   if (Object.keys(values).length!==4 || (input.zones?.enabled && !zones)) return;
   const {clampLength:length,clampWidth:width,clampHeight:height,split} = values;
-  const result = {length,width,height,split,bottom:c.bottom,top:height+c.bottom};
+  if (Object.hasOwn(input,'bolt') && (input.bolt!=='M3' || Object.hasOwn(input,'control'))) {
+    errors.push({field:'control',code:'closureConflict'});
+    return;
+  }
+  const hardware=closureFor(input);
+  const result = {length,width,height,split,closure:hardware,bottom:hardware.bottom,top:height+hardware.bottom};
   if (zones) result.zones = zones;
   if (input.tripart) result.tripart = input.tripart;
   if (Object.hasOwn(input,'control')) {
@@ -106,6 +109,7 @@ function readClamp(input,errors) {
 // Clearance from a lateral base fastening to the footprint of the clamp.
 // A strap reserves a vertical passage. For a screw use its head height only.
 function blocksMount(cut,x,clamp) {
+  const c=clamp.closure;
   if (cut.kind==='axial') return blocksPin(cut,x+(clamp.zones?.locator.x??0),c);
   if (clamp.drive && controlObstacle(clamp.drive,cut,x+(clamp.zones?.locator.x??0),c.z)) return true;
   const dy = Math.abs(cut.y)-clamp.width/2;
@@ -113,7 +117,7 @@ function blocksMount(cut,x,clamp) {
   // A vertical band outside the clamp may still cross a nut's service path.
   if (cut.headHeight===undefined) {
     if (hookConflict(clamp.hook,cut,x) || wallPath(clamp.wall,cut,x,clamp.top)) return true;
-    if (!clamp.drive && (clamp.tripart?.active || clamp.zones || clamp.wall || clamp.hook)) {
+    if (!clamp.drive && (c.metric==='M3' || clamp.tripart?.active || clamp.zones || clamp.wall || clamp.hook)) {
       const radius = cut.y<0 ? c.head/2 : c.nutFlats/Math.sqrt(3);
       if (Math.abs(cut.x-x-(clamp.zones?.locator.x??0))-cut.dx-radius<minFeature-1e-9) return true;
     }
@@ -266,7 +270,7 @@ export function axialReport(design,resolved=resolveDesign(design)) {
   if (!spec?.minimal || (design.clamp && !clamp)) return;
   const slots = test=>spec.centers.flatMap((x,i)=>test(x)?[i+1]:[]);
   const openings = spec.cuts.filter(p=>p.kind==='axial').map(p=>({
-    id:p.id,touched:slots(x=>touchesGroove(p,x)),blocked:slots(x=>blocksPin(p,x,c)),
+    id:p.id,touched:slots(x=>touchesGroove(p,x)),blocked:slots(x=>blocksPin(p,x,clamp?.closure??c)),
   }));
   const mounts = clamp && positions(spec,clamp).filter(mount=>
     !resolveStops(design,{spec,mount,clamp}).some(p=>p.code==='stopClamp'))

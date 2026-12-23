@@ -1,5 +1,6 @@
 export const controlLabels = {
   es:{
+    smallBolt:'Tornillo M3 × 30',smallBoltInfo:'Rosca completa. Introduce el tornillo con llave recta de 2,5 mm por A y la tuerca M3 por B. Para cambiarla, retira el tornillo y empújala desde A con un botador plano de Ø3,2 mm. Una ranura y más juego longitudinal que con M4. Pomo y leva solo en M4.',
     control:'Accionamiento',originalBolt:'Tornillo M4 × 30',handKnob:'Pomo manual · DIN 466',quickCam:'Leva rápida · M4',
     controlInfo:'M4 × {n} DIN 933 desde B · asiento a {depth} mm de la cara exterior. Una sola ranura.',
     knobInfo:'En A, tuerca moleteada DIN 466 M4 de Ø16 mm. Una vuelta desplaza el pomo 0,7 mm. Reserva ±8 mm alrededor del eje. Para retirar el vástago hay que desenroscar el pomo.',
@@ -17,6 +18,7 @@ export const controlLabels = {
     controlView:'Ver mando',controlTravel:'Recorrido del mando',tight:'Cerrado',loose:'Una vuelta',raised:'Abierto',
   },
   en:{
+    smallBolt:'M3 × 30 screw',smallBoltInfo:'Fully threaded. Insert the screw with a straight 2.5 mm hex key from A and the M3 nut from B. To replace the nut, remove the screw and push the nut out from A with a flat Ø3.2 mm punch. One slot with more longitudinal play than M4. Knob and cam use M4 only.',
     control:'Actuation',originalBolt:'M4 × 30 screw',handKnob:'Hand knob · DIN 466',quickCam:'Cam lever · M4',
     controlInfo:'M4 × {n} DIN 933 from B · seat {depth} mm from the outside face. One slot.',
     knobInfo:'On A, Ø16 mm DIN 466 M4 knurled nut. One turn moves the knob 0.7 mm. Allow 8 mm around the axis. Unscrew it fully to remove the shaft.',

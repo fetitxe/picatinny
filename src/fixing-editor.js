@@ -10,7 +10,7 @@ import { bridgeLength } from './tube.js';
 import { clearPending,faceSide,shoulder } from './tripart.js';
 import { bodiesFor } from './inventory.js';
 
-import { adjustment, footprint, hasFinish, reserve, closureBand } from './operations.js';
+import { adjustment, footprint, hasFinish, reserve } from './operations.js';
 const node = (tag,parent,text,cls) => {
   const part = document.createElement(tag);
   if (text!==undefined) part.textContent = text;
@@ -56,7 +56,7 @@ function drawMap(spec,errors,t,el,titleOf) {
   shape('rect',{x:X(-length/2),y:Y(protectedY),width:length*scale,height:2*protectedY*scale},'strip');
   if (spec.zones) for (const [a,b] of spec.zones.gaps)
     shape('rect',{x:X(a),y:Y(base.max),width:(b-a)*scale,height:base.width*scale},'zone-gap');
-  if (spec.onClamp) shape('rect',{x:X((spec.zones?.locator.x??0)-closureBand),y:Y(base.max),width:2*closureBand*scale,height:base.width*scale},'strip');
+  if (spec.onClamp) shape('rect',{x:X((spec.zones?.locator.x??0)-spec.closureBand),y:Y(base.max),width:2*spec.closureBand*scale,height:base.width*scale},'strip');
   if (spec.tube) {
     const {x,r,span,band} = spec.tube;
     shape('rect',{x:X(-length/2),y:Y(r),width:length*scale,height:2*r*scale},'control-tube');

@@ -13,7 +13,7 @@ import { resolveRail, ticks, minFeature } from './rail.js';
 import { createBlock, requested, active, pattern, rotates, maxItems, identify, usesPattern, circular } from './fixing-catalog.js';
 
 import { adjustment, corners, footprint, dimensions, hasFinish,
-  protectedY, closureBand, closureZ, headPocket, reserve, short, surface } from './operations.js';
+  protectedY, reserve, short, surface } from './operations.js';
 export { protectedY };
 
 const round = value => String(Math.sign(value)*Math.round(Math.abs(value)*SCALE+1e-8)/SCALE);
@@ -48,9 +48,9 @@ export function separation(a,b) {
 
 function obstructs(spec,p) {
   if (spec.control && controlCut(spec,p)) return true;
-  if (!spec.onClamp || !short(Math.abs(p.x-(spec.zones?.locator.x??0))-p.dx-closureBand)) return false;
+  if (!spec.onClamp || !short(Math.abs(p.x-(spec.zones?.locator.x??0))-p.dx-spec.closureBand)) return false;
   // The head seat is the highest cut of the shared transverse closure.
-  return !p.face || p.openings.some(t=>spec.roof-t.depth<closureZ+headPocket/2+faceFloor-1e-9);
+  return !p.face || p.openings.some(t=>spec.roof-t.depth<spec.closure.z+spec.closure.headPocket/2+faceFloor-1e-9);
 }
 function distance(spec,a,b) {
   return separation(reserve(spec,a),reserve(spec,b));
@@ -156,7 +156,7 @@ function* candidates(spec,shape,count,obstacles) {
       const points = [x,lo+gap+.0001,hi-gap-.0001];
       for (let i=0;i<count;i++) points.push(lo+gap+i*(2*shape.dx+minFeature+.0001));
       for (const side of [-1,1]) {
-        points.push(limit+side*(closureBand+gap+.0001));
+        points.push(limit+side*(spec.closureBand+gap+.0001));
         for (const q of obstacles) points.push(q.x+side*(q.dx+gap+.0001));
       }
       for (const pos of points) if (pos>=lo+gap-1e-9 && pos<=hi-gap+1e-9)
@@ -167,7 +167,7 @@ function* candidates(spec,shape,count,obstacles) {
   const columns = Math.ceil(count/primary.length);
   const xs = n=>Array.from({ length:n },(_,i)=>length*((i+.5)/n-.5));
   if (spec.onClamp) {
-    const start = closureBand+shape.dx+minFeature;
+    const start = spec.closureBand+shape.dx+minFeature;
     const positions = Math.ceil(columns/2);
     for (let i=0;i<positions;i++) for (const sign of [-1,1])
       for (const y of primary) yield [sign*(start+(room-start)*(i+.5)/positions),y];

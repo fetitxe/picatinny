@@ -59,6 +59,7 @@ Corte documental de la candidata 0.18.0, 22 de diciembre de 2026. La revisión d
 | Bushnell Engage SENDX2680A, manual 5LIM p. 4 | Cada uno de los dos raíles y su entorno, incluido el acceso del mando | Sin ensayo físico |
 | [RAM-B-347U y HellermannTyton T50R](FIJACIONES.md) | Centros, acceso, cinta y su recorrido a través del paso | Sin ensayo físico |
 | [Serie corta CNC Kitchen M3–M5, DIN 912 e ISO 10642](CATALOGO.md) | Alojamiento, inserción, cabeza y fondos tras fabricar | Sin ensayo físico |
+| [M3 × 30 de rosca completa y tuerca M3](ETAPA-P2-5a.md) | Medir cabeza, longitud y tuerca. Comprobar la llave, el acceso de extracción y el juego longitudinal en la ranura | Sin ensayo físico |
 | [M4 × 30 y tuerca de la Mordaza](MORDAZA.md) y [tope desmontable](ETAPA-P1-4.md) | Montaje y extracción de cada cierre. Las secciones ideales de ranura Weaver solo sirven de controles digitales | Sin ensayo físico |
 | [3M 5952F de 12 mm y supermagnete S-10-03-N](FIJACIONES-DE-CARA.md) | Espesor, apoyo, profundidad, orientación y holgura de los rebajes. Se desconocen adhesión y retención reales | Sin ensayo físico |
 | [ARRI Interfaces 2023-05 y SmallRig 2174](FIJACIONES-DE-CARA.md) | Mecanizado posterior del piloto de ⅜-16 UNC, tolerancias de pasadores y apoyo | Sin ensayo físico |

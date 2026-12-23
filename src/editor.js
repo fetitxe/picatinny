@@ -189,7 +189,7 @@ el('showPost').onchange = e=>viewer?.travel(e.target.checked,0);
 el('controlTravel').oninput = travel;
 function presentControl(active) {
   const {clamp} = design, {drive} = resolution.clamp??{};
-  const key = clamp.control??'standard', cam = key==='cam';
+  const key = clamp.bolt==='M3'?'m3':clamp.control??'standard', cam = key==='cam';
   const select = el('control');
   select.value = key;
   select.removeAttribute('aria-invalid');
@@ -207,13 +207,13 @@ function presentControl(active) {
     limits.push(t(nameOf(other))+' · '+t(reason.code));
   }
   el('controlLimits').textContent = limits.join(' ');
-  el('controlHardware').textContent = !clamp.control?t('bolt'):!drive?t('controlUnavailable'):
+  el('controlHardware').textContent = key==='m3'?t('smallBolt'):!clamp.control?t('bolt'):!drive?t('controlUnavailable'):
     t('controlInfo').replace('{n}',drive.length).replace('{depth}',fmt(drive.depth));
   el('controlReach').textContent = drive?t('controlReach').replace('{closed}',fmt(drive.closed))
     .replace('{open}',fmt(drive.open)).replace('{min}',fmt(drive.minOverlap)):'';
   el('controlNote').hidden = !clamp.control;
-  el('boltHint').textContent = t(clamp.control?(cam?'camInfo':'knobInfo'):(active?'tripartBolt':'boltHint'))+
-    (clamp.zones?.enabled?' '+t('zoneBolt'):'');
+  el('boltHint').textContent = (key==='m3'?t('smallBoltInfo'):t(clamp.control?(cam?'camInfo':'knobInfo'):(active?'tripartBolt':'boltHint')))+
+    (clamp.zones?.enabled?' '+t('zoneBolt').replace('{metric}',clamp.bolt??'M4'):'');
   el('controlTravel').setAttribute('aria-label',t('controlTravel'));
   el('controlTravel').max = cam?90:360;
   el('travelEnd').textContent = t(cam?'raised':'loose');
@@ -331,8 +331,8 @@ function presentFields() {
   const {mount,spec} = resolution;
   const locator = resolution.clamp?.zones?.locator;
   el('mountInfo').textContent = !resolution.clamp || (both && !spec) ? '' :
-    !both ? (locator?t('zoneVirtual').replace('{x}',fmt(locator.x)):t('virtual')) :
-    mount ? t(resolution.clamp.zones?'zoneMount':'position').replace('{n}',mount.index+1).replace('{count}',spec.centers.length)
+    !both ? (locator?t('zoneVirtual').replace('{metric}',resolution.clamp.closure.metric).replace('{x}',fmt(locator.x)):t('virtual')) :
+    mount ? t(resolution.clamp.zones?'zoneMount':'position').replace('{metric}',resolution.clamp.closure.metric).replace('{n}',mount.index+1).replace('{count}',spec.centers.length)
       .replace('{x}',fmt(mount.x)).replace('{slot}',fmt(mount.slot??mount.x)) :
       t(resolution.errors.some(e=>e.code==='mountBlocked')?'mountBlocked':'noMount');
 }

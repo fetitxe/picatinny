@@ -1,3 +1,4 @@
+import { closureFor } from './closure.js';
 import { resolveHook } from './hook.js';
 import { resolveBracket } from './bracket.js';
 import { exitEdge } from './lugs.js';
@@ -10,11 +11,6 @@ import { resolveZones } from './zones.js';
 
 export const protectedY = toMM(section.outside)/2;
 export const clampBand = protectedY+.3;
-export const closureBand = 7.2/Math.sqrt(3);
-export const splitGap = .6;
-export const clampBottom = -5.4;
-export const closureZ = .75;
-export const headPocket = 7.4;
 export const bevel = .3;
 export const currentSupport = draft=>({...draft,adjustment:draft.adjustment??null});
 export const isClamp = d=>'clampLength' in d;
@@ -40,11 +36,12 @@ export function surface(draft) {
   const [length,width,thickness] = dims.map(toMM);
   const zones = resolveZones(draft);
   if (draft.zones?.enabled && !zones) return;
-  const spec = {length,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
+  const closure=closureFor(draft);
+  const spec = {length,closure,base:{min:-width/2,max:width/2,width,thickness},delta,band:clampBand,onClamp:true,
     ...(draft.control?{control:draft.control}:{}),
     ...(zones?{zones}:{}),
     ...(draft.tripart?{tripart:draft.tripart}:{}),
-    seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:splitGap/2,closureBand,roof:thickness+clampBottom};
+    seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:closure.gap/2,closureBand:closure.band,roof:thickness+closure.bottom};
   const wall=resolveBracket(draft,spec);
   const hook=resolveHook(draft,spec);
   return {...spec,...(wall?{wall}:{}),...(hook?{hook}:{})};

@@ -20,7 +20,7 @@ export function describeAxial(t,design) {
   const {count,openings,mounts,stops} = report;
   const lines = [t('count')+' · '+count+'  (−X → +X)'];
   for (const p of openings) lines.push(p.id.toUpperCase()+' · '+t('axialTouches')+' '+numbers(p.touched)+
-    ' · '+t('axialBlocks')+' '+numbers(p.blocked));
+    ' · '+t('axialBlocks').replace('{metric}',design.clamp?.bolt??'M4')+' '+numbers(p.blocked));
   if (mounts) lines.push(t('axialClamp')+' ('+mounts.length+') · '+numbers(mounts));
   lines.push(t('axialStops')+' · −X  '+numbers(stops[0])+'  /  +X  '+numbers(stops[1]));
   return lines.join('\n');

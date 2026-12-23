@@ -110,6 +110,24 @@ def inspect(path, ref):
     require(euler == ref["euler"], ("Euler", euler, ref["euler"]))
     match_axes(cylinders, ref["cylinders"])
     match_axes(cones, [[x, y, z-r] for x, y, r, z in ref["cones"]])
+    if ref.get("small"):
+        x, side = ref["small"]["at"], ref["small"]["side"]
+        hits = IntCurvesFace_ShapeIntersector()
+        hits.Load(solid, 1e-7)
+
+        def section_hits(origin, direction):
+            hits.Perform(gp_Lin(gp_Pnt(*origin), gp_Dir(*direction)), -100, 200)
+            require(hits.IsDone(), "M3 section")
+            return [hits.WParameter(i+1) for i in range(hits.NbPnt())]
+
+        if side:
+            seats = section_hits((x+2.55, 0, .75), (0, 1, 0))
+            close([max(side*y for y in seats)], [13.2])
+            for y, r in [(12.5, 1.7), (14.2, 2.95 if side < 0 else 2.85)]:
+                levels = section_hits((x, side*y, 0), (0, 0, 1))
+                close([min(levels, key=lambda a: abs(a-z)) for z in (.75-r, .75+r)], [.75-r, .75+r])
+        else:
+            close([min(section_hits((x, 0, 0), (0, 0, 1)))], [2.45])
     if ref.get("lid"):
         h = ref["lid"]
         y, z = h["y"], h["roof"]
@@ -260,19 +278,20 @@ def browser(profile, rows):
     (folder / "native.json").write_text(json.dumps(dict(files=files, pairs=pairs), indent=2))
 
 
-rows = json.loads((OUT / "matrix/matrix.json").read_text())
-results, groups = [], {}
-for row in rows:
-    try:
-        solid, result = inspect(OUT / "matrix" / row["file"], row)
-        results.append(result)
-        groups.setdefault(row["key"], {})[row["id"]] = solid
-    except Exception:
-        print(row["file"])
-        raise
-pairs = {key: contacts(parts) for key, parts in groups.items() if len(parts) > 1}
-print(len(results), "STEP", sum(map(len, pairs.values())), "pairs", max(r["delta"] for r in results))
-(OUT / "matrix/native.json").write_text(json.dumps(dict(version=version("cadquery-ocp-novtk"),
-                                                        results=results, pairs=pairs), indent=2))
-for engine in sys.argv[1:]:
-    browser(engine, rows)
+if __name__ == "__main__":
+    rows = json.loads((OUT / "matrix/matrix.json").read_text())
+    results, groups = [], {}
+    for row in rows:
+        try:
+            solid, result = inspect(OUT / "matrix" / row["file"], row)
+            results.append(result)
+            groups.setdefault(row["key"], {})[row["id"]] = solid
+        except Exception:
+            print(row["file"])
+            raise
+    pairs = {key: contacts(parts) for key, parts in groups.items() if len(parts) > 1}
+    print(len(results), "STEP", sum(map(len, pairs.values())), "pairs", max(r["delta"] for r in results))
+    (OUT / "matrix/native.json").write_text(json.dumps(dict(version=version("cadquery-ocp-novtk"),
+                                                            results=results, pairs=pairs), indent=2))
+    for engine in sys.argv[1:]:
+        browser(engine, rows)

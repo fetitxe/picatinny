@@ -12,7 +12,7 @@ function draw(spec,t,fmt) {
   if (!z) return;
   const scale = 296/spec.length, X = x=>160+scale*x;
   const gap = Math.min(...z.gaps.slice(1,-1).map(([a,b])=>b-a));
-  detail.textContent = t('zoneDetails').replace('{n}',z.locator.id+1)
+  detail.textContent = t('zoneDetails').replace('{metric}',spec.closure.metric).replace('{n}',z.locator.id+1)
     .replace('{x}',fmt(z.locator.x)).replace('{gap}',fmt(gap));
   svg.setAttribute('aria-label',t('zoneDrawing')+' '+detail.textContent);
   svg.innerHTML = '<path fill="#899b72" d="M12 9h296v18H12Z"/>'+

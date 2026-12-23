@@ -1,3 +1,4 @@
+import { metricCases } from './metric-cases.mjs';
 import { lidCases } from './lid-cases.mjs';
 import { hookCases } from './hook-cases.mjs';
 import { bracketCases } from './bracket-cases.mjs';
@@ -47,6 +48,7 @@ export function* axialCases() {
 }
 
 export function* cases() {
+  yield* metricCases();
   yield* lidCases();
   yield* hookCases();
   yield* bracketCases();
@@ -139,9 +141,10 @@ export function references(design,meshes) {
       cuts = id==='tube_bridge'?bridgeSpec(spec.tube).cuts:spec.cuts;
     } else if (id!=='hook_lid') {
       const at = x+(owner==='clamp'?clamp.zones?.locator.x??0:0);
-      cylinders.push([1,at,closure.z,closure.bore/2]);
+      const bolt=owner==='clamp'?clamp.closure:closure;
+      cylinders.push([1,at,bolt.z,bolt.bore/2]);
       if (owner==='clamp') {
-        if (side<0 && !clamp.drive) cylinders.push([1,at,closure.z,closure.headPocket/2]);
+        if (side<0 && !clamp.drive) cylinders.push([1,at,bolt.z,bolt.headPocket/2]);
         cuts = clamp.cuts.filter(p=>faceSide(clamp,p.y)===side);
       }
     }
@@ -157,7 +160,9 @@ export function references(design,meshes) {
       if (p.kind==='counterbore' || p.kind==='axial') cylinders.push([2,u,p.y,p.rim]);
       if (p.kind==='countersink') cones.push([u,p.y,p.rim,target.max[2]-(id==='rail'?9.3218:0)]);
     }
-    return {id,...(id==='hook_lid'?{lid:{...clamp.hook,origin:x}}:{}),...(hook?{hook:{...hook,origin:x}}:{}),...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
+    const small=owner==='clamp' && id!=='hook_lid' && clamp.closure.metric==='M3' ?
+      {at:x+(clamp.zones?.locator.x??0),side}:undefined;
+    return {id,small,...(id==='hook_lid'?{lid:{...clamp.hook,origin:x}}:{}),...(hook?{hook:{...hook,origin:x}}:{}),...(wall?{wall:{...wall,origin:x,roof:clamp.top}}:{}),box:[...target.min,...target.max],volume:target.volume,cylinders,cones,
       axial:cuts.filter(p=>p.kind==='axial').map(p=>[p.x,p.radius,p.rim,p.seat]),
       ends:id==='rail'?[[-1,spec.left],[1,spec.right]].filter(([,e])=>e.smooth)
         .map(([sign,e])=>[sign,spec.length/2,e.length,e.rise]):[],

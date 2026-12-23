@@ -31,8 +31,6 @@ export function hexagon(flats,z) {
   const x = flats/Math.sqrt(3);
   return [[-x,z],[-x/2,z-flats/2],[x/2,z-flats/2],[x,z],[x/2,z+flats/2],[-x/2,z+flats/2]];
 }
-const bore = circle(c.bore/2,c.z);
-const pockets = [circle(c.headPocket/2,c.z),hexagon(c.nutPocket,c.z)];
 
 // Shoelace area and integral of Z over a polygon, independent of the CSG.
 function integrals(poly) {
@@ -45,7 +43,7 @@ function integrals(poly) {
   }
   return {area,moment};
 }
-function boreBelow(plane) {
+function boreBelow(plane,bore) {
   return integrals(bore.flatMap(([x,z],i)=>{
     const [u,v] = bore[(i+1)%bore.length];
     const pts = z<plane ? [[x,z]] : [];
@@ -53,20 +51,23 @@ function boreBelow(plane) {
     return pts;
   }));
 }
-const below = boreBelow(0);
-const above = integrals(bore).area-below.area;
 
 const disk = r=>Math.PI*r*r;
 // Area and first moment of the circular segment below the plane.
-function circularBelow(plane) {
+function circularBelow(plane,c) {
   const r = c.bore/2, h = c.z-plane, l = Math.sqrt(r*r-h*h);
   const area = r*r*Math.acos(h/r)-h*l;
   return {area,moment:c.z*area-2*l**3/3};
 }
-const segment = circularBelow(0);
-const cap = disk(c.bore/2)-segment.area;
+function toolsFor(c) {
+  const bore = circle(c.bore/2,c.z);
+  const pockets = [circle(c.headPocket/2,c.z),hexagon(c.nutPocket,c.z)];
+  const below = boreBelow(0,bore), segment = circularBelow(0,c);
+  return {bore,pockets,below,segment,above:integrals(bore).area-below.area,cap:disk(c.bore/2)-segment.area};
+}
 
 export function controlHalf(spec,index,x,analytic=false) {
+  const c=spec.closure, {above,below,segment,cap,pockets}=toolsFor(c);
   const side = index===0?-1:1;
   const stepped = spec.tripart?.active;
   const edge = stepped ? side*shoulder.lower : spec.split+side*c.gap/2;
@@ -103,6 +104,7 @@ export function controlHalf(spec,index,x,analytic=false) {
 }
 
 export function controlCenter(spec,x,analytic=false) {
+  const {above,cap}=toolsFor(spec.closure);
   const {foot,neck,ledge} = shoulder;
   const gross = 2*spec.length*(foot*ledge+neck*(spec.top-ledge));
   const gaps = (spec.zones?.free??0)*2*foot*zoneRules.relief;
@@ -112,7 +114,8 @@ export function controlCenter(spec,x,analytic=false) {
 
 export function controlStop(x,analytic=false) {
   const {length,width,bottom,top,gap} = stop;
-  const cut = analytic?circularBelow(gap):boreBelow(gap);
+  const {bore}=toolsFor(c);
+  const cut = analytic?circularBelow(gap,c):boreBelow(gap,bore);
   // The portion of the bore inside the cavity was already empty.
   const overlap = 2*((toMM(topWidth)/2+gap)*cut.area-cut.moment);
   return {min:[x-length/2,-width/2,bottom],max:[x+length/2,width/2,top],
@@ -164,9 +167,10 @@ function withSolids({Manifold},x,generate) {
 }
 
 function clampParts(wasm,spec,x,rail,charge) {
+  const c=spec.closure, {bore,pockets}=toolsFor(c);
   const axis = x+(spec.zones?.locator.x??0);
   return withSolids(wasm,axis,({Manifold,own,alongX,alongY,separate})=>{
-    const sweep = spec.tripart?.active || spec.zones || spec.wall || spec.hook;
+    const sweep = c.metric==='M3' || spec.tripart?.active || spec.zones || spec.wall || spec.hook;
     const end = spec.width/2+1;
     const gaps = (spec.zones?.gaps??[]).map(([a,b])=>{
       const lo = a===-spec.length/2?a-1:a, hi = b===spec.length/2?b+1:b;
@@ -239,7 +243,7 @@ function clampParts(wasm,spec,x,rail,charge) {
       const path=(r,a,b)=>alongY(circle(r,hole.z).map(([u,z])=>[u+hole.x,z]),a,b);
       const approach=path(post.tool,inner,end+post.length);
       const object=path(post.radius,y-post.length,y);
-      const screw=path(c.diameter/2,y,inner);
+      const screw=path(2,y,inner); // independent M4 post
       for (const target of [...bodies,...(rail?[rail]:[])])
         for (const test of [approach,object,screw]) separate(target,test);
     }
@@ -258,6 +262,7 @@ function clampParts(wasm,spec,x,rail,charge) {
 
 function stopPart(wasm,{id,side,x},spec,rail,charge) {
   return withSolids(wasm,x,({Manifold,own,alongX,alongY,separate})=>{
+    const {bore}=toolsFor(c);
     const section = stopSection(), expected = controlStop(x);
     const start = spec.length/2+stop.length;
     const [a,b] = [expected.min[0],expected.max[0]];
@@ -286,8 +291,8 @@ function checkAxial(wasm,p,rail,axes,spec) {
     const below = -toMM(section.clearance)-spec.base.thickness-1;
     separate(rail,vertical(p.headRadius,p.seat,above));
     separate(rail,vertical(p.shankRadius,below,above));
-    for (const x of axes) {
-      const travel = circle(c.bore/2,c.z).map(([u,z])=>[x+u,z]);
+    for (const {x,pin} of axes) {
+      const travel = circle(pin.bore/2,pin.z).map(([u,z])=>[x+u,z]);
       separate(head,alongY(travel,-p.headRadius-1,p.headRadius+1));
     }
   });
@@ -330,8 +335,8 @@ export function generateDesign(wasm,design) {
   const parts = [];
   if (design.rail) {
     const rail = generateRail(wasm,design.rail,solid=>{
-      const axes = auxiliaries.map(p=>p.x);
-      if (mount) axes.push(mount.slot??mount.x);
+      const axes = auxiliaries.map(p=>({x:p.x,pin:c}));
+      if (mount) axes.push({x:mount.slot??mount.x,pin:clamp.closure});
       for (const p of spec.cuts) if (p.kind==='axial') checkAxial(wasm,p,solid,axes,spec);
       if (spec.tube) bridge = tubePart(wasm,spec,solid,charge);
       if (clamp) halves = clampParts(wasm,clamp,mount.x,solid,charge);

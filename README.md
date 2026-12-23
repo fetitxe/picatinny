@@ -4,11 +4,13 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión local · P2.4 · 0.26.0.** La Mordaza bipartida continua admite un gancho con tapa rígida opcional para guiar un cable de cámara. El editor abre proyectos v1–v19 y guarda cada proyecto o ficha de biblioteca en [v19](public/project-v19.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-4.md) y la [revisión de propiedad industrial e intelectual](docs/REVISION-PI.md).
+**Versión local · P2.5a · 0.27.0.** Las cuatro variantes de Mordaza admiten el cierre M3 × 30 opcional. El editor abre proyectos v1–v20 y guarda cada proyecto o ficha de biblioteca en [v20](public/project-v20.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-5a.md) y la [revisión de propiedad industrial e intelectual](docs/REVISION-PI.md).
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
 **Picatinny P1 · 0.18.0.** [Fuentes y licencias de Open CASCADE Technology](https://fetitxe.github.io/picatinny/sources/) · [Distribución de STEP](docs/DISTRIBUCION-OCCT.md) · [Pruebas, límites y reversión](docs/ETAPA-P1-12.md). La versión aparece en el pie del editor. Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
+
+Abre el [ejemplo con cierre M3](docs/ejemplo-p2-5a.json) en la versión local. Cambia **Mordaza → Accionamiento** a M4. El pasante manual a 6,5 mm del eje invade la reserva. Se conserva el borrador y se bloquea la exportación CAD. Vuelve a M3 o aleja el punto hasta 7 mm. El M3 deja más juego longitudinal. Usa una llave recta de 2,5 mm desde A y sustituye la tuerca desde B. Comprueba el acceso y el ajuste en el montaje real.
 
 La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
 
@@ -76,7 +78,7 @@ Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza �
 
 ### Probar la sujeción segmentada
 
-1. Añade la Mordaza al Raíl de seis ranuras. En **Sujeción longitudinal**, elige **Segmentada**. El esquema muestra dos zonas de 10 mm en el cuerpo de 24 mm. El círculo identifica el único M4.
+1. Añade la Mordaza al Raíl de seis ranuras. En **Sujeción longitudinal**, elige **Segmentada**. El esquema muestra dos zonas de 10 mm en el cuerpo de 24 mm. El círculo identifica el único cierre.
 2. En **Frente** observa el hueco inferior. En **Sección → X**, compara el cierre en −5,0038 mm, el hueco en +0,9962 mm y el segundo apoyo en +6,9962 mm. Las cifras del visor se miden desde el Raíl. Los campos X1 y X2 se miden desde el centro de la Mordaza.
 3. Cambia X2 a 4 mm. El diagnóstico de separación bloquea las descargas geométricas. Prueba 5 mm o pulsa **Regenerar zonas** para sustituir solo los centros. Las fijaciones se conservan y vuelven a comprobarse.
 4. Prueba **Tripartida** con la misma distribución. Para seis zonas de 10 mm, usa al menos 67 mm de cuerpo y un Raíl con espacio suficiente, por ejemplo de diez ranuras. Con **Continua** se guardan las zonas inactivas. **Quitar ajustes de zonas** pide confirmación.
@@ -152,7 +154,7 @@ El deslizador levanta primero la tapa y después el cable. El STL y el STEP de l
 
 ## Recorrer los ocho ejemplos
 
-En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v19. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
+En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v20. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
 
 | Proyecto | Qué probar |
 |---|---|
@@ -163,7 +165,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v19. La
 | [Mordaza con pomo](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
 | [Conjunto de siete piezas](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
 
-Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v19. La colección mantiene su esquema v1 y convierte todas las entradas a v19 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
+Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v20. La colección mantiene su esquema v1 y convierte todas las entradas a v20 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
 
 ## Usar la biblioteca
 
@@ -178,7 +180,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 En la compilación local, el selector junto al botón de descarga cambia el formato para el conjunto, los grupos y las piezas. **STL** es el valor inicial. **STEP** carga el motor CAD bajo petición, unos 23 MB en bruto. Puedes cancelar durante la carga o entre piezas. Si falla, selecciona STL o vuelve a intentar con una pieza. Una descarga de varias piezas genera un ZIP. Descomprímelo e importa los archivos en el mismo sistema de coordenadas, sin centrado individual. Los cortes de inspección, las separaciones visuales y los herrajes de referencia quedan fuera.
 
-**Guardar JSON** descarga siempre un proyecto v19, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** descarga siempre un proyecto v20, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 
@@ -210,6 +212,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 - [Exportación STEP de P1.11](docs/ETAPA-P1-11.md) · prueba P1-L, matriz de cobertura, límites y reproducción de los lectores externos.
 - [Accionamientos de P1.10](docs/ETAPA-P1-10.md) · prueba P1-K, trayectorias, reservas, JSON v11 y resultados de `npm run verify:controls`.
 - [Fijación central de P2.1c](docs/ETAPA-P2-1c.md) · alturas, posiciones disponibles y pruebas de acceso.
+- [Cierre M3 de P2.5a](docs/ETAPA-P2-5a.md) · [consulta pendiente para paneles ranurados](docs/CONSULTA-INTERFAZ-RANURADA.md).
 - [Tapa rígida de P2.4](docs/ETAPA-P2-4.md) · asiento, acceso, archivo y verificaciones.
 - [Gancho abierto de P2.3](docs/ETAPA-P2-3.md) · abertura, recorrido del cable y pruebas de acceso.
 - [Escuadra lateral de P2.2](docs/ETAPA-P2-2.md) · instalación, acceso y comprobaciones de STL y STEP.

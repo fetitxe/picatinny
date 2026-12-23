@@ -61,8 +61,8 @@ try {
     await page.setViewportSize({width,height:844});
     await select('lang',lang);
     const preview = await page.textContent('#axialPreview');
-    assert(preview.includes(labels[lang].axialBlocks+' 1'));
-    assert(preview.includes(labels[lang].axialBlocks+' 6'));
+    assert(preview.includes(labels[lang].axialBlocks.replace('{metric}','M4')+' 1'));
+    assert(preview.includes(labels[lang].axialBlocks.replace('{metric}','M4')+' 6'));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.locator('#options').screenshot({path:out+'/preview-'+lang+width+'.png'});
   }
@@ -86,7 +86,7 @@ try {
   await ready();
   assert.match(await page.textContent('#axial-report'),/M4 en —/);
   const original=await save();
-  assert.equal(original.schema,19);
+  assert.equal(original.schema,20);
   assert.equal(original.rail.blocks[0].items[0].x,'0');
   const stl=await download('download');
   await writeFile(out+'/between.stl',stl);

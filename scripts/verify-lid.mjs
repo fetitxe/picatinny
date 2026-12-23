@@ -153,7 +153,7 @@ try {
   await load(JSON.parse(await readFile('docs/ejemplo-p2-3.json','utf8')));
   await ready();
   const prior=await save();
-  assert.equal(prior.schema,19);
+  assert.equal(prior.schema,20);
   assert.equal(prior.clamp.hook.lid,undefined);
   assert.deepEqual(prior.clamp.hook.x,'-3');
   for (const [name,key] of [['pair','lid-manual'],['assembly','lid-zip']]) {
@@ -167,7 +167,7 @@ try {
       await writeFile(out+'/'+name+'-'+ext+'.zip',await download('download'));
     }
   }
-  checks.push('v18 to v19, pair and assembly ZIP in STL and STEP with guide');
+  checks.push('v18 to v20, pair and assembly ZIP in STL and STEP with guide');
   assert.deepEqual(errors,[]);
   console.log(engine,browser.version(),checks);
   await writeFile(out+'/checks.json',JSON.stringify({engine,version:browser.version(),checks,errors},null,2));
