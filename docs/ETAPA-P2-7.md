@@ -4,7 +4,7 @@ Estudio local P2-H · 23 de diciembre de 2026 · Base de producto 0.29.0, revisi
 
 [Abrir el ensayo de giro sin conexión](ensayo-p2-7.html) · [Proyecto de montaje v22](ejemplo-p2-7.json) · [Ensayos reproducibles](../experiments/p2-7/)
 
-**Decisión técnica recomendada.** Para apuntar una cámara de observación hacia distintas zonas de una mesa sin cambiar el Raíl, preparar la Mordaza con el patrón existente y comprar la articulación. La placa de ensayo cubre los cuatro centros. Un adaptador específico añadiría otra pieza y otra unión sin resolver una incompatibilidad identificada. La rótula generada supera la prueba de superficies y encuentra un impedimento de montaje. El editor sigue en v22 y no incluye rótulas generadas ni aligeramientos.
+**P2.7 cerrada.** Se mantiene la interfaz comercial y se aplaza la generación de una rótula propia (P2.7b). Para apuntar una cámara de observación hacia distintas zonas de una mesa sin cambiar el Raíl, preparar la Mordaza con el patrón existente y comprar la articulación. La placa de ensayo cubre los cuatro centros. Un adaptador específico añadiría otra pieza y otra unión sin resolver una incompatibilidad identificada. La rótula generada supera la prueba de superficies y encuentra un impedimento de montaje. El editor sigue en v22 y no incluye rótulas generadas ni aligeramientos.
 
 ## Ficha de montaje geométrico
 

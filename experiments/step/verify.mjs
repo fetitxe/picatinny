@@ -1,3 +1,4 @@
+import { legacySTL } from '../../scripts/legacy-stl.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve,dirname } from 'node:path';
@@ -111,7 +112,9 @@ async function measure(profile,browser,limited,monitor) {
     await productPage.click('#download');
     const file = await event;
     assert.equal(file.suggestedFilename(),'picatinny_assembly_mm.zip');
-    assert.equal(hash(await readFile(await file.path())),'c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665');
+    const zip = await readFile(await file.path());
+    assert.equal(hash(zip),'79fbc3822ea405367850eec575a13f895bbe6d75ba93e8ef040e393f8d7f2a79');
+    assert.equal(hash(legacySTL(zip)),'c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665');
   }
   await checkProduct();
   {

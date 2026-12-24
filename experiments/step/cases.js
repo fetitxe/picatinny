@@ -23,7 +23,7 @@ export function makeSample(id,design,{box,prism,cylinder,fuse,cut}) {
   if (id==='rail') {
     const {length:L,left,right,base,centers,cuts,corners} = spec;
     if (left.length || right.length || corners.length || cuts.length!==4 ||
-        cuts.some(p=>p.kind!=='amps')) throw new Error('unsupported');
+        cuts.some(p=>p.kind!=='holes' || p.pattern!=='amps')) throw new Error('unsupported');
     const t = base.thickness, bottom = -toMM(section.clearance)-t;
     let shape = fuse(alongX(profile,-L/2,L),box([-L/2,base.min,bottom],[L,base.width,t]));
     const groove = toMM(section.groove), depth = toMM(section.depth), width = toMM(section.outside)+2;

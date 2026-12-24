@@ -6,7 +6,9 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión local · P2.6 · 0.29.0.** La Mordaza admite una unión en V opcional y la tripartida añade insertos ciegos en el cuerpo central. El editor abre proyectos v1–v22 y guarda cada proyecto o ficha de biblioteca en [v22](public/project-v22.schema.json). GitHub Pages sigue en P1. Conserva los archivos originales para volver a usar versiones anteriores. Consulta el [informe de pruebas](docs/ETAPA-P2-6.md) y la [revisión de propiedad industrial e intelectual](docs/REVISION-PI.md).
+**Versión local · P2.8 · 0.30.0.** [Pruebas, límites y reversión](docs/ETAPA-P2-8.md) · [Revisión de propiedad industrial e intelectual](docs/REVISION-PI.md). La versión publicada sigue en P1. Para orientar una cámara se mantiene la interfaz AMPS para una articulación comprada. La rótula propia queda aplazada y los aligeramientos siguen desactivados.
+
+**Prueba los diez ejemplos de P2.** Descarga tu colección antes de abrir la [colección de ejemplos](public/collection-p2.json), porque la carga sustituye la biblioteca en memoria. Abre una ficha, cambia un parámetro y guarda el proyecto por separado. El editor convierte los proyectos v1–v22 a [v22](public/project-v22.schema.json). Conserva los originales si necesitas volver a P1, que admite hasta v11.
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
@@ -182,7 +184,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v22. La
 | [Mordaza con pomo](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
 | [Conjunto de siete piezas](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
 
-Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v22. La colección mantiene su esquema v1 y convierte todas las entradas a v22 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. Cada pieza STL o STEP admite 16 MiB y el ZIP completo 32 MiB.
+Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v22. La colección mantiene su esquema v1 y convierte todas las entradas a v22 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. El inventario admite hasta 16 piezas y 16 MiB de mallas en conjunto. Cada STL o STEP admite 16 MiB y cada ZIP 32 MiB. Si el cálculo de malla agota sus 15 s, guarda el JSON y pulsa **Recalcular**. Si STEP agota sus 60 s, reintenta o elige STL.
 
 ## Usar la biblioteca
 
