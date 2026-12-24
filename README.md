@@ -1,4 +1,6 @@
-# Picatinny · Alpha Tactical
+# Picatinny · ALPHA WOLVES TACTICAL
+
+Un proyecto autogestionado de **Alpha Wolves**. *Autonomía en común.*
 
 Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. **Componentes auxiliares** permite añadir un tope deslizante por lado.
 
@@ -163,7 +165,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 
 El codificador ZIP adapta el de Killflash y conserva el [aviso MIT de HEXA contributors](public/licenses/HEXA.txt). Funciona localmente sin importar archivos del otro proyecto.
 
-La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. STEP usa [replicad-opencascadejs 1.2.1](public/licenses/OCCT.txt) en un segundo worker, con el [texto de LGPL 2.1](public/licenses/OCCT-LGPL.txt). Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La firma gráfica y la paleta proceden de los maestros de Alpha Tactical.
+La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. STEP usa [replicad-opencascadejs 1.2.1](public/licenses/OCCT.txt) en un segundo worker, con el [texto de LGPL 2.1](public/licenses/OCCT-LGPL.txt). Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La firma gráfica y la paleta proceden de los maestros de ALPHA WOLVES TACTICAL.
 
 Una comprobación geométrica identifica problemas del modelo. El ajuste físico depende también de las contrapartes, el proceso y los ejemplares medidos. Este proyecto excluye las aplicaciones sobre armas, el cálculo de resistencia y la certificación de piezas.
 

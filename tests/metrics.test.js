@@ -51,7 +51,7 @@ test('explicit payload, no free text or coordinates, deduplicated revisions and 
     assert.equal(options.referrerPolicy,'no-referrer');
     assert.equal(options.redirect,'error');
     assert.deepEqual(JSON.parse(options.body),{type:'event',payload:{
-      website,hostname:'fetitxe.github.io',title:'Picatinny · Alpha Tactical',url:'/picatinny/',
+      website,hostname:'fetitxe.github.io',title:'Picatinny · ALPHA WOLVES TACTICAL',url:'/picatinny/',
       language:'es',referrer:'',...expected[i],
     }});
   });

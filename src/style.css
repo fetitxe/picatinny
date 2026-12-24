@@ -10,7 +10,7 @@ h1, h2, p, dl, dd, figure { margin: 0 }
 header, .dark { background: var(--alpha-carbon); color: var(--alpha-mineral) }
 .brandbar, .heading, .intro, .toolbar, .controls, footer, .views, .tabs, .locale, label { display: flex; align-items: center; gap: 12px }
 .brandbar { min-height: 88px; gap: 26px; padding-block: 9px }
-.brandbar img { display: block; width: 185px; height: auto }
+.brandbar img { display: block; width: 246px; height: auto }
 .product { display: grid; gap: 3px; border-left: 2px solid var(--alpha-oxide); padding-left: 26px; font-size: 13px; color: var(--alpha-dark-muted) }
 .product strong { letter-spacing: .14em; color: var(--alpha-mineral) }
 .locale { margin-left: auto; font-size: 13px }
@@ -88,7 +88,7 @@ footer a { color: #4e5e39; font-weight: 600 }
   .dark { min-height: 360px }
   #viewport { min-height: 245px }
   .brandbar { min-height: 72px; gap: 15px }
-  .brandbar img { width: 150px }
+  .brandbar img { width: 186px }
   .product { padding-left: 15px; font-size: 11px }
   .product span, .locale span { display: none }
   .intro { flex-wrap: wrap; padding: 20px 0 18px }
