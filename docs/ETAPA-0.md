@@ -84,7 +84,7 @@ La revisión de Killflash en producción y de su [código de referencia](https:/
 - Explicar junto a cada parámetro qué se mide, desde dónde, qué se deduce y qué puede fallar. Los esquemas de ayuda se identificarán como ilustraciones sin escala. El resumen distinguirá entradas, resultados, referencia dimensional y alcance de validación.
 - Preparar guía de uso, parámetros y archivo JSON, ejemplos comprobados, arquitectura, ensayos y límites. Las ayudas de ambas lenguas deberán usar las mismas referencias y unidades que la documentación.
 - Para [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), comprobar la compilación, el worker y WASM en la subruta `/picatinny/`. Separar validación y publicación. El nombre del sitio es un destino previsto hasta comprobar un despliegue real.
-- Apoyo mediante [Ko-fi de fetitxe](https://ko-fi.com/fetitxe) como en Killflash. Enlace directo con aviso de nueva pestaña, sin incrustación remota, más [configuración de patrocinio](../.github/FUNDING.yml) para el repositorio.
+- Apoyo mediante [Ko-fi del colectivo](https://ko-fi.com/alphawolves) como en Killflash. Enlace directo con aviso de nueva pestaña, sin incrustación remota, más [configuración de patrocinio](../.github/FUNDING.yml) para el repositorio.
 
 ### Umami y privacidad · PR-08 y E-03
 

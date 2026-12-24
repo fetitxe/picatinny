@@ -57,7 +57,7 @@ En la primera publicación de la [revisión 62319ee](https://github.com/fetitxe/
 
 El ZIP generado en ambos contextos coincidió byte a byte con la muestra local de Chrome. Su SHA-256 fue `c1fa9829a0fe87c09979670db7e00dd4bc687f001bf61fcb84ac9b1be4635665`. La interfaz indicó métricas desactivadas y no se observaron intentos de envío. GitHub confirmó el patrocinio habilitado y el enlace de Ko-fi del proyecto. El enlace directo también figura en la página y el README.
 
-Se comprobó además en la vista pública del [repositorio](https://github.com/fetitxe/picatinny) que aparecen el botón Sponsor y la sección Sponsor this project, con destino [ko-fi.com/fetitxe](https://ko-fi.com/fetitxe). La comprobación de la web puede repetirse después de cada compilación pública. Las mediciones y los eventos interceptados se conservan únicamente como evidencias locales de pruebas.
+Se comprobó además en la vista pública del [repositorio](https://github.com/fetitxe/picatinny) que aparecen el botón Sponsor y la sección Sponsor this project, con el enlace de apoyo. El 24 de diciembre de 2026 se actualizó el destino a [ko-fi.com/alphawolves](https://ko-fi.com/alphawolves). La comprobación de la web puede repetirse después de cada compilación pública. Las mediciones y los eventos interceptados se conservan únicamente como evidencias locales de pruebas.
 
 ## Reproducción
 
