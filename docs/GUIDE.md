@@ -6,19 +6,19 @@
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-**Local build · P2.8 · 0.30.0.** GitHub Pages still serves P1. The commercial camera head interface is retained. A generated joint is deferred and weight relief stays disabled for all four Clamp variants. See the [acceptance report](ETAPA-P2-8.md) and [IP review](REVISION-PI.md) in Spanish.
+**Picatinny P2 · 0.30.0.** The commercial camera head interface is retained. A generated joint is deferred and weight relief stays disabled for all four Clamp variants. See the [acceptance report](ETAPA-P2-8.md) and [IP review](REVISION-PI.md) in Spanish.
 
 **Try the ten P2 examples.** Download your current collection before loading the [sample collection](../public/collection-p2.json). Loading replaces your in-memory library. Open an entry, edit a setting and save the project separately. The editor converts v1–v22 projects to [v22](../public/project-v22.schema.json). Keep the originals for P1, which reads up to v11.
 
 The inventory allows up to 16 parts and 16 MiB of meshes in total. If the mesh calculation times out after 15 seconds, save the JSON and choose **Recalculate**. If STEP times out after 60 seconds, retry or select STL.
 
-**Camera orientation study · P2.7.** Open the [AMPS example](ejemplo-p2-7.json) in the local build. The two-piece Clamp uses four blind M4 insert pockets with the pattern rotated 90°. Fit the plate after closing the Clamp and remove it before separating the halves. Check the actual plate, fastener length, seating, tool access and camera sweep. The purchased head is excluded from all downloads. See the [geometric checks in Spanish](ETAPA-P2-7.md).
+**Camera orientation study · P2.7.** Open the [AMPS example](ejemplo-p2-7.json) in the editor. The two-piece Clamp uses four blind M4 insert pockets with the pattern rotated 90°. Fit the plate after closing the Clamp and remove it before separating the halves. Check the actual plate, fastener length, seating, tool access and camera sweep. The purchased head is excluded from all downloads. See the [geometric checks in Spanish](ETAPA-P2-7.md).
 
-**Picatinny P1 · 0.18.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P1-12.md) records the digital checks. Physical fit and strength remain untested.
+**Picatinny P2 · 0.30.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P2-8.md) records the digital checks. Physical fit and strength remain untested.
 
 ## Choose the transverse closure
 
-Open the [segmented three-piece example](ejemplo-p2-5a.json) in the local build. The optional M3 × 30 uses one slot and leaves more longitudinal play than the default M4. A fully threaded screw enters from A with a straight 2.5 mm hex key. The replaceable nut enters from B. Check the real tool access and fit. The knob, cam and separate stops still use M4.
+Open the [segmented three-piece example](ejemplo-p2-5a.json) in the editor. The optional M3 × 30 uses one slot and leaves more longitudinal play than the default M4. A fully threaded screw enters from A with a straight 2.5 mm hex key. The replaceable nut enters from B. Check the real tool access and fit. The knob, cam and separate stops still use M4.
 
 Switch to M4. The manual fastening 6.5 mm from the axis now overlaps the closure reserve. CAD downloads remain blocked until you move the fastening or return to M3. You can save the draft in either state.
 

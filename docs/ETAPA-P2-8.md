@@ -2,7 +2,7 @@
 
 ALPHA WOLVES TACTICAL · 24 de diciembre de 2026 · P2-I · Rama local `p2-local`
 
-**Resultado técnico favorable para la selección de P2.** Queda a decisión del usuario el cierre de la etapa. La entrega permanece en local. P1 sigue como referencia publicada. Tras la actualización de Ko-fi en P1 se reconstruyó el paquete de reversión desde a929119 y se repitió el ciclo con P1 en los tres navegadores. No se ha ejecutado Pages ni se ha configurado Umami.
+**Resultado técnico favorable para la selección de P2.** El usuario cerró P2.8, aceptó la verificación digital de P2 y autorizó su publicación en GitHub Pages. P1 queda como referencia de reversión. Tras la actualización de Ko-fi en P1 se reconstruyó el paquete de reversión desde a929119 y se repitió el ciclo con P1 en los tres navegadores. Esta acta recoge las comprobaciones previas al despliegue. Umami queda pendiente.
 
 [Guía ES](../README.md) · [Guía EN](GUIDE.md) · [Colección de diez ejemplos](../public/collection-p2.json) · [Proyecto v22](../public/project-v22.schema.json) · [Colección v1](../public/library-v1.schema.json)
 

@@ -4,7 +4,7 @@
 
 23 de diciembre de 2026 · P2.4 local · España, Unión Europea y Estados Unidos
 
-**Decisión de distribución.** Se ha retirado la firma comercial que podía sugerir un origen común con un proveedor de accesorios. Se conserva el nombre descriptivo de la interfaz y la identidad del autor fetitxe. Esta revisión técnica no acredita libertad de operación. La revisión de registros y la autorización de una futura publicación siguen pendientes. Los cambios locales no modifican P1 en GitHub Pages ni las revisiones históricas.
+**Decisión de distribución.** Se ha retirado la firma comercial que podía sugerir un origen común con un proveedor de accesorios. Se conserva el nombre descriptivo de la interfaz y la identidad del autor fetitxe. Esta revisión técnica no acredita libertad de operación. La revisión de registros sigue abierta. La autorización del usuario para publicar P2 se documenta en el [acta de aceptación](ETAPA-P2-8.md).
 
 ## Cambios y materiales comprobados
 

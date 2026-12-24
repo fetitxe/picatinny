@@ -6,15 +6,15 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 **[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Versión local · P2.8 · 0.30.0.** [Pruebas, límites y reversión](docs/ETAPA-P2-8.md) · [Revisión de propiedad industrial e intelectual](docs/REVISION-PI.md). La versión publicada sigue en P1. Para orientar una cámara se mantiene la interfaz AMPS para una articulación comprada. La rótula propia queda aplazada y los aligeramientos siguen desactivados.
+**Picatinny P2 · 0.30.0.** [Pruebas, límites y reversión](docs/ETAPA-P2-8.md) · [Revisión de propiedad industrial e intelectual](docs/REVISION-PI.md). Para orientar una cámara se mantiene la interfaz AMPS para una articulación comprada. La rótula propia queda aplazada y los aligeramientos siguen desactivados.
 
 **Prueba los diez ejemplos de P2.** Descarga tu colección antes de abrir la [colección de ejemplos](public/collection-p2.json), porque la carga sustituye la biblioteca en memoria. Abre una ficha, cambia un parámetro y guarda el proyecto por separado. El editor convierte los proyectos v1–v22 a [v22](public/project-v22.schema.json). Conserva los originales si necesitas volver a P1, que admite hasta v11.
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
-**Picatinny P1 · 0.18.0.** [Fuentes y licencias de Open CASCADE Technology](https://fetitxe.github.io/picatinny/sources/) · [Distribución de STEP](docs/DISTRIBUCION-OCCT.md) · [Pruebas, límites y reversión](docs/ETAPA-P1-12.md). La versión aparece en el pie del editor. Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
+**Exportación CAD.** [Fuentes y licencias de Open CASCADE Technology](https://fetitxe.github.io/picatinny/sources/) · [Distribución de STEP](docs/DISTRIBUCION-OCCT.md) · [Historial de P1](docs/ETAPA-P1-12.md). La versión aparece en el pie del editor. Elige **STL** para la malla de impresión o **STEP** para un sólido analítico en milímetros. El [acta de exportación CAD](docs/ETAPA-P1-11.md) recoge la cobertura y las pruebas de relectura.
 
-Abre el [ejemplo con cierre M3](docs/ejemplo-p2-5a.json) en la versión local. Cambia **Mordaza → Accionamiento** a M4. El pasante manual a 6,5 mm del eje invade la reserva. Se conserva el borrador y se bloquea la exportación CAD. Vuelve a M3 o aleja el punto hasta 7 mm. El M3 deja más juego longitudinal. Usa una llave recta de 2,5 mm desde A y sustituye la tuerca desde B. Comprueba el acceso y el ajuste en el montaje real.
+Abre el [ejemplo con cierre M3](docs/ejemplo-p2-5a.json) en el editor. Cambia **Mordaza → Accionamiento** a M4. El pasante manual a 6,5 mm del eje invade la reserva. Se conserva el borrador y se bloquea la exportación CAD. Vuelve a M3 o aleja el punto hasta 7 mm. El M3 deja más juego longitudinal. Usa una llave recta de 2,5 mm desde A y sustituye la tuerca desde B. Comprueba el acceso y el ajuste en el montaje real.
 
 La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
 
@@ -35,7 +35,7 @@ npm run build
 npm run preview
 ```
 
-Abre [la versión local](http://127.0.0.1:4186/picatinny/). Cambia la longitud o el número de ranuras y comprueba el sobrante por lado. Elige los extremos y la base. Usa **Perfil** para inspeccionar la ampliación lateral y **Frente** para ver el reparto longitudinal. Con **Abrir JSON** puedes recuperar [el ejemplo de base asimétrica](public/example-rail.json). La guía de la página ofrece la misma descarga.
+Abre [el editor](https://fetitxe.github.io/picatinny/). Cambia la longitud o el número de ranuras y comprueba el sobrante por lado. Elige los extremos y la base. Usa **Perfil** para inspeccionar la ampliación lateral y **Frente** para ver el reparto longitudinal. Con **Abrir JSON** puedes recuperar [el ejemplo de base asimétrica](public/example-rail.json). La guía de la página ofrece la misma descarga.
 
 En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.json). Pulsa **Editar centros** y modifica un punto. Al estrechar la base, los puntos personalizados se mantienen. Si hay conflictos, pulsa cada diagnóstico para corregirlo o usa **Regenerar** en el bloque correspondiente. Consulta las [referencias, reglas y límites](docs/FIJACIONES.md).
 
@@ -92,7 +92,7 @@ Abre el [ejemplo de conjunto](public/example-assembly.json) o pulsa **Mordaza �
 
 ### Orientar una cámara con una base comercial
 
-Abre la [configuración AMPS de P2.7](docs/ejemplo-p2-7.json) en la versión local. La Mordaza bipartida usa cuatro insertos M4 a 90°. Fija la placa después de cerrar la Mordaza y retírala antes de separar las mitades. La [ficha de montaje](docs/ETAPA-P2-7.md) distingue las cotas publicadas de los calibres de prueba. Comprueba los apoyos, el tornillo y el recorrido del dispositivo real. La articulación comercial queda fuera de las descargas.
+Abre la [configuración AMPS de P2.7](docs/ejemplo-p2-7.json) en el editor. La Mordaza bipartida usa cuatro insertos M4 a 90°. Fija la placa después de cerrar la Mordaza y retírala antes de separar las mitades. La [ficha de montaje](docs/ETAPA-P2-7.md) distingue las cotas publicadas de los calibres de prueba. Comprueba los apoyos, el tornillo y el recorrido del dispositivo real. La articulación comercial queda fuera de las descargas.
 
 ### Probar la unión en V y la placa de instrumentación
 
@@ -246,7 +246,7 @@ Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `n
 
 El codificador ZIP adapta el de Killflash y conserva el [aviso MIT de HEXA contributors](public/licenses/HEXA.txt). Funciona localmente sin importar archivos del otro proyecto.
 
-La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. STEP usa [replicad-opencascadejs 1.2.1](public/licenses/OCCT.txt) en un segundo worker, con el [texto de LGPL 2.1](public/licenses/OCCT-LGPL.txt). Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La cabecera local identifica al autor como fetitxe. El editor es independiente de los fabricantes citados como fuentes.
+La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con Three.js 0.187.0. STEP usa [replicad-opencascadejs 1.2.1](public/licenses/OCCT.txt) en un segundo worker, con el [texto de LGPL 2.1](public/licenses/OCCT-LGPL.txt). Ajv precompila el validador del archivo local. Playwright se utiliza para las pruebas. Se incluyen las licencias de [Manifold](public/licenses/MANIFOLD.txt), [Three.js](public/licenses/THREE.txt) y [Ajv](public/licenses/AJV.txt). La cabecera identifica al autor como fetitxe. El editor es independiente de los fabricantes citados como fuentes.
 
 Una comprobación geométrica identifica problemas del modelo. El ajuste físico depende también de las contrapartes, el proceso y los ejemplares medidos. Este proyecto excluye las aplicaciones sobre armas, el cálculo de resistencia y la certificación de piezas.
 
