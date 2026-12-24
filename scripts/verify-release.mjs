@@ -161,7 +161,6 @@ try {
     await page.waitForFunction(()=>document.querySelector('#entryCount').textContent==='10');
     assert(samples.equals(await download('saveLibrary')));
   };
-  page.once('dialog',d=>d.accept());
   await importSamples();
   await click('closeLibrary');
   report.checks.push('seven-piece project v22, collection v1, STL and STEP');

@@ -14,7 +14,7 @@ header, .dark { background: var(--alpha-carbon); color: var(--alpha-mineral) }
 .product { display: grid; gap: 3px; border-left: 2px solid var(--alpha-oxide); padding-left: 26px; font-size: 13px; color: var(--alpha-dark-muted) }
 .product strong { letter-spacing: .14em; color: var(--alpha-mineral) }
 .locale { margin-left: auto; font-size: 13px }
-.locale select { border: 1px solid #717a70; background: var(--alpha-carbon); border-radius: 6px; padding: 7px 10px }
+.locale select { border: 1px solid #717a70; color: var(--alpha-carbon); background: var(--alpha-mineral); border-radius: 6px; padding: 7px 10px }
 .heading, .intro, .toolbar, .controls, footer { justify-content: space-between }
 .intro { padding: clamp(24px, 4vh, 48px) 0 26px; align-items: end }
 .eyebrow, dt { color: var(--alpha-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .13em }
@@ -90,7 +90,8 @@ footer a { color: #4e5e39; font-weight: 600 }
   .brandbar { min-height: 72px; gap: 15px }
   .brandbar img { width: 186px }
   .product { padding-left: 15px; font-size: 11px }
-  .product span, .locale span { display: none }
+  .product span { display: none }
+  .locale span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .intro { flex-wrap: wrap; padding: 20px 0 18px }
   .cta { padding: 12px 15px; font-size: 13px; gap: 12px }
   .stats { padding-block: 17px }
@@ -112,4 +113,9 @@ footer a { color: #4e5e39; font-weight: 600 }
   .stats div:nth-child(3) { border: 0 }
   #axes { width: 48px; left: 8px }
   footer { font-size: 12px; flex-wrap: wrap }
+}
+@media (max-width: 360px) {
+  .brandbar { gap: 7px }
+  .brandbar img { width: 112px }
+  .product { padding-left: 7px }
 }

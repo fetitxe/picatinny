@@ -4,3 +4,4 @@
 *.wasm binary
 *.stl binary
 *.png binary
+public/collection-p2.json text eol=lf

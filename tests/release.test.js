@@ -91,7 +91,7 @@ test('P1-M each family at both counts or AMPS orientations on both supports gene
 test('P2-I · ten portable projects migrate to v22 and keep the documented geometry',async()=>{
   const text=readFileSync('public/collection-p2.json','utf8');
   const samples=parseLibrary(text);
-  assert.equal(serializeLibrary(samples),text.replaceAll('\r\n','\n'));
+  assert.equal(serializeLibrary(samples),text);
   const keys=['1c','1d','1e','2','3','4','5a','5b','6','7'];
   assert.deepEqual(samples.map(e=>e.id),keys.map(k=>'p2-'+k));
   const wasm=await init();wasm.setup();
