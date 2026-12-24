@@ -167,7 +167,7 @@ async function check(mode, base=root, active=false) {
       for (const event of events) {
         const {language,name,data} = event.payload;
         assert(['es','en'].includes(language));
-        const payload = {website:id,hostname:'fetitxe.github.io',title:'Picatinny · fetitxe',referrer:'',url:'/picatinny/',language};
+        const payload = {website:id,hostname:'fetitxe.github.io',title:'Picatinny · ALPHA WOLVES TACTICAL',referrer:'',url:'/picatinny/',language};
         if (name) {
           assert(['first-generation','generation','download','failure'].includes(name));
           payload.name = name;

@@ -29,7 +29,7 @@ export function metrics(language, env = {
     try {
       if (!active()) return;
       const payload = {
-        website: env.website, hostname: host, url: path, title: 'Picatinny · fetitxe',
+        website: env.website, hostname: host, url: path, title: 'Picatinny · ALPHA WOLVES TACTICAL',
         language: language()==='en'?'en':'es', referrer:'',
       };
       if (name) Object.assign(payload,{name,data});

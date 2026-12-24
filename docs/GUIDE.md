@@ -1,5 +1,7 @@
 # Picatinny · Civil modular mounts
 
+**ALPHA WOLVES TACTICAL** · A self-managed project founded by Alpha Wolves. *Autonomy, together.*
+
 [Open the editor](https://fetitxe.github.io/picatinny/) · [Open with metrics disabled](https://fetitxe.github.io/picatinny/?analytics=off) · [Guía en español](../README.md)
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.

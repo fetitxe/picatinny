@@ -1,3 +1,5 @@
+> Actualización de identidad del 24/12/2026. Alpha Wolves ha adoptado **ALPHA WOLVES TACTICAL**. La [nota de transición](IDENTIDAD.md) distingue la presentación actual de los formatos históricos. Se mantiene la revisión original y sus observaciones sobre terceros.
+
 # Revisión de propiedad industrial e intelectual · Picatinny
 
 23 de diciembre de 2026 · P2.4 local · España, Unión Europea y Estados Unidos

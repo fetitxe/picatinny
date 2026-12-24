@@ -2,7 +2,7 @@
   "name": "picatinny",
   "version": "0.29.0",
   "private": true,
-  "description": "Alpha Tactical · Raíl y Mordaza paramétricos para soportes civiles",
+  "description": "ALPHA WOLVES TACTICAL · Raíl y Mordaza paramétricos para soportes civiles",
   "type": "module",
   "engines": {
     "node": "^22.12.0 || >=24.0.0"
