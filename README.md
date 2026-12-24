@@ -248,4 +248,4 @@ La aplicación ejecuta Manifold 4.0.0 en un worker y representa las mallas con T
 
 Una comprobación geométrica identifica problemas del modelo. El ajuste físico depende también de las contrapartes, el proceso y los ejemplares medidos. Este proyecto excluye las aplicaciones sobre armas, el cálculo de resistencia y la certificación de piezas.
 
-[Apoyar el proyecto en Ko-fi](https://ko-fi.com/fetitxe)
+[Apoyar el proyecto en Ko-fi](https://ko-fi.com/alphawolves)

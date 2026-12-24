@@ -50,7 +50,7 @@ try {
     assert.equal(await page.inputValue('#cadFormat'),'stl');
     assert.equal(await page.locator('#viewport canvas').count(),1);
     assert.equal(await page.textContent('[data-text=diagram]'),'Esquema sin escala');
-    assert.equal(await page.getAttribute('[data-text=support]','href'),'https://ko-fi.com/fetitxe');
+    assert.equal(await page.getAttribute('[data-text=support]','href'),'https://ko-fi.com/alphawolves');
     await page.selectOption('#lang','en');
     assert.equal(await page.textContent('[data-text=diagram]'),'Diagram not to scale');
     const state = await page.textContent('#analyticsState');

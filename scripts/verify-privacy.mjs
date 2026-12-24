@@ -9,7 +9,7 @@ const out = resolve('artifacts/stage6');
 const id = '11111111-2222-4333-8444-555555555555';
 const root = 'https://fetitxe.github.io/picatinny/';
 const endpoint = 'https://gateway.umami.is/api/send';
-const sponsor = 'https://ko-fi.com/fetitxe';
+const sponsor = 'https://ko-fi.com/alphawolves';
 const marker = 'private-712591';
 const places = [];
 await mkdir(out,{recursive:true});
