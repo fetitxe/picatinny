@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Picatinny · Proyecto civil · v22",
+  "description": "UTF-8, hasta 64 KiB. Formato de escritura P2. La validez geométrica se comprueba por separado.",
   "type": "object",
   "additionalProperties": false,
   "required": ["product","schema","reference","rules","catalog","unit"],

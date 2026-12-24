@@ -31,7 +31,7 @@ test('P1-M eight bilingual gallery entries match their portable files, support a
   }
 });
 
-test('P2-B all twenty-one project versions migrate together, validate and reload identically',()=>{
+test('P2-B all twenty-two project versions migrate together, validate and reload identically',()=>{
   const ajv=new Ajv2020({strict:true});
   const schema=name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
   const versions=JSON.parse(readFileSync('tests/fixtures/p2-a.json','utf8')).slice(0,11);
@@ -44,7 +44,7 @@ test('P2-B all twenty-one project versions migrate together, validate and reload
     {project:JSON.parse(readFileSync('docs/ejemplo-p2-4.json'))},
     {project:JSON.parse(readFileSync('docs/ejemplo-p2-5a.json'))},
     {project:JSON.parse(readFileSync('docs/ejemplo-p2-5b.json'))},
-    {project:JSON.parse(gallery.fixings)});
+    {project:JSON.parse(readFileSync("docs/ejemplo-p2-6.json"))});
   const entries=Array.from({length:22},(_,index)=>{
     const v=index+1, name=(['rail','rail','assembly'][index]??'project')+'-v'+v;
     ajv.addSchema(schema(name),name+'.schema.json');
@@ -86,4 +86,25 @@ test('P1-M each family at both counts or AMPS orientations on both supports gene
       }
     }
   }
+});
+
+test('P2-I · ten portable projects migrate to v22 and keep the documented geometry',async()=>{
+  const text=readFileSync('public/collection-p2.json','utf8');
+  const samples=parseLibrary(text);
+  assert.equal(serializeLibrary(samples),text.replaceAll('\r\n','\n'));
+  const keys=['1c','1d','1e','2','3','4','5a','5b','6','7'];
+  assert.deepEqual(samples.map(e=>e.id),keys.map(k=>'p2-'+k));
+  const wasm=await init();wasm.setup();
+  for(const [i,{project}] of samples.entries()){
+    const raw=readFileSync('docs/ejemplo-p2-'+keys[i]+'.json','utf8');
+    assert.equal(project.schema,22);
+    assert.deepEqual(project,JSON.parse(serializeDesign(parseDesign(raw))));
+    const d=parseDesign(JSON.stringify(project));
+    assert.deepEqual(resolveDesign(d).errors,[]);
+    const mesh=generateDesign(wasm,d);
+    assert.equal(mesh.parts.length,[6,1,1,5,5,6,4,4,4,3][i]);
+    assert(mesh.stats.volume>0);
+    assert.throws(()=>parseDesign(JSON.stringify({...project,schema:23})));
+  }
+  for(const lang of ['es','en']) assert(labels[lang].collectionP2 && labels[lang].collectionP2Hint);
 });

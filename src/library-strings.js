@@ -34,6 +34,8 @@ export const libraryLabels = {
     invalidTags:'Usa hasta 8 etiquetas diferentes de 1 a 32 caracteres, sin comas internas.',
     libraryEncoding:'El archivo debe ser texto UTF-8 válido.', libraryDownloadError:'No se pudo iniciar la descarga.',
     libraryGuide:'En Biblioteca puedes abrir una copia de un ejemplo o de una ficha personal. Añadir proyecto actual guarda una copia independiente en Mi colección, incluso si hay conflictos que puedas guardar en JSON. Para conservar una variante, añádela como otra ficha. Descargar colección incluye todas las fichas, también las que ocultan los filtros. Guardar JSON descarga únicamente el proyecto del editor. La colección admite 100 entradas y 1 MiB en total.',
+    collectionP2:'Descargar los 10 ejemplos de P2',
+    collectionP2Hint:'Abre el archivo en Biblioteca → Mi colección. Antes de reemplazar tus fichas, descarga una copia. Las versiones anteriores a P2 no abren estos ejemplos v22.',
     librarySchema:'Descargar el esquema de colección v1',
   },
   en:{
@@ -71,6 +73,8 @@ export const libraryLabels = {
     invalidTags:'Use up to 8 distinct tags of 1 to 32 characters without internal commas.',
     libraryEncoding:'The file must contain valid UTF-8 text.', libraryDownloadError:'The download could not be started.',
     libraryGuide:'In the Library you can open a copy of an example or a personal entry. Add current project puts an independent snapshot in My collection, including drafts with conflicts that can be saved as JSON. Add a new entry to keep an edited variant. Download collection includes all entries, even those hidden by filters. Save JSON downloads only the project in the editor. Each collection can hold up to 100 entries and 1 MiB in total.',
+    collectionP2:'Download all 10 P2 examples',
+    collectionP2Hint:'Open the file in Library → My collection. Download a copy before replacing your entries. Versions before P2 cannot open these v22 examples.',
     librarySchema:'Download collection schema v1',
   },
 };

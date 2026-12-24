@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Picatinny · Colección de proyectos · v1",
-  "description": "UTF-8, hasta 1 MiB. Identificadores únicos en toda la colección. Se aplican además las comprobaciones del lector de proyectos.",
+  "description": "UTF-8, hasta 1 MiB. Hasta 100 entradas con identificadores únicos. Admite proyectos v1–v22 y guarda todos en v22. Se aplican además las comprobaciones del lector de proyectos.",
   "type": "object",
   "additionalProperties": false,
   "required": ["product", "schema", "entries"],

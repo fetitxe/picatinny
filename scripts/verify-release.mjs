@@ -35,6 +35,12 @@ const manifest = set=>Object.fromEntries([...set].map(([name,item])=>[name,item.
 const report = {engine,version,prior,[prior.toLowerCase()]:manifest(previous),candidate:manifest(candidate),checks:[],requests:[],errors:[]};
 assert.equal(previous.size,fromP1?56:19);
 assert.equal(previous.has('example-complete.json'),fromP1);
+const signature='brand/alpha-wolves-tactical.svg';
+assert(candidate.has('collection-p2.json'));
+if(fromP1){
+  assert(previous.get(signature).body.equals(candidate.get(signature).body));
+  assert(previous.get('index.html').body.toString().includes('ALPHA WOLVES TACTICAL'));
+}
 assert(candidate.has('example-complete.json'));
 const types = {'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json',
   '.wasm':'application/wasm','.jpg':'image/jpeg','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain'};
@@ -147,6 +153,17 @@ try {
   const cad = await download('download');
   assert.equal(cad.readUInt32LE(0),0x04034b50);
   await writeFile(resolve(folder,'assembly_step.zip'),cad);
+  const samples=candidate.get('collection-p2.json').body;
+  await click('library');
+  await click('collectionTab');
+  const importSamples=async()=>{
+    await page.setInputFiles('#libraryFile',{name:'p2.json',mimeType:'application/json',buffer:samples});
+    await page.waitForFunction(()=>document.querySelector('#entryCount').textContent==='10');
+    assert(samples.equals(await download('saveLibrary')));
+  };
+  page.once('dialog',d=>d.accept());
+  await importSamples();
+  await click('closeLibrary');
   report.checks.push('seven-piece project v22, collection v1, STL and STEP');
   site = previous;
   await visit();
@@ -163,6 +180,7 @@ try {
     await page.waitForFunction(msg=>document.querySelector('#libraryStatus').textContent.includes(msg),labels.en.version);
     assert.equal(await page.textContent('#entryCount'),'0');
     await click('closeLibrary');
+    assert.equal(await page.textContent('#release'),'0.18.0');
     assert.deepEqual(JSON.parse(await download('save')),JSON.parse(old[3].json));
   }
   report.checks.push('rollback to '+prior+' rejects v22 and collection, keeps v4');
@@ -180,6 +198,13 @@ try {
   await ready();
   assert(assembled.equals(await download('download')));
   assert(latest.equals(await download('save')));
+  await visit(true);
+  await click('library');
+  await click('collectionTab');
+  await importSamples();
+  await page.locator('#entryList [data-action=openEntry]').last().click();
+  await ready();
+  assert.deepEqual(JSON.parse(await download('save')),JSON.parse(samples).entries.at(-1).project);
   assert.deepEqual(report.errors,[]);
   report.checks.push('P2 restored, clean session, local collection and v22 byte-identical');
   await writeFile(resolve(folder,'verification.json'),JSON.stringify(report,null,2)+'\n');
