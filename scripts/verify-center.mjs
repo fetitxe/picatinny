@@ -47,7 +47,7 @@ try {
   const value = id=>page.inputValue('#'+id);
   const samples = new Map(centerCases());
   const project = key=>JSON.parse(serializeDesign(samples.get(key)));
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   page.on('dialog',d=>d.accept());
   const invalid=async()=>{

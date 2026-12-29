@@ -48,7 +48,7 @@ try {
   const samples = new Map(endCases());
   const project = key=>JSON.parse(serializeDesign(samples.get(key)));
   page.on('dialog',d=>d.accept());
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   for (const side of ['left','right']) {
     assert.equal(await value(side+'Profile'),'smooth');

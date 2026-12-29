@@ -79,7 +79,7 @@ try {
     }
     return route.continue();
   });
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   report.readyMs = await page.evaluate(()=>performance.now());
   const canvas = await page.locator('#viewport canvas').elementHandle();

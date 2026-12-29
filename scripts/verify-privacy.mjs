@@ -69,11 +69,13 @@ async function check(mode, base=root, active=false) {
     const entry = base+(base.includes('?')?'&':'?')+'probe='+marker+'#'+marker;
     await page.goto(entry);
     await ready(page);
-    assert.equal(await page.textContent('#analyticsState'),active?'Umami · Métricas habilitadas':'Umami · Métricas desactivadas');
-    assert.match(await page.textContent('[data-text=support]'),/nueva pestaña/);
+    assert.equal(await page.textContent('#analyticsState'),active?'Umami · Metrics enabled':'Umami · Metrics disabled');
+    assert.match(await page.textContent('[data-text=support]'),/new tab/);
     const stl = await save(page,'#download');
     assert.equal(stl.length,84+50*stl.readUInt32LE(80));
     if (['enabled','blocked','no-storage'].includes(mode)) {
+      await page.selectOption('#lang','es');
+      assert.equal(page.url(),entry.replace(root,root+'es/'));
       await page.fill('#length','71.2591');
       await ready(page);
       const json = await save(page,'#save');
@@ -152,7 +154,7 @@ async function check(mode, base=root, active=false) {
       await ready(page);
       assert.equal(await page.textContent('#entryCount'),'0');
       assert.equal(await page.inputValue('#count'),'6');
-      assert.equal(await page.inputValue('#lang'),mode==='no-storage'?'es':'en');
+      assert.equal(await page.inputValue('#lang'),'en');
     }
     assert.deepEqual(errors,[]);
     assert(resources.some(file=>file.endsWith('.wasm')));
@@ -167,7 +169,7 @@ async function check(mode, base=root, active=false) {
       for (const event of events) {
         const {language,name,data} = event.payload;
         assert(['es','en'].includes(language));
-        const payload = {website:id,hostname:'fetitxe.github.io',title:'Picatinny · ALPHA WOLVES TACTICAL',referrer:'',url:'/picatinny/',language};
+        const payload = {website:id,hostname:'fetitxe.github.io',title:'Picatinny · ALPHA WOLVES TACTICAL',referrer:'',url:language==='es'?'/picatinny/es/':'/picatinny/',language};
         if (name) {
           assert(['first-generation','generation','download','failure'].includes(name));
           payload.name = name;

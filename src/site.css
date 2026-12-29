@@ -1,0 +1,22 @@
+html:not(.editor-ready) :is(#application,.locale),.editor-ready :is(.fallback,.site-languages){display:none}
+.site-languages {display:flex;gap:14px;margin-left:auto}
+.site-languages a {color:var(--alpha-mineral);padding-block:10px;font-size:14px}
+.site-languages [aria-current] {font-weight:bold;text-decoration:none}
+.site-intro {padding:22px 0 16px;border-bottom:1px solid var(--alpha-line)}
+.site-intro h1 {font-size:clamp(24px,2.4vw,36px);letter-spacing:-.03em;line-height:1.13}
+.site-intro p {font-size:15px;margin-top:8px;max-width:90ch}
+.site-intro .fallback {font-weight:600}
+#application .intro {padding:14px 0 16px}
+#projectTitle {font-size:clamp(26px,3vw,40px);line-height:1.1;letter-spacing:-.035em}
+.camera-example {margin-top:20px;padding:22px;display:flex;align-items:center;gap:24px}
+.camera-example p {margin:8px 0;max-width:75ch}
+.camera-example a {color:#46552f;font-weight:600;text-underline-offset:3px}
+.camera-example img {max-width:40%;height:auto;border-radius:8px}
+@media (max-width:650px){
+  html:not(.editor-ready) .product {display:none}
+  .site-languages {gap:10px}
+  .site-intro {padding:14px 0}
+  .site-intro p {font-size:14px}
+  .camera-example {flex-direction:column;padding:15px}
+  .camera-example img {max-width:100%}
+}

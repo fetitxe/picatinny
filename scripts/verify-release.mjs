@@ -97,8 +97,9 @@ async function visit(clean=false) {
   } else await page.reload();
   await ready();
   assert.equal(page.url(),url);
-  assert.equal(await page.inputValue('#lang'),clean?'es':'en');
-  if (clean) await page.selectOption('#lang','en');
+  const spanish=clean && site===previous;
+  assert.equal(await page.inputValue('#lang'),spanish?'es':'en');
+  if (spanish) await page.selectOption('#lang','en');
   assert.equal(await page.textContent('#analyticsState'),labels.en.trackingOff);
   assert.equal(await page.locator('#viewport canvas').count(),1);
   assert.equal(await page.locator('#cadFormat').count(),site===candidate || fromP1?1:0);
@@ -108,7 +109,7 @@ async function visit(clean=false) {
     assert.equal(await page.textContent('#entryCount'),'0');
   }
   assert.deepEqual(await page.evaluate(()=>[Object.keys(localStorage),sessionStorage.length,document.cookie]),
-    [['picatinny.language'],0,'']);
+    [clean && site===candidate?[]:['picatinny.language'],0,'']);
   if (engine==='chrome') assert.equal(await page.evaluate(async()=>(await indexedDB.databases()).length),0);
 }
 try {

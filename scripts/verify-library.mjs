@@ -81,7 +81,7 @@ async function session(deny=false) {
     return route.continue();
   });
   const start = performance.now();
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   if (!deny) report.firstReadyMs = performance.now()-start;
   assert.equal(await text('entryCount'),'0');
@@ -391,7 +391,7 @@ try {
   assert.equal(await text('libraryStatus'),labels.es.incomplete);
   await count(6);
   assert(saved.equals(await download('saveLibrary')));
-  assert.equal(page.url(),url);
+  assert.equal(page.url(),url+'es/');
   report.tests.push('touch at 320 and 390 px, 100 entries and incomplete field guard');
 
   // Delay one read without modifying the editor. A subsequent file must win.

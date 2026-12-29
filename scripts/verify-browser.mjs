@@ -72,7 +72,7 @@ try {
   };
   const shot = name=>page.screenshot({path:resolve(target,name+'.png'),fullPage:true});
   try {
-    await page.goto(url);
+    await page.goto(url+'es/');
     await ready();
     assert(!await page.evaluate(()=>localStorage.length));
     await has('length','60,0456');

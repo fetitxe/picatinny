@@ -47,7 +47,7 @@ try {
   const value = id=>page.inputValue('#'+id);
   const samples = new Map(bracketCases());
   const project = key=>JSON.parse(serializeDesign(samples.get(key)));
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   await page.click('[data-context=clamp]');
   page.once('dialog',d=>d.accept());

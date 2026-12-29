@@ -9,7 +9,7 @@ const components = ['rail','clamp','assembly'];
 export function permitted(website, location, navigator, production) {
   return production === true && typeof website === 'string' && uuid.test(website)
     && website.toLowerCase() !== reserved
-    && location.origin === 'https://'+host && [path,path+'index.html'].includes(location.pathname)
+    && location.origin === 'https://'+host && [path,path+'index.html',path+'es/',path+'es/index.html'].includes(location.pathname)
     && !new URLSearchParams(location.search).getAll('analytics').includes('off')
     && !['1','yes'].includes(String(navigator.doNotTrack)) && !navigator.globalPrivacyControl;
 }
@@ -29,7 +29,7 @@ export function metrics(language, env = {
     try {
       if (!active()) return;
       const payload = {
-        website: env.website, hostname: host, url: path, title: 'Picatinny · ALPHA WOLVES TACTICAL',
+        website: env.website, hostname: host, url: env.location.pathname.replace(/index\.html$/,''), title: 'Picatinny · ALPHA WOLVES TACTICAL',
         language: language()==='en'?'en':'es', referrer:'',
       };
       if (name) Object.assign(payload,{name,data});

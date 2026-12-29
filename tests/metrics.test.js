@@ -9,6 +9,9 @@ const setup = post=>({website,location,production:true,navigator:{},post});
 test('metrics need the production URL, dedicated ID and absence of privacy signals',()=>{
   assert(permitted(website,location,{},true));
   assert(permitted(website,new URL('index.html',location),{},true));
+  assert(permitted(website,new URL('es/',location),{},true));
+  assert(permitted(website,new URL('es/index.html',location),{},true));
+  assert(!permitted(website,new URL('es/?analytics=off',location),{},true));
   for (const id of [null,undefined,'','invalid','30A26DAC-A732-45A4-AA40-129D2B02A03E']) {
     assert(!permitted(id,location,{},true));
   }

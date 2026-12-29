@@ -7,6 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171c19">
   <title>Picatinny · ALPHA WOLVES TACTICAL</title>
+  <link rel="canonical" href="https://fetitxe.github.io/picatinny/">
+  <link rel="alternate" hreflang="en" href="https://fetitxe.github.io/picatinny/">
+  <link rel="alternate" hreflang="es" href="https://fetitxe.github.io/picatinny/es/">
+  <link rel="alternate" hreflang="x-default" href="https://fetitxe.github.io/picatinny/">
   <link rel="stylesheet" href="./src/palette.css">
   <link rel="stylesheet" href="./src/style.css">
   <link rel="stylesheet" href="./src/editor.css">
@@ -15,20 +19,31 @@
   <link rel="stylesheet" href="./src/inspection.css">
   <link rel="stylesheet" href="./src/library.css">
   <link rel="stylesheet" href="./src/step.css">
+  <link rel="stylesheet" href="./src/site.css">
 </head>
 <body>
   <header>
     <div class="wrap brandbar">
       <img src="/brand/alpha-wolves-tactical.svg" width="1804" height="475" alt="ALPHA WOLVES TACTICAL">
       <div class="product"><strong>PICATINNY</strong><span data-text="tool"></span></div>
+      <nav class="site-languages">
+        <a data-locale="en" hreflang="en" lang="en" href="/picatinny/">English</a>
+        <a data-locale="es" hreflang="es" lang="es" href="/picatinny/es/">Español</a>
+      </nav>
       <label class="locale"><span data-text="language"></span>
         <select id="lang"><option value="es">Español</option><option value="en">English</option></select>
       </label>
     </div>
   </header>
   <main class="wrap">
+    <div class="site-intro">
+      <h1 data-site="heading"></h1>
+      <p data-site="lead"></p>
+      <p class="fallback" data-site="offline"></p>
+    </div>
+    <div id="application">
     <div class="intro">
-      <div><p class="eyebrow" data-text="group"></p><h1 id="projectTitle"></h1></div>
+      <div><p class="eyebrow" data-text="group"></p><h2 id="projectTitle"></h2></div>
       <div class="actions">
         <button id="library" class="file" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h4v16H3ZM7 6h4v14H7Zm6-1 4-1 4 15-4 1Z"/></svg>
@@ -388,6 +403,15 @@
         </div>
       </div>
     </div>
+    </div>
+    <section class="panel camera-example">
+      <img data-camera src="./src/camera-preview.png" width="875" height="380" alt="camera-preview" loading="lazy">
+      <div>
+        <h2 data-site="camera"></h2>
+        <p data-site="instructions"></p>
+        <a href="./camera.json" download data-site="example"></a>
+      </div>
+    </section>
     <details class="panel">
       <summary data-text="guide"></summary>
       <div class="report">
@@ -473,7 +497,7 @@
     <p class="scope" data-text="scope"></p>
   </main>
   <footer class="wrap">
-    <span>Picatinny <span id="release"></span> · ALPHA WOLVES TACTICAL · fetitxe</span>
+    <span>Picatinny <span id="release"></span> · ALPHA WOLVES TACTICAL · fetitxe<br><span data-site="credit"></span></span>
     <a target="_blank" rel="noopener noreferrer" href="https://ko-fi.com/alphawolves" data-text="support"></a>
   </footer>
   <dialog id="libraryDialog" aria-labelledby="libraryHeading">

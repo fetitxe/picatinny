@@ -4,7 +4,7 @@
 
 Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. **Componentes auxiliares** permite añadir un tope deslizante por lado.
 
-**[Abrir Picatinny](https://fetitxe.github.io/picatinny/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/?analytics=off) · [English guide](docs/GUIDE.md)**
+**[Abrir Picatinny](https://fetitxe.github.io/picatinny/es/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/es/?analytics=off) · [Open in English](https://fetitxe.github.io/picatinny/) · [English guide](docs/GUIDE.md)**
 
 **Picatinny P2 · 0.30.0.** [Pruebas, límites y reversión](docs/ETAPA-P2-8.md) · [Revisión de propiedad industrial e intelectual](docs/REVISION-PI.md). Para orientar una cámara se mantiene la interfaz AMPS para una articulación comprada. La rótula propia queda aplazada y los aligeramientos siguen desactivados.
 
@@ -22,7 +22,7 @@ La [sujeción segmentada](docs/ETAPA-P1-9.md) permite repartir de dos a seis zon
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](public/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
-El cálculo y los archivos se gestionan localmente, sin cuenta. Puedes cambiar de español a inglés en la cabecera. La preferencia de idioma es el único dato que guarda la aplicación en el navegador. Consulta [cómo se limita la telemetría y cómo publicar](docs/ARQUITECTURA.md).
+El cálculo y los archivos se gestionan localmente, sin cuenta. Cada enlace abre el idioma indicado. Puedes cambiarlo en la cabecera sin perder la edición. La preferencia de idioma es el único dato que guarda la aplicación en el navegador. Consulta [cómo se limita la telemetría y cómo publicar](docs/ARQUITECTURA.md).
 
 ## Configurar el primer Raíl
 
@@ -35,7 +35,7 @@ npm run build
 npm run preview
 ```
 
-Abre [el editor](https://fetitxe.github.io/picatinny/). Cambia la longitud o el número de ranuras y comprueba el sobrante por lado. Elige los extremos y la base. Usa **Perfil** para inspeccionar la ampliación lateral y **Frente** para ver el reparto longitudinal. Con **Abrir JSON** puedes recuperar [el ejemplo de base asimétrica](public/example-rail.json). La guía de la página ofrece la misma descarga.
+Abre [el editor](https://fetitxe.github.io/picatinny/es/). Cambia la longitud o el número de ranuras y comprueba el sobrante por lado. Elige los extremos y la base. Usa **Perfil** para inspeccionar la ampliación lateral y **Frente** para ver el reparto longitudinal. Con **Abrir JSON** puedes recuperar [el ejemplo de base asimétrica](public/example-rail.json). La guía de la página ofrece la misma descarga.
 
 En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.json). Pulsa **Editar centros** y modifica un punto. Al estrechar la base, los puntos personalizados se mantienen. Si hay conflictos, pulsa cada diagnóstico para corregirlo o usa **Regenerar** en el bloque correspondiente. Consulta las [referencias, reglas y límites](docs/FIJACIONES.md).
 

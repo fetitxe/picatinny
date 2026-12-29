@@ -49,7 +49,7 @@ try {
     return readFile(await (await event).path());
   };
   const save = async()=>JSON.parse(await download());
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   await select('variant','axial');
   assert.equal(await page.inputValue('#new-datum'),'floor');

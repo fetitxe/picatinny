@@ -36,16 +36,16 @@ try {
         metrics.push(req.postDataJSON().payload.name || 'visit');
         return route.abort();
       }
-      if (!req.url().startsWith(url) || req.method()!=='GET' || (req.url().includes('?') && req.url()!==url+'?analytics=off')) {
+      if (!req.url().startsWith(url) || req.method()!=='GET' || (req.url().includes('?') && req.url()!==url+'es/?analytics=off')) {
         errors.push(req.method()+' '+req.url());
         return route.abort();
       }
       return route.continue();
     });
-    await page.goto(url+suffix,{waitUntil:'domcontentloaded'});
+    await page.goto(url+'es/'+suffix,{waitUntil:'domcontentloaded'});
     const ready = ()=>page.locator('body:has(#status[data-state=ready]) #download:enabled').waitFor();
     await ready();
-    assert.equal(page.url(),url+suffix);
+    assert.equal(page.url(),url+'es/'+suffix);
     assert.equal(await page.textContent('#release'),version);
     assert.equal(await page.inputValue('#cadFormat'),'stl');
     assert.equal(await page.locator('#viewport canvas').count(),1);
@@ -68,7 +68,7 @@ try {
     const zip = await download('#download');
     assert.equal(sha(legacySTL(zip)),baseline);
     assert(!resources.some(r=>r.path.includes('replicad')));
-    const latest = await download('a[download][href="./example-complete.json"]');
+    const latest = await download('a[download][href="/picatinny/example-complete.json"]');
     assert.deepEqual(JSON.parse(latest),JSON.parse(await readFile('public/example-complete.json')));
     await page.setInputFiles('#file',{name:'v22.json',mimeType:'application/json',buffer:latest});
     await page.locator('.part-row').nth(6).waitFor({state:'attached'});
@@ -86,7 +86,7 @@ try {
     await writeFile(resolve(out,suffix?'off_step.zip':'assembly_step.zip'),cad);
     assert(resources.some(r=>r.path.endsWith('.wasm') && r.type.startsWith('application/wasm')));
     assert(resources.some(r=>r.path.startsWith('assets/geometry.worker-') && r.type.includes('javascript')));
-    assert.equal(await page.getAttribute('#stepNote a','href'),'./sources/');
+    assert.equal(await page.getAttribute('#stepNote a','href'),'/picatinny/sources/');
     assert((await page.textContent('#stepNote')).includes('Open CASCADE Technology'));
     assert.equal(await page.getAttribute('#stepNote a','data-text'),'stepSource');
     await page.selectOption('#cadFormat','stl');

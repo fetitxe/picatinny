@@ -22,6 +22,8 @@ const viewer = createViewer(el('viewport'),el('axes'),{
 });
 el('download').onclick = ()=>save(sample.plan.scope);
 el('download').disabled = false;
+// This isolated entry replaces editor.js, including its transition from static HTML.
+document.documentElement.classList.add('editor-ready');
 window.loadSample = count=>{
   sample = sampleInventory(count);
   panel.sync(sample.plan,true);

@@ -1,4 +1,5 @@
 import { groupName } from './fixing-picker.js';
+import { languageFor,localizePage,languageNavigation } from './site.js';
 import { version } from '../package.json';
 import { createRunner } from './runner.js';
 import { createViewer } from './viewer.js';
@@ -33,9 +34,8 @@ const el = id => document.getElementById(id);
 const buttons = [...document.querySelectorAll('[data-view]')];
 el('release').textContent = version;
 const langKey = 'picatinny.language';
-let lang = 'es', viewer, unavailable = false, dirty = false, design = newDesign(), original, context = 'rail';
+let lang = languageFor(location.pathname), viewer, unavailable = false, dirty = false, design = newDesign(), original, context = 'rail';
 let bodyStart, result = {status:'pending'}, resolution, timer, fileRequest = 0, notice = '';
-try { if (localStorage.getItem(langKey)==='en') lang='en'; } catch { /* Optional preference */ }
 const t = key => labels[lang][key];
 const telemetry = metrics(()=>lang);
 const projectName = ()=>resolution.inventory.scope;
@@ -442,7 +442,7 @@ function showTiming() {
 }
 
 function translate() {
-  document.documentElement.lang = lang;
+  localizePage(lang);
   el('lang').value = lang;
   el('analyticsState').textContent = t(telemetry.active()?'trackingOn':'trackingOff');
   for (const item of document.querySelectorAll('[data-text]')) item.textContent = t(item.dataset.text);
@@ -576,11 +576,11 @@ for (const [key,increment] of [['minus',-1],['plus',1]]) el(key).onclick = ()=>{
   updateSupport(editBody(design.rail,'count',String(resolution.plan.count+increment)));
 };
 el('retry').onclick = ()=>update(design,dirty);
-el('lang').onchange = e=>{
-  lang = e.target.value;
+languageNavigation(next=>{
+  lang = next;
   try { localStorage.setItem(langKey,lang); } catch { /* optional */ }
   translate();
-};
+});
 buttons.forEach(b=>b.onclick = ()=>pressed(viewer.frame(b.dataset.view)));
 el('viewUpper').onclick = ()=>pressed(viewer.frame('top'));
 el('center').onclick = ()=>pressed(viewer.frame());
@@ -669,5 +669,6 @@ window.addEventListener('beforeunload',event=>{
 });
 window.addEventListener('pagehide',()=>{ clearTimeout(timer); runner.dispose(); step.reset(); viewer?.dispose(); });
 window.addEventListener('pageshow',e=>{ if (e.persisted) window.location.reload(); });
+document.documentElement.classList.add('editor-ready');
 update(design,false);
 translate();

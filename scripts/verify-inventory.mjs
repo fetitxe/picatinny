@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build, preview } from 'vite';
 import { chromium } from 'playwright';
+import { paceDownload } from './download-pacing.mjs';
 import { changeItem } from '../src/fixings.js';
 import { parseDesign, serializeDesign } from '../src/project.js';
 import { labels } from '../src/rail-strings.js';
@@ -16,6 +17,7 @@ const design = parseDesign(await readFile('public/example-project.json','utf8'))
 await mkdir(out,{recursive:true});
 
 async function download(page,id,expected,path) {
+  await paceDownload('chrome');
   const event = page.waitForEvent('download');
   await page.locator('#'+id).click();
   const file = await event;
@@ -25,7 +27,7 @@ async function download(page,id,expected,path) {
 }
 
 async function continuity(page) {
-  await page.goto(url);
+  await page.goto(url+'es/');
   const draft = structuredClone(design);
   draft.rail = changeItem(draft.rail,'slots','p1',{y:'0'});
   draft.clamp = changeItem(draft.clamp,'nuts','p1',{x:'0'});

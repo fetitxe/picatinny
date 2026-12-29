@@ -72,7 +72,7 @@ try {
   }
 
   const started = performance.now();
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   report.firstReadyMs = performance.now()-started;
   assert(await page.isDisabled('#exploded'));

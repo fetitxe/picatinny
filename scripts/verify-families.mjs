@@ -62,7 +62,7 @@ try {
     }));
     await page.locator('#options').screenshot({path:out+'/picker-'+lang+'-'+width+'.png'});
   }
-  await page.goto(url);
+  await page.goto(url+'es/');
   await ready();
   await selectFixing(page,'holes');
   assert(await page.isDisabled('#addFixing'));

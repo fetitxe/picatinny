@@ -44,8 +44,10 @@ export function libraryDialog({t,download,open,current,onShow}) {
     el('exampleGrid').replaceChildren(...cards);
   }
 
+  let notice=()=>'',entryIssue='';
   function notify(code='',error=false) {
-    status.textContent = code ? t(code) : '';
+    notice=()=>code?t(code):'';
+    status.textContent=notice();
     status.classList.toggle('lib-error',error);
     if (code) status.scrollIntoView({block:'nearest'});
   }
@@ -129,9 +131,10 @@ export function libraryDialog({t,download,open,current,onShow}) {
     const prefix = mode==='duplicateEntry'?t('copyTitle'):'';
     title.value = Array.from(prefix+(source?.title||'')).slice(0,libraryLimits.title).join('').trimEnd();
     tags.value = source?.tags.join(', ')||'';
-    editing = {id:update?source.id:undefined,project,initialTitle:title.value,initialTags:tags.value};
+    editing = {mode,id:update?source.id:undefined,project,initialTitle:title.value,initialTags:tags.value};
     el('entryHeading').textContent = t(mode);
     el('applyEntry').textContent = t(update?'updateEntry':'createEntry');
+    entryIssue='';
     el('entryError').textContent = '';
     title.removeAttribute('aria-invalid');
     tags.removeAttribute('aria-invalid');
@@ -159,7 +162,8 @@ export function libraryDialog({t,download,open,current,onShow}) {
     try {
       next = putEntry(entries,{...editing,title:title.value,tags:tags.value});
     } catch (error) {
-      el('entryError').textContent = t(error.message)||t('libraryEntry');
+      entryIssue=error.message;
+      el('entryError').textContent = t(entryIssue)||t('libraryEntry');
       const input = error.message==='invalidTags'?tags:title;
       input.setAttribute('aria-invalid','true');
       input.focus();
@@ -177,6 +181,7 @@ export function libraryDialog({t,download,open,current,onShow}) {
   };
   form.oninput = e=>{
     e.target.removeAttribute('aria-invalid');
+    entryIssue='';
     el('entryError').textContent = '';
   };
   el('cancelEntry').onclick = cancel;
@@ -209,9 +214,11 @@ export function libraryDialog({t,download,open,current,onShow}) {
       notify('libraryLoaded');
     } catch (error) {
       if (request!==reading) return;
-      const prefix = error.entry ? t('libraryItem').replace('{n}',error.entry)+' · ' : '';
+      const {entry,message}=error;
+      notice=()=>(entry?t('libraryItem').replace('{n}',entry)+' · ':'')+
+        (t(message)||t('readError'))+' '+t('libraryUnchanged');
       status.classList.add('lib-error');
-      status.textContent = prefix+(t(error.message)||t('readError'))+' '+t('libraryUnchanged');
+      status.textContent=notice();
       status.scrollIntoView({block:'nearest'});
     }
   };
@@ -240,7 +247,14 @@ export function libraryDialog({t,download,open,current,onShow}) {
       el('closeLibrary').setAttribute('aria-label',t('closeLibrary'));
       el('librarySources').setAttribute('aria-label',t('library'));
       el('exampleGrid').replaceChildren();
-      mark();
+      status.textContent=notice();
+      if(editing){
+        if(entryIssue) el('entryError').textContent=t(entryIssue)||t('libraryEntry');
+        el('entryHeading').textContent=t(editing.mode);
+        el('applyEntry').textContent=t(editing.id?'updateEntry':'createEntry');
+      }
+      if(dialog.open) render();
+      else mark();
     },
   };
 }
