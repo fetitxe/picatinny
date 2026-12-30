@@ -164,7 +164,7 @@ try {
   };
   await importSamples();
   await click('closeLibrary');
-  report.checks.push('seven-piece project v22, collection v1, STL and STEP');
+  report.checks.push('seven-piece project v23, collection v1, STL and STEP');
   site = previous;
   await visit();
   await load(old[3].json);
@@ -183,7 +183,7 @@ try {
     assert.equal(await page.textContent('#release'),'0.18.0');
     assert.deepEqual(JSON.parse(await download('save')),JSON.parse(old[3].json));
   }
-  report.checks.push('rollback to '+prior+' rejects v22 and collection, keeps v4');
+  report.checks.push('rollback to '+prior+' rejects v23 and collection, keeps v4');
   site = candidate;
   await visit();
   await load(latest);
@@ -206,7 +206,7 @@ try {
   await ready();
   assert.deepEqual(JSON.parse(await download('save')),JSON.parse(samples).entries.at(-1).project);
   assert.deepEqual(report.errors,[]);
-  report.checks.push('P2 restored, clean session, local collection and v22 byte-identical');
+  report.checks.push('P2 restored, clean session, local collection and v23 byte-identical');
   await writeFile(resolve(folder,'verification.json'),JSON.stringify(report,null,2)+'\n');
   console.log(engine,report.browser,report.checks.length,'checks',previous.size,candidate.size,'files');
 } catch (error) {

@@ -81,6 +81,6 @@ export function controlObstacle(control,p,axis,z,pose='sweep') {
 // replaceable side nut and the contact area under A's knob or washer.
 export function controlCut(spec,p) {
   if (!spec.control || p.y>=0) return false;
-  const dx = Math.abs(p.x-(spec.zones?.locator.x??0))-p.dx;
+  const dx = Math.min(...(spec.axes??[spec.zones?.locator.x??0]).map(u=>Math.abs(p.x-u)))-p.dx;
   return !!p.flats && dx<(spec.control==='cam'?cam.radius:knob.radius)+minFeature-1e-9;
 }

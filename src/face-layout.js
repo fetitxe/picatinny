@@ -1,3 +1,4 @@
+import { axesOf } from './fastening.js';
 import { minFeature } from './reference.js';
 import { padMargin } from './lugs.js';
 import { steppedMargin, upperLanes } from './tripart.js';
@@ -67,7 +68,7 @@ export function* facePositions(spec,shape,count,obstacles) {
   const xs = new Set([0,-room,room]);
   const ys = new Set(rows.flat());
   for (const sign of [-1,1]) {
-    if (spec.onClamp) xs.add((spec.zones?.locator.x??0)+sign*(spec.closureBand+dx+minFeature+.0001));
+    if (spec.onClamp) for (const axis of axesOf(spec)) xs.add(axis+sign*(spec.closureBand+dx+minFeature+.0001));
     for (const q of obstacles) {
       xs.add(q.x+sign*(q.dx+dx+minFeature+.0001));
       ys.add(q.y+sign*(q.dy+dy+minFeature+.0001));

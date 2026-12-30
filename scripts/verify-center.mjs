@@ -59,7 +59,7 @@ try {
   await ready();
   await page.click('[data-context=clamp]');
   assert(!await page.isChecked('#vJoint'));
-  assert.equal((await save()).schema,22);
+  assert.equal((await save()).schema,23);
   await load(project('guide-1standard'));
   await ready();
   await page.click('[data-context=clamp]');

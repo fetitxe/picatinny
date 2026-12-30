@@ -16,7 +16,7 @@ export const m4=standard('M4',30,20,12.7,7.4,7.2);
 export const m3=standard('M3',30,30,13.2,5.9,5.7);
 export const closureFor=d=>d.bolt==='M3'?m3:m4;
 
-// The first bolt alone indexes a slot. The other crosses only the upper body.
+// Lower bolts index individual slots. The optional upper bolt crosses only the body.
 export const upperZ=6.5;
 export const cover=1;
 export function raisedAxis(draft,zones) {

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./src/inspection.css">
   <link rel="stylesheet" href="./src/library.css">
   <link rel="stylesheet" href="./src/step.css">
+  <link rel="stylesheet" href="./src/sheet.css">
   <link rel="stylesheet" href="./src/site.css">
 </head>
 <body>
@@ -62,16 +63,33 @@
           <label><span data-text="cadFormat"></span>
             <select id="cadFormat" autocomplete="off"><option value="stl">STL</option><option value="step">STEP</option></select>
           </label>
-          <button id="download" class="cta" disabled>
+          <button id="download" aria-describedby="downloadContents" class="cta" disabled>
             <span id="downloadLabel"></span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
           </button>
         </div>
       </div>
     </div>
+    <div class="sheet-bar">
+      <button id="sheet" class="file" aria-haspopup="dialog" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8M8 16h6"/></svg>
+        <span data-text="sheet"></span>
+      </button>
+      <p id="downloadContents" class="hint" role="status"></p>
+    </div>
     <p hidden class="hint" id="stepNote"><span data-text="stepNote"></span> <a href="./sources/" target="_blank" rel="noopener noreferrer" data-text="stepSource"></a></p>
     <div hidden id="stepStatus"><span id="stepText" role="status"></span><button id="stepCancel"></button></div>
     <p hidden role="status" id="fileNotice"></p>
+    <nav id="taskStart" aria-labelledby="taskStartTitle">
+      <span id="taskStartTitle" data-text="taskStart"></span>
+      <button type="button" data-task="surface" aria-haspopup="dialog" data-text="taskSurface"></button>
+      <button type="button" data-task="object" aria-haspopup="dialog" data-text="taskObject"></button>
+      <button type="button" data-task="set" aria-haspopup="dialog" data-text="taskSet"></button>
+    </nav>
+    <div id="taskSession" hidden>
+      <span id="taskCurrent" role="status"></span>
+      <button type="button" id="taskReturn" data-text="taskReturn"></button>
+    </div>
     <nav id="contexts" aria-label="Componentes">
       <button id="railTab" data-context="rail" aria-pressed="true" data-text="rail"></button>
       <button id="clampTab" data-context="clamp" aria-pressed="false" data-text="clamp"></button>
@@ -88,6 +106,8 @@
           <button id="defaults" data-text="defaults"></button>
         </div>
         <p class="hint" id="copyNote" data-text="copyNote" hidden></p>
+        <nav id="jump"></nav>
+        <p id="appliedSummary"></p>
         <div id="railEmpty" class="empty" hidden>
           <p data-text="railEmpty"></p>
           <button class="secondary" id="addRail" data-text="addRail"></button>
@@ -126,9 +146,10 @@
           <div class="tube-option">
             <label class="check"><input type="checkbox" id="tubeEnabled"><span data-text="tubeEnabled"></span></label>
             <div id="tubeSettings" hidden>
-              <div class="pair" id="tubeFields"></div>
-              <p class="hint" data-text="tubeLimits"></p>
+              <div id="tubeFields"></div>
               <p class="hint" data-text="tubeHint"></p>
+              <label class="check"><input type="checkbox" id="tubeAuto"><span data-text="tubeAuto"></span></label>
+              <div id="tubeManual"><p class="hint" data-text="tubeLimits"></p></div>
               <svg id="tubeSection" role="img"></svg>
               <p id="tubeDetail" class="hint"></p>
               <label class="check"><input type="checkbox" id="tubeBand"><span data-text="tubeBand"></span></label>
@@ -136,6 +157,13 @@
               <div class="pair" id="tubePosition"><button type="button" id="tubeCenter" data-text="tubeCenter"></button></div>
               <p class="hint" id="tubeBolts"></p>
               <p class="hint" id="tubeFit" data-text="tubeFit"></p>
+              <label class="check"><input type="checkbox" id="tubeLoops"><span data-text="tubeLoops"></span></label>
+              <div id="loopEditor">
+                <p class="hint" data-text="loopGuide"></p>
+                <label><span data-text="tubeCount"></span><select id="tubeCount"></select></label>
+                <div class="pair" id="loopFields"></div>
+                <p id="loopDetail" class="hint"></p>
+              </div>
               <button type="button" id="tubeClear" data-text="tubeClear"></button>
             </div>
           </div>
@@ -217,6 +245,13 @@
                 <option value="cam" data-text="quickCam"></option>
               </select>
             </label></div>
+            <div class="bolt-layout">
+              <label><span data-text="boltCount"></span><select id="boltCount"></select></label>
+              <p id="boltResult" class="hint" aria-live="polite"></p>
+              <button id="boltEdit" type="button" data-text="boltEdit"></button>
+              <div id="boltCenters" class="pair"></div>
+              <button id="boltReset" type="button" data-text="boltReset"></button>
+            </div>
             <label><input id="secondBolt" type="checkbox" aria-describedby="secondHelp"><span data-text="secondBolt"></span></label>
             <p class="hint" id="secondHelp" aria-live="polite"></p>
             <p class="hint" id="controlLimits" aria-live="polite"></p>
@@ -226,9 +261,15 @@
             <p class="hint" id="controlNote" data-text="controlNote" hidden></p>
             <p class="hint" data-text="weaver"></p>
           </fieldset>
-          <fieldset id="bracket">
-            <legend data-text="wallTitle"></legend>
-            <label><input id="wallEnabled" type="checkbox"><span data-text="wallEnabled"></span></label>
+          <fieldset id="appendages">
+            <legend data-text="appendage"></legend>
+            <label><span data-text="appendageSide"></span><select id="appendage">
+              <option value="none" data-text="noAppendage"></option>
+              <option value="bracket" data-text="wallTitle"></option>
+              <option value="hook" data-text="hookTitle"></option>
+              <option value="conflict" disabled hidden data-text="appendageConflict"></option>
+            </select></label>
+            <div id="bracket">
             <div id="wallSettings" hidden>
               <p class="hint" data-text="wallInfo"></p>
               <div class="pair" id="wallFields"></div>
@@ -241,10 +282,8 @@
               </div>
             </div>
             <p class="hint" role="status" id="wallNotice"></p>
-          </fieldset>
-          <fieldset id="hook">
-            <legend data-text="hookTitle"></legend>
-            <label><input id="hookEnabled" type="checkbox"><span data-text="hookEnabled"></span></label>
+            </div>
+            <div id="hook">
             <div id="hookSettings" hidden>
               <p class="hint" data-text="hookInfo"></p>
               <div class="pair" id="hookFields"></div>
@@ -255,6 +294,7 @@
               <p class="hint" id="lidInfo" data-text="lidInfo" hidden></p>
             </div>
             <p class="hint" role="status" id="hookNotice"></p>
+            </div>
           </fieldset>
           <fieldset id="obj-fixings" class="fixings">
             <legend data-text="objectFixings"></legend>
@@ -291,7 +331,13 @@
         <div id="errors" role="alert"></div>
       </section>
       <div class="inspection">
+        <button id="goEdit" data-text="goEdit"></button>
         <section class="panel preview">
+          <div id="proposalBar" hidden>
+            <strong role="status" id="trialSummary"></strong>
+            <button type="button" aria-describedby="trialSummary" id="cancelPreview" data-text="cancelPreview"></button>
+            <button type="button" aria-describedby="trialSummary" id="commitPreview" data-text="addFixing" disabled></button>
+          </div>
           <div class="dark">
             <div class="toolbar">
               <div class="status" role="status" id="status"></div>
@@ -314,6 +360,7 @@
               <div id="message" hidden><strong id="issue"></strong><p id="remedy"></p><button id="retry" data-text="recalculate"></button></div>
             </div>
             <div class="controls"><span data-text="gestures"></span>
+              <label><input type="checkbox" id="edgesOnly"><span data-text="edgesOnly"></span></label>
               <label><input type="checkbox" id="edges" checked><span data-text="edges"></span></label>
             </div>
           </div>
@@ -415,6 +462,9 @@
     <details class="panel">
       <summary data-text="guide"></summary>
       <div class="report">
+        <h3 data-text="taskStart"></h3>
+        <p data-text="taskIntro"></p>
+        <button type="button" id="guideTasks" aria-haspopup="dialog" data-text="taskGuide"></button>
         <h3 data-text="body"></h3><p data-text="lengthGuide"></p>
         <h3 data-text="ends"></h3><p data-text="endGuide"></p>
         <h3 data-text="base"></h3><p data-text="baseGuide"></p>
@@ -461,7 +511,7 @@
         <a href="./example-faces.json" data-text="facesCard" download></a>
         <a href="./example-lugs.json" data-text="lugsCard" download></a>
         <a href="./example-project.json" data-text="exampleProject" download></a>
-        <a href="./project-v22.schema.json" data-text="schemaProject" download></a>
+        <a href="./project-v23.schema.json" data-text="schemaProject" download></a>
         <a href="./example-rail.json" data-text="example" download></a>
         <a href="./example-fixings.json" data-text="exampleFix" download></a>
         <a href="./example-assembly.json" data-text="exampleSet" download></a>
@@ -509,11 +559,33 @@
     </div>
     <div class="lib-body">
       <div id="librarySources" role="group">
+        <button id="tasksTab" aria-pressed="false" data-text="taskBy"></button>
         <button id="examplesTab" aria-pressed="true" data-text="examplesTab"></button>
         <button id="collectionTab" aria-pressed="false">
           <span data-text="collectionTab"></span><span id="entryCount"></span>
         </button>
       </div>
+      <section id="taskPane" hidden>
+        <p class="lib-help" id="taskIntro" data-text="taskIntro"></p>
+        <div id="taskChoices" role="group">
+          <button type="button" data-task="surface" data-text="taskSurface"></button>
+          <button type="button" data-task="object" data-text="taskObject"></button>
+          <button type="button" data-task="set" data-text="taskSet"></button>
+        </div>
+        <label for="taskChoice" data-text="taskChoose"></label>
+        <select id="taskChoice" aria-describedby="taskIntro"></select>
+        <article id="taskCard">
+          <div aria-live="polite" aria-atomic="true" id="taskDescription">
+            <h3 id="taskName"></h3>
+            <p id="taskResult"></p>
+            <p id="taskParts"></p>
+            <h4 data-text="taskMeasure"></h4>
+            <p id="taskInputs"></p>
+          </div>
+          <button type="button" id="openTask" class="cta" data-text="openEntry" aria-describedby="taskDescription"></button>
+        </article>
+        <p id="taskError" role="alert"></p>
+      </section>
       <div id="examplePane">
         <p class="lib-help" data-text="exampleIntro"></p>
         <div id="exampleGrid"></div>
@@ -560,6 +632,25 @@
         </div>
       </form>
     </div>
+  </dialog>
+  <dialog id="sheetDialog" aria-labelledby="sheetTitle" aria-describedby="sheetState">
+    <div class="sheet-tools">
+      <button id="sheetPrint" data-text="sheetPrint"></button>
+      <button id="sheetClose" data-text="sheetClose" autofocus></button>
+    </div>
+    <div id="sheetBody"></div>
+  </dialog>
+  <dialog id="inactiveMeasure" aria-labelledby="inactiveTitle" aria-describedby="inactiveHint">
+    <form method="dialog">
+      <h3 id="inactiveTitle"></h3>
+      <p id="inactiveHint" data-text="inactiveValue"></p>
+      <label><span id="inactiveLabel"></span>
+        <span class="input"><input id="storedValue" inputmode="decimal" autocomplete="off" aria-describedby="storedError inactiveHint" autofocus><small>mm</small></span>
+      </label>
+      <p id="storedError" role="alert"></p>
+      <button class="file" type="button" id="cancelStored" data-text="backToIssue"></button>
+      <button class="cta" id="saveStored" type="submit" data-text="keepValue"></button>
+    </form>
   </dialog>
   <script type="module" src="./src/editor.js"></script>
 </body>

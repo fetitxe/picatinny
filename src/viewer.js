@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { edgeView } from './edge-view.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { shiftX, shiftY, shiftZ } from './inspection.js';
 import { sectionMesh,sectionState } from './section.js';
@@ -54,8 +55,33 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
   const axisGroups = [...axes.querySelectorAll('g')];
   const direction = new THREE.Vector3();
 
+  let edgesOnly=false;
+  const ink=new Map();
+  function style(mesh,reference=false) {
+    mesh.material.visible=!edgesOnly;
+    if (!reference) {
+      mesh.children[0].visible=!edgesOnly;
+      if (mesh.cap) { mesh.cap.material.visible=!edgesOnly; rim.color.setHex(edgesOnly?0xf9bc69:0x6a3919); }
+    }
+    if (!edgesOnly) {
+      if (ink.has(mesh)) ink.get(mesh).lines.visible=false;
+      return;
+    }
+    if (!ink.has(mesh)) ink.set(mesh,edgeView(mesh,0xe2edd4));
+    const {lines}=ink.get(mesh);
+    lines.visible=true;
+    lines.material.color.setHex(reference?0x88dced:mesh.name===selected?0xffab56:0xe2edd4);
+    lines.material.clippingPlanes=mesh.material.clippingPlanes;
+  }
+  function styleGuide() {
+    guide?.root.traverse(o=>{if(o.isMesh) style(o,true);});
+  }
   function render() {
-    grid.visible = visible && camera.position.z > orbit.target.z + 1;
+    if (edgesOnly) {
+      camera.getWorldDirection(direction).negate();
+      for (const [mesh,wire] of ink) if (mesh.visible) wire.update(direction);
+    }
+    grid.visible = !edgesOnly && visible && camera.position.z > orbit.target.z + 1;
     axes.style.display = visible ? '' : 'none';
     renderer.render(scene, camera);
     for (let i=0; i<3; i++) {
@@ -157,9 +183,12 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
       body.cap.add(new THREE.LineSegments(border,rim));
       body.add(body.cap);
     }
+    body.cap.children[0].material.color.setHex(edgesOnly?0xf9bc69:0x6a3919);
     body.cap.material.color.setHex(body.name===selected?0xf6994b:0xffc178);
   }
   function clear() {
+    for (const wire of ink.values()) wire.dispose();
+    ink.clear();
     if (guide) {
       scene.remove(guide.root);
       guide.dispose();
@@ -187,6 +216,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
       const state = shown ? sectionState(body.stats,view) : 'empty';
       body.visible = state!=='empty';
       updateCut(body,state);
+      style(body);
       body.material.emissive.setHex(body.name===selected ? 0x433623 : 0);
       body.position.set(shiftX(body.entry,view),shiftY(body.entry,view),shiftZ(body.entry,view));
       if (shown && lift && body.entry?.role==='lid') {
@@ -271,6 +301,7 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
       if (!drive) return;
       guide = drive.cable ? cableGuide(drive,x) : drive.hole ? postGuide(drive,x) : controlGuide(drive,x);
       scene.add(guide.root);
+      styleGuide();
       showGuide = enabled;
       guide.turn(degrees);
       display(hidden,selected);
@@ -285,6 +316,12 @@ export function createViewer(container, axes, { onRotate, onLost, onPick, onRest
     inspect(next) {
       view = next;
       display(hidden,selected);
+    },
+    setEdgesOnly(enabled) {
+      edgesOnly=enabled;
+      for (const body of bodies) style(body);
+      styleGuide();
+      render();
     },
     setEdges(visible) { outline.visible = cutOutline.visible = visible; render(); },
     setLabel(label) { canvas.setAttribute('aria-label', label); },

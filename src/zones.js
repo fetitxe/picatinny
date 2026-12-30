@@ -1,3 +1,4 @@
+import { isBand } from './fixing-catalog.js';
 import { ticks, toMM, SCALE, minFeature } from './reference.js';
 
 // The stock has a continuous roof at Z >= relief. Keep the two outside
@@ -70,7 +71,7 @@ export function zoneBottom(spec,p) {
 }
 
 export function zoneConflict(spec,p,floor) {
-  if (!spec.zones) return;
+  if (!spec.zones || isBand(p.kind)) return;
   if (!p.face) return padClearance(spec.zones,p.x,p.dx)<minFeature-1e-9?'zoneFootprint':undefined;
   if (zoneBottom(spec,p)<floor-1e-9 && p.openings.every(t=>spec.roof-t.depth>=floor-1e-9))
     return 'zoneFloor';

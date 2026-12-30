@@ -73,7 +73,8 @@ test('P2-D hidden obstacle halfway through insertion and removal, both endpoints
 });
 
 test('P2-D vertical bands obstruct closure, lip or cable only, admissible slot and stops',()=>{
-  for(const [x,y] of [[0,-28],[7,-26],[10,-21]]) {
+  for(const enabled of [false,true]) reject({rail:hookRail(0,-28),clamp:guide({enabled})},'mountBlocked');
+  for(const [x,y] of [[7,-26],[10,-21]]) {
     const rail=hookRail(x,y);
     good({rail,clamp:guide({enabled:false})});
     reject({rail,clamp:guide()},'hookAccess');
@@ -119,12 +120,12 @@ test('P2-D face loss, shared bracket, alternative closures, preservation and iso
   assert.equal(regenerateHook(design({length:'40',x:'12'})),undefined);
 });
 
-test('P2-D strict v22 migration and library with disabled or conflicting hooks',()=>{
+test('P2-D strict v23 migration and library with disabled or conflicting hooks',()=>{
   const old=JSON.parse(readFileSync('docs/ejemplo-p2-2.json'));
   assert.equal(old.schema,17);
   const previous=read(old);
   assert.equal(previous.clamp.hook,undefined);
-  assert.equal(file(previous).schema,22);
+  assert.equal(file(previous).schema,23);
   const current=file(design({x:'2'}));
   assert.throws(()=>read({...current,schema:17,rules:'project-6'}));
   const items=[old,current,file(design({x:'-22'})),file(design({enabled:false}))].map((project,i)=>

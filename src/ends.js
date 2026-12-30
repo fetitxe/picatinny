@@ -3,7 +3,7 @@ import { profile,section,toMM,topWidth } from './reference.js';
 // The stock starts at local u=0, pointing outwards from the last body face.
 // Curves are clockwise in (u, half-width) or (u, height). Both formats use
 // these same tangent points. No extension changes the base or the grooves.
-export const endRules = Object.freeze({minimum:5,land:2,corner:3,blend:.35,roof:1});
+export const endRules = Object.freeze({minimum:5,land:2,corner:3,blend:1.2,roof:1.1,sole:1.1});
 const W = toMM(section.outside)/2, H = toMM(topWidth)/2;
 const q = Math.PI/2;
 const arc = (u,v,r,a,b)=>({u,v,r,a,b});
@@ -18,12 +18,17 @@ export function contours(end) {
     roof:[[land,rise],[L,0]],fall:rise,inset:corner,
   };
   const inset = Math.min(3.7,.6*run), fall = Math.min(3,.5*run);
-  // External common tangent of equal circles. The nose ends normal to X.
-  const a = Math.atan2(inset-r,run-r);
-  const plan = [arc(land,W-r,r,0,a),arc(L-r,W-inset,r,a,q)];
-  // Tangent from the top fillet to the exact tip height.
-  const slope = Math.atan2(fall-R,run)+Math.asin(R/Math.hypot(run,fall-R));
-  return {plan,roof:[arc(land,-R,R,0,slope),[L,-fall]],fall,inset};
+  // Common tangent between the blend leaving the land and the one
+  // arriving vertically on the front plane. Use a reflected Z for the sole.
+  function roundFront(level,drop,radius) {
+    const a=Math.atan2(drop-radius,run-radius);
+    return [arc(land,level-radius,radius,0,a),arc(L-radius,level-drop,radius,a,q)];
+  }
+  const plan=roundFront(W,inset,r);
+  const roof=roundFront(0,fall,R);
+  const lift=Math.min(2.4,.48*run);
+  const sole=roundFront(toMM(section.clearance),lift,endRules.sole);
+  return {plan,roof,sole,fall,inset,lift};
 }
 
 // Array points denote straight edges. Curved edges retain their centre
@@ -47,14 +52,18 @@ export function outline(chain,linear=false) {
 export function endTools(spec,linear,emit) {
   for (const [sign,end] of [[-1,spec.left],[1,spec.right]]) {
     if (!end.smooth) continue;
-    const {plan,roof} = contours(end), L = end.length;
+    const {plan,roof,sole} = contours(end), L = end.length;
     const origin = sign*spec.length/2;
     const side = [...outline(plan,linear),[L+1,finish(plan.at(-1))[1]],
       [L+1,W+1],[start(plan[0])[0],W+1]];
     for (const flank of [-1,1]) emit(side,origin,sign,flank);
-    const high = end.rise+1;
-    const ramp = outline(roof,linear);
-    emit([...ramp,[L+1,ramp.at(-1)[1]],[L+1,high],[ramp[0][0],high]],origin,sign,0);
+    function trim(chain,high,mirror) {
+      const ramp=outline(chain,linear);
+      const last=chain.at(-1), y=last.r?finish(last)[1]:last[1];
+      emit([...ramp,[L+1,y],[L+1,high],[ramp[0][0],high]],origin,sign,0,mirror);
+    }
+    trim(roof,end.rise+1,1);
+    if (sole) trim(sole,toMM(section.clearance)+1,-1);
   }
 }
 
@@ -92,16 +101,22 @@ function integrate(f,a,b,eps,depth=0) {
 }
 export function endLoss(end,linear) {
   if (!end.smooth) return 0;
-  const {plan,roof} = contours(end);
+  const {plan,roof,sole} = contours(end);
   const sides = segments(plan,linear), top = segments(roof,linear);
-  const stops = [...new Set([0,...[...sides,...top].flatMap(p=>[p.u,p.to])])].sort((a,b)=>a-b);
+  const bottom=segments(sole??[],linear);
+  const stops = [...new Set([0,...[...sides,...top,...bottom].flatMap(p=>[p.u,p.to])])].sort((a,b)=>a-b);
   const full = sectionArea(W,end.rise,end.rise);
   let loss = 0;
   for (let i=1;i<stops.length;i++) {
     const a=stops[i-1], b=stops[i], m=(a+b)/2;
     const width=sides.find(p=>p.u<=m && p.to>=m);
     const height=top.find(p=>p.u<=m && p.to>=m);
-    const cut = x=>full-sectionArea(width?.height(x)??W,height?.height(x)??end.rise,end.rise);
+    const underside=bottom.find(p=>p.u<=m && p.to>=m);
+    const cut = x=>{
+      const w=width?.height(x)??W;
+      return full-sectionArea(w,height?.height(x)??end.rise,end.rise)+
+        (underside?sectionArea(w,-underside.height(x),0):0);
+    };
     loss += integrate(cut,a,b,1e-6);
   }
   return loss;

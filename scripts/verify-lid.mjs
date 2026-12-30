@@ -53,8 +53,8 @@ try {
   page.once('dialog',d=>d.accept());
   await click('onlyClamp');
   await ready();
-  assert(!await page.isChecked('#hookEnabled'));
-  await click('hookEnabled');
+  assert.equal(await value('appendage'),'none');
+  await select('appendage','hook');
   await ready();
   assert.equal(await value('hookDiameter'),'5,7');
   assert.equal(await value('hookLength'),'12');
@@ -98,18 +98,18 @@ try {
   for (const [width,lang] of [[320,'es'],[390,'en'],[1440,'es']]) {
     await page.setViewportSize({width,height:844});
     await select('lang',lang);
-    assert((await page.textContent('#hook')).includes(labels[lang].hookTitle));
+    assert((await page.textContent('#appendages')).includes(labels[lang].hookTitle));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await page.locator('#hook').screenshot({path:out+'/hook-'+lang+width+'.png'});
+    await page.locator('#appendages').screenshot({path:out+'/hook-'+lang+width+'.png'});
   }
   checks.push('rigid lid, keyboard, sweep, seat and cable hidden, ES/EN at 320/390/1440');
-  await click('hookEnabled');
+  await select('appendage','none');
   await ready();
   const off=await save();
   assert.deepEqual(off.clamp.hook,{...manual.clamp.hook,enabled:false});
   await load(off);
   await page.click('[data-context=clamp]');
-  await click('hookEnabled');
+  await select('appendage','hook');
   await ready();
   await click('tripartite');
   assert(await page.isDisabled('#download'));
@@ -124,16 +124,17 @@ try {
   await click('segmented');
   assert(await page.isDisabled('#download'));
   await click('continuous');
-  await click('wallEnabled');
-  assert(await page.isDisabled('#download'));
-  assert((await page.textContent('#errors')).includes(labels.es.hookWall));
+  await select('appendage','bracket');
+  await ready();
+  assert.deepEqual((await save()).clamp.hook,{...manual.clamp.hook,enabled:false});
+  await select('appendage','hook');
+  await ready();
   assert.deepEqual((await save()).clamp.hook,manual.clamp.hook);
-  await click('wallEnabled');
   for (const control of ['knob','cam']) {
     assert(await page.isDisabled('#control option[value='+control+']'));
-    await click('hookEnabled');
+    await select('appendage','none');
     await select('control',control);
-    await click('hookEnabled');
+    await select('appendage','hook');
     assert(await page.isDisabled('#download'));
     assert((await page.textContent('#errors')).includes(labels.es.hookControl));
     await select('control','standard');
@@ -153,7 +154,7 @@ try {
   await load(JSON.parse(await readFile('docs/ejemplo-p2-3.json','utf8')));
   await ready();
   const prior=await save();
-  assert.equal(prior.schema,22);
+  assert.equal(prior.schema,23);
   assert.equal(prior.clamp.hook.lid,undefined);
   assert.deepEqual(prior.clamp.hook.x,'-3');
   for (const [name,key] of [['pair','lid-manual'],['assembly','lid-zip']]) {
@@ -167,7 +168,7 @@ try {
       await writeFile(out+'/'+name+'-'+ext+'.zip',await download('download'));
     }
   }
-  checks.push('v18 to v22, pair and assembly ZIP in STL and STEP with guide');
+  checks.push('v18 to v23, pair and assembly ZIP in STL and STEP with guide');
   assert.deepEqual(errors,[]);
   console.log(engine,browser.version(),checks);
   await writeFile(out+'/checks.json',JSON.stringify({engine,version:browser.version(),checks,errors},null,2));

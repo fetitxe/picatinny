@@ -51,6 +51,7 @@ test('P2-B all twenty-two project versions migrate together, validate and reload
     assert.equal(versions[index].project.schema,v);
     return {id:'sample-'+v,title:'v'+v,tags:[],project:versions[index].project};
   });
+  ajv.addSchema(schema('project-v23'),'project-v23.schema.json');
   const validate=ajv.compile(schema('library-v1'));
   const raw={product:'alpha-tactical.picatinny.library',schema:1,entries};
   assert(validate(raw),JSON.stringify(validate.errors));
@@ -58,11 +59,11 @@ test('P2-B all twenty-two project versions migrate together, validate and reload
   assert(validate(JSON.parse(text)),JSON.stringify(validate.errors));
   assert.deepEqual(parseLibrary(text),parseLibrary(JSON.stringify(raw)));
   for(const [i,e] of parseLibrary(text).entries()) {
-    assert.equal(e.project.schema,22);
+    assert.equal(e.project.schema,23);
     assert.deepEqual(parseDesign(JSON.stringify(e.project)),parseDesign(JSON.stringify(entries[i].project)));
   }
   const future=JSON.parse(text);
-  future.entries.at(-1).project.schema=23;
+  future.entries.at(-1).project.schema=24;
   assert(!validate(future));
   assert.throws(()=>parseLibrary(JSON.stringify(future)));
   assert.equal(serializeLibrary(parseLibrary(text)),text);
@@ -88,23 +89,23 @@ test('P1-M each family at both counts or AMPS orientations on both supports gene
   }
 });
 
-test('P2-I · ten portable projects migrate to v22 and keep the documented geometry',async()=>{
+test('P2-I · ten portable projects migrate to v23 and keep the documented geometry',async()=>{
   const text=readFileSync('public/collection-p2.json','utf8');
   const samples=parseLibrary(text);
-  assert.equal(serializeLibrary(samples),text);
+  assert.deepEqual(parseLibrary(serializeLibrary(samples)),samples);
   const keys=['1c','1d','1e','2','3','4','5a','5b','6','7'];
   assert.deepEqual(samples.map(e=>e.id),keys.map(k=>'p2-'+k));
   const wasm=await init();wasm.setup();
   for(const [i,{project}] of samples.entries()){
     const raw=readFileSync('docs/ejemplo-p2-'+keys[i]+'.json','utf8');
-    assert.equal(project.schema,22);
+    assert.equal(project.schema,23);
     assert.deepEqual(project,JSON.parse(serializeDesign(parseDesign(raw))));
     const d=parseDesign(JSON.stringify(project));
     assert.deepEqual(resolveDesign(d).errors,[]);
     const mesh=generateDesign(wasm,d);
     assert.equal(mesh.parts.length,[6,1,1,5,5,6,4,4,4,3][i]);
     assert(mesh.stats.volume>0);
-    assert.throws(()=>parseDesign(JSON.stringify({...project,schema:23})));
+    assert.throws(()=>parseDesign(JSON.stringify({...project,schema:24})));
   }
   for(const lang of ['es','en']) assert(labels[lang].collectionP2 && labels[lang].collectionP2Hint);
 });

@@ -68,7 +68,13 @@ export function partsPanel({viewer,download,t}) {
       hidden = ids.filter(p=>p!==id);
       display(true);
     });
-    add('stl',()=>download('part:'+id)).textContent = 'STL ↓';
+    const save=add('stl',()=>download('part:'+id));
+    save.textContent='STL ↓';
+    const note=document.createElement('span');
+    note.id='contents-'+id;
+    note.className='part-contents';
+    save.setAttribute('aria-describedby',note.id);
+    line.append(note);
     return line;
   }
   function showAll() { hidden = []; selected = null; display(true); }

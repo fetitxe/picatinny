@@ -110,7 +110,9 @@ try {
     const box = await canvas.boundingBox();
     // Exclude the fractional border row shared with the camera toolbar.
     const clip = {x:Math.ceil(box.x),y:Math.ceil(box.y)+1,width:Math.floor(box.width)-1,height:Math.floor(box.height)-3};
-    return page.screenshot({clip,path:resolve(out,name+'.png')});
+    // The browser dithers the CSS radial gradient differently across scroll
+    // positions (±2 levels). Compare exact pixels on a uniform backdrop.
+    return page.screenshot({clip,style:'#viewport {background:none!important}',path:resolve(out,name+'.png')});
   }
   const before = await isoImage('before');
   const numberOfRequests = requestCount;

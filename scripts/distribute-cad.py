@@ -94,7 +94,8 @@ def prepare(key, notices):
 def application():
     # Allowlist build inputs only. Never copy a checkout, .env, evidence, sessions or downloads.
     inputs = [Path(p) for p in ("package.json", "package-lock.json", "vite.config.js",
-              "index.html", "plate.html", "docs/ejemplo-p2-7.json", "scripts/compile-schema.mjs", ".nvmrc")]
+              "index.html", "plate.html", "scripts/compile-schema.mjs", ".nvmrc",
+              "docs/pre-p3-bridge-false-0.json", "docs/pre-p3-mixed.json", "docs/pre-p3-alternate.json")]
     for folder in ("public", "src"):
         inputs.extend(p for p in Path(folder).rglob("*") if p.is_file()
                       and "generated" not in p.parts and not p.is_symlink()

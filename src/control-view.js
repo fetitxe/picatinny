@@ -50,6 +50,18 @@ export function postGuide(w,x) {
 }
 
 export function controlGuide(drive,x) {
+  if(Array.isArray(x)) {
+    if(x.length===1) return controlGuide(drive,x[0]);
+    const guides=x.map(center=>controlGuide(drive,center));
+    const root=new THREE.Group(),box=new THREE.Box3();
+    for(const g of guides) {
+      g.root.position.copy(g.origin);
+      root.add(g.root);
+      box.union(g.box);
+    }
+    return {root,origin:new THREE.Vector3(),box,turn:angle=>guides.forEach(g=>g.turn(angle)),
+      dispose:()=>guides.forEach(g=>g.dispose())};
+  }
   const root = new THREE.Group();
   const pivot = new THREE.Group();
   const camMode = drive.key==='cam';

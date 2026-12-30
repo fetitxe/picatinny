@@ -8,6 +8,15 @@ Conservar literalmente `alpha-tactical.picatinny` y `alpha-tactical.picatinny.li
 
 El cambio de denominación deja intactos los modelos, la geometría, los archivos de referencia y los créditos de exportaciones anteriores. La [revisión de propiedad industrial e intelectual](REVISION-PI.md) conserva su contexto y fecha.
 
+## Posicionamiento internacional
+
+Aplicar la estrategia común de ALPHA WOLVES TACTICAL a la portada del generador. La consulta de partida en inglés es «Picatinny rail generator». En castellano usar «generador de raíles y mordazas Picatinny». Explicar el uso civil con un soporte para cámara y distinguir STL de STEP.
+
+- SEO-01. Antes de cambiar el idioma de la raíz, registrar títulos, H1 y rutas de la versión desplegada. Revisar cobertura, consultas y uso por idioma. Distinguir las descargas de componentes de los archivos de proyecto.
+- SEO-02. Servir HTML en inglés y castellano con título, descripción y H1 ya traducidos, enlaces de idioma, canónicas propias, alternativos recíprocos y sitemap. Mantener fuera del índice las configuraciones del usuario. Probar ambos idiomas bajo la ruta de despliegue, incluidos visor, exportadores, placa, biblioteca y exclusión de métricas.
+
+Estas condiciones corresponden a la siguiente entrega de posicionamiento. La referencia pública es la versión 0.30.0. Validar los cambios por separado de la revisión funcional en curso.
+
 ## Antes de publicar
 
 Con Node 24, ejecutar `npm run build` y `node --test tests/metrics.test.js tests/migration.test.js tests/release.test.js`. Comprobar los proyectos v1–v22, la biblioteca v1 y el modo sin métricas. Revisar el título de la página principal y el de la placa.

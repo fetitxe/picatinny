@@ -3,7 +3,7 @@ export const inspectionLabels = {
     inspectModes:'Inspección 3D',mounted:'Montada',exploded:'Explosionada',sectionView:'Sección',
     explodeDistance:'Distancia por pieza',sectionPlane:'Posición del plano',sectionAxis:'Eje del corte',
     flipCut:'Invertir corte',keepSide:'Conservar',singlePiece:'Se necesitan varias piezas para separarlas.',
-    explodeHint:'Los lados de la Mordaza se separan en Y, los topes en X y la contraparte del tubo baja en Z. Las descargas conservan el montaje.',
+    explodeHint:'Los lados de la Mordaza se separan en Y, los topes en X y el puente inferior del tubo baja en Z. Las descargas conservan el montaje.',
     sectionHint:'El color ámbar marca el material cortado. Las descargas conservan las piezas completas.',
     emptyCut:'El plano oculta las piezas visibles. Muévelo o invierte el corte.',
     hiddenParts:'Todas las piezas están ocultas. Pulsa Montada para recuperarlas.',

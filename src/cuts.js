@@ -1,5 +1,6 @@
 import { exitEdge } from './lugs.js';
 import { section, toMM } from './reference.js';
+import { zoneRules } from './zones.js';
 import { bevel } from './operations.js';
 
 const sides = 128, step = 2*Math.PI/sides;
@@ -10,13 +11,27 @@ function reach(spec,p) {
   return Math.abs(edge-p.y);
 }
 // A captive nut opens the vertical bore to a third face through the side.
-export const channels = spec=>spec.cuts.reduce((n,p)=>n+(p.blind?0:p.flats?2:1),0);
+export const channels = spec=>(spec.tube?.loops?.length??0)+spec.cuts.reduce((n,p)=>n+(p.blind?0:p.flats?2:1),0);
 
 // Area already absent in one groove, clipped to either the tessellated
 // mouth (STL) or the true circular arc (STEP). Integrate the upper half.
 export function overlap(p,x,polygon=true) {
+  if(p.blind) return 0;
+  if(p.travel) {
+    // Decompose a longitudinal slot into a strip and two semicircles.
+    const half=toMM(section.groove)/2, a=p.x-p.travel/2, b=p.x+p.travel/2;
+    const clipped=(lo,hi,center)=>{
+      if(hi<=lo) return 0;
+      return circularOverlap(p.rim,lo-center,hi-center,polygon);
+    };
+    return clipped(x-half,Math.min(a,x+half),a)+clipped(Math.max(b,x-half),x+half,b)+
+      2*p.rim*Math.max(0,Math.min(x+half,b)-Math.max(x-half,a));
+  }
   const r = p.rim, half = toMM(section.groove)/2;
-  const a = Math.max(-r,x-p.x-half), b = Math.min(r,x-p.x+half);
+  return circularOverlap(r,x-p.x-half,x-p.x+half,polygon);
+}
+function circularOverlap(r,start,end,polygon) {
+  const a=Math.max(-r,start),b=Math.min(r,end);
   if (a>=b) return 0;
   if (!polygon) {
     const integral = u=>u*Math.sqrt(Math.max(0,r*r-u*u))+r*r*Math.asin(u/r);
@@ -42,10 +57,22 @@ function removed(spec,p,area) {
     ? area(t.radius)+2*t.radius*(t.travel??0)
     : 4*t.dx*t.dy),0);
   if (p.kind==='axial') {
+    if(p.blind) return area(r)*d;
     const voidArea = spec.centers.reduce((sum,x)=>sum+overlap(p,x,area===polygonArea),0);
-    return area(r)*(toMM(section.clearance)+thickness-d)+area(rim)*d-toMM(section.depth)*voidArea;
+    if(w || p.travel) {
+      const areaThrough=area(r)+2*r*(p.travel??0);
+      const channel=w?d*(w*reach(spec,p)+Math.sqrt(3)*w*w/4-area(r)):0;
+      return areaThrough*(toMM(section.clearance)+thickness)-toMM(section.depth)*voidArea+channel;
+    }
+    const cone=p.cone?area(1)*(r*r+r*rim+rim*rim)*p.cone/3:0;
+    return area(r)*(toMM(section.clearance)+thickness-d)+area(rim)*(d-(p.cone??0))+cone-toMM(section.depth)*voidArea;
   }
-  if (!r) return 4*p.dx*p.dy*thickness;
+  if (!r) {
+    // At a gap the tunnel stops on the raised underside instead of the lip.
+    const empty=(spec.zones?.gaps??[]).reduce((sum,[a,b])=>
+      sum+Math.max(0,Math.min(p.x+p.dx,b)-Math.max(p.x-p.dx,a)),0);
+    return 2*p.dy*(2*p.dx*thickness-empty*(zoneRules.relief-(spec.bottom??0)));
+  }
   if (p.blind) return area(r)*d;
   if (w) return area(r)*(thickness-d) + d*(w*reach(spec,p)+Math.sqrt(3)*w*w/4);
   if (rim) {
@@ -110,16 +137,23 @@ export function visitCuts(spec,top,{prism,opening,through,sink}) {
       }
       continue;
     }
-    if (p.kind==='axial') {
-      through(p,p.seat-bottom+2,x,y,bottom-1);
-      opening({radius:rim},1-p.seat,x,y,p.seat);
+    if (p.kind==='axial' && p.blind) {
+      opening({radius:r},d+1,x,y,bottom-1);
+      continue;
+    }
+    if (p.kind==='axial' && !w) {
+      through(p,p.seat+(p.cone??0)-bottom+2,x,y,bottom-1);
+      if (!p.headRadius) continue;
+      if (p.cone) sink(r,rim,p.cone,x,y,p.seat);
+      const start=p.seat+(p.cone??0);
+      opening({radius:rim},1-start,x,y,start);
       continue;
     }
     if (p.blind) {
       opening({radius:r},d+1,x,y,top-d);
       continue;
     }
-    const height = spec.base.thickness+2;
+    const height = spec.base.thickness+2+(p.kind==='axial'?-top:0);
     through(p,height,x,y,bottom-1);
     if (p.kind==='countersink') {
       // Extend the cone through both adjacent faces to avoid coincident caps.
@@ -127,10 +161,10 @@ export function visitCuts(spec,top,{prism,opening,through,sink}) {
       sink(small,rim+.25,d+.5,x,y,top-d-.25);
     } else if (p.kind==='counterbore') {
       opening({radius:rim},d+1,x,y,top-d);
-    } else if (p.kind==='nuts') {
+    } else if (w) {
       const t = w/Math.sqrt(3), end = reach(spec,p)+1;
       const path = [[0,-t],[w/2,-t/2],[w/2,end],[-w/2,end],[-w/2,-t/2]];
-      prism(y>0?path:path.map(([a,b])=>[-a,-b]),d,x,y,(top+bottom-d)/2);
+      prism((p.exit??y)>0?path:path.map(([a,b])=>[-a,-b]),d,x,y,(top+bottom-d)/2);
     }
   }
   for (const {x,y,sign,side} of spec.corners) {

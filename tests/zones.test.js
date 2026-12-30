@@ -133,7 +133,8 @@ test('P1-J independent manual fastening and zone regeneration, including simulta
   const wide = {...base,clampWidth:'64',clampLength:'64'};
   for (const k of ['nuts','counterbore','inserts','ties']) {
     const manual = changeItem(one(wide,k),k,'p1',{x:'0'});
-    reject({clamp:manual},'zoneFootprint');
+    if(k==='ties') assert.equal(model({clamp:manual}).parts.length,2);
+    else reject({clamp:manual},'zoneFootprint');
   }
 });
 
@@ -199,10 +200,10 @@ test('P1-J pending face and manual zone identities survive nesting and independe
   assert.equal(model({clamp:mag}).parts.length,2);
 });
 
-test('P1-J flat v22, public validation, libraries, rejected references',()=>{
+test('P1-J flat v23, public validation, libraries, rejected references',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21','project-v22'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21','project-v22','project-v23'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const legacy = parseDesign(examples.assembly);
@@ -213,7 +214,7 @@ test('P1-J flat v22, public validation, libraries, rejected references',()=>{
   for (const d of revs) {
     const changed = {...d,clamp:{...d.clamp,zones:defaultZones()}};
     const project = JSON.parse(serializeDesign(changed));
-    assert.equal(project.schema,22);
+    assert.equal(project.schema,23);
     const prior = JSON.parse(serializeDesign(d));
     assert.deepEqual(project,{...prior,clamp:{...prior.clamp,zones:defaultZones()}});
     assert.deepEqual(roundtrip(changed),changed);

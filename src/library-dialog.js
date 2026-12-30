@@ -1,3 +1,4 @@
+import {taskGuide} from './task-guide.js';
 import { examples,p1Examples } from './generated/examples.js';
 import { parseDesign, serializeDesign } from './project.js';
 import { hasFaces } from './face-catalog.js';
@@ -12,9 +13,15 @@ function node(type,text,css) {
   return item;
 }
 
-export function libraryDialog({t,download,open,current,onShow}) {
+export function libraryDialog({t,download,open,current,onShow,tryTask,focusTask}) {
   const dialog = el('libraryDialog'), form = el('entryForm'), title = el('entryTitle'), tags = el('entryTags');
   const search = el('librarySearch'), scope = el('libraryScope'), status = el('libraryStatus');
+  let guiding=false;
+  const guide=taskGuide(t,(task,candidate)=>{
+    if(!tryTask(task,candidate)) return;
+    close();
+    focusTask();
+  });
   let personal = false, entries = [], dirty = false, editing, reading = 0;
 
   function action(key,caption,run) {
@@ -102,18 +109,21 @@ export function libraryDialog({t,download,open,current,onShow}) {
   function clearFilters() { search.value = ''; scope.value = ''; }
   function render() {
     mark();
-    el('examplesTab').setAttribute('aria-pressed',String(!personal));
-    el('collectionTab').setAttribute('aria-pressed',String(personal));
+    el('tasksTab').setAttribute('aria-pressed',String(guiding));
+    el('taskPane').hidden=!guiding;
+    el('examplesTab').setAttribute('aria-pressed',String(!guiding && !personal));
+    el('collectionTab').setAttribute('aria-pressed',String(!guiding && personal));
     el('librarySources').hidden = !!editing;
-    el('collectionPane').hidden = !personal || !!editing;
-    el('examplePane').hidden = personal || !!editing;
+    el('collectionPane').hidden = guiding || !personal || !!editing;
+    el('examplePane').hidden = guiding || personal || !!editing;
     form.hidden = !editing;
-    if (editing) return;
+    if (editing || guiding) return;
     if (personal) list();
     else if (!el('exampleGrid').childElementCount) gallery();
   }
   function select(mine) {
     reading++;
+    guiding=false;
     personal = mine;
     notify();
     render();
@@ -223,6 +233,22 @@ export function libraryDialog({t,download,open,current,onShow}) {
     }
   };
 
+  function byTask(group) {
+    reading++;
+    guiding=true;
+    notify();
+    render();
+    guide(group);
+    if(!dialog.open) {
+      onShow();
+      dialog.showModal();
+    }
+    dialog.scrollTop=0;
+    el('taskChoice').focus({preventScroll:true});
+  }
+  for(const button of el('taskStart').querySelectorAll('button'))
+    button.onclick=()=>byTask(button.dataset.task);
+  el('guideTasks').onclick=el('tasksTab').onclick=()=>byTask();
   el('examplesTab').onclick = ()=>select(false);
   el('collectionTab').onclick = ()=>select(true);
   el('library').onclick = ()=>{
@@ -234,6 +260,7 @@ export function libraryDialog({t,download,open,current,onShow}) {
   function close() {
     reading++;
     dialog.close();
+    guiding=false;
   }
   el('closeLibrary').onclick = ()=>{ if (!editing || cancel()) close(); };
   dialog.oncancel = e=>{
@@ -247,13 +274,14 @@ export function libraryDialog({t,download,open,current,onShow}) {
       el('closeLibrary').setAttribute('aria-label',t('closeLibrary'));
       el('librarySources').setAttribute('aria-label',t('library'));
       el('exampleGrid').replaceChildren();
+      el('taskChoices').setAttribute('aria-label',t('taskStart'));
       status.textContent=notice();
       if(editing){
         if(entryIssue) el('entryError').textContent=t(entryIssue)||t('libraryEntry');
         el('entryHeading').textContent=t(editing.mode);
         el('applyEntry').textContent=t(editing.id?'updateEntry':'createEntry');
       }
-      if(dialog.open) render();
+      if(dialog.open){render(); if(guiding) guide();}
       else mark();
     },
   };

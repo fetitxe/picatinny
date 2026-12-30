@@ -49,14 +49,14 @@ test('AC-04 size bounds, combined extremes and socket envelope',()=>{
     const parts = model(d).parts;
     assert.equal(parts.length,3);
   }
-  for (const [field,values] of Object.entries({clampLength:['9.9999','250.0001'],clampWidth:['34.5999','80.0001'],
-    clampHeight:['10.9999','80.0001']})) for (const value of values) {
+  for (const [field,values] of Object.entries({clampLength:['9.9999','250.0001'],clampWidth:['25.4199','80.0001'],
+    clampHeight:['9.8599','80.0001']})) for (const value of values) {
     const d = design({},{[field]:value});
     assert.equal(resolveDesign(d).errors[0].field,field);
     invalid(d);
   }
   const {clamp} = resolveDesign(design());
-  assert.equal(checkClosure({...clamp,width:30}),false);
+  assert.equal(checkClosure({...clamp,width:30}),true);
   assert.equal(checkClosure({...clamp,top:4}),false);
   assert.equal(checkClosure({...clamp,length:8}),false);
   assert.equal(checkClosure({...clamp,bottom:-10}),false);

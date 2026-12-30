@@ -56,8 +56,9 @@ for (const length of [5,10,100]) {
     const d=t*run, u=2+d;
     const curve=x=>radius-Math.sqrt(radius**2-x*x);
     const double=t<=.5 ? curve(d) : inset-curve(run-d);
-    const blend=10.6045-(a.v+a.r/Math.cos(a.b)-(u-a.u)*Math.tan(a.b));
-    assert(u>a.u+a.r*Math.sin(a.b) && u<b.u+b.r*Math.sin(b.a));
+    const arc=c=>c.v+Math.sqrt(c.r**2-(u-c.u)**2);
+    const blend=10.6045-(u<=a.u+a.r*Math.sin(a.b)?arc(a):u>=b.u+b.r*Math.sin(b.a)?arc(b):
+      a.v+a.r/Math.cos(a.b)-(u-a.u)*Math.tan(a.b));
     assert(double>0 && double<inset && blend>0 && blend<inset);
     return {t,double,blend};
   });

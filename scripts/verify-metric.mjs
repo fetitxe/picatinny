@@ -47,7 +47,7 @@ try {
   const value = id=>page.inputValue('#'+id);
   const samples = new Map(metricCases());
   const project = key=>JSON.parse(serializeDesign(samples.get(key)));
-  await page.goto(url+'es/');
+  await page.goto(url);
   await ready();
   await page.click('[data-context=clamp]');
   page.on('dialog',d=>d.accept());
@@ -77,7 +77,7 @@ try {
   await load(JSON.parse(await readFile('docs/ejemplo-p2-4.json','utf8')));
   await ready();
   const prior=await save();
-  assert.equal(prior.schema,22);
+  assert.equal(prior.schema,23);
   assert.equal(prior.clamp.bolt,undefined);
   const tight=project('metric-tight3');
   await load(tight);
@@ -97,7 +97,7 @@ try {
   await select('control','m3');
   await ready();
   assert.deepEqual(await save(),tight);
-  checks.push('v19 to v22, M3 to M4 conflict, blocked CAD, recovery');
+  checks.push('v19 to v23, M3 to M4 conflict, blocked CAD, recovery');
   for (const key of ['metric-solo0','metric-center1','metric-end2','metric-tight3']) {
     const name=key;
     const sample=project(key);

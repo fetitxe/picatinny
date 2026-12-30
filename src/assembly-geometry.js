@@ -1,3 +1,4 @@
+import { axesOf,anchorOf } from './fastening.js';
 import { guide } from './joint.js';
 import { lidSection,lidTarget } from './lid.js';
 import { hookSection,hookRules,sweptSection } from './hook.js';
@@ -82,7 +83,7 @@ export function controlHalf(spec,index,x,analytic=false) {
   const inner = stepped ? side*shoulder.upper : edge;
   const gross = integrals(clampSections(spec)[stepped?2*index:index]).area*spec.length;
   const surface = halfSurface(spec,side);
-  let volume = gross-removed-loss(surface,analytic?disk:undefined);
+  let volume = gross-removed*axesOf(spec).length-loss(surface,analytic?disk:undefined);
   if (spec.zones) {
     // At and above the datum the wall is straight up to the shoulder.
     // The lower strip includes the tapered lip. All bevels end in a gap.
@@ -116,7 +117,7 @@ export function controlCenter(spec,x,analytic=false) {
   const gaps = (spec.zones?.free??0)*2*foot*zoneRules.relief;
   const upper = spec.raised ? 2*neck*(analytic?disk(spec.closure.bore/2):above+below.area) : 0;
   return {min:[x-spec.length/2,-foot,0],max:[x+spec.length/2,foot,spec.top],
-    volume:gross-upper-2*foot*(analytic?cap:above)-loss(halfSurface(spec,0),analytic?disk:undefined)-gaps};
+    volume:gross-upper-2*foot*axesOf(spec).length*(analytic?cap:above)-loss(halfSurface(spec,0),analytic?disk:undefined)-gaps};
 }
 
 export function controlStop(x,analytic=false) {
@@ -142,8 +143,13 @@ function verifySolid(solid,part,expected,genus,charge) {
   for (const k of ['min','max']) {
     if (stats[k].some((v,i)=>Math.abs(v-expected[k][i])>.0001)) throw new Error('dimensions');
   }
+  // A thin bridge far from the origin can lose a float32 ULP at each
+  // face. Bound that error by the actual quantisation of its flat planes.
+  const rounding=part==='tube_bridge'?
+    (expected.max[0]-expected.min[0])*(expected.max[1]-expected.min[1])*
+    [expected.max[2],expected.min[2]].reduce((sum,z)=>sum+Math.abs(z-Math.fround(z)),0):0;
   for (const vol of [stats.volume,solid.volume()]) {
-    if (!Number.isFinite(vol) || Math.abs(vol-expected.volume)>Math.max(.001,expected.volume*1e-5))
+    if (!Number.isFinite(vol) || Math.abs(vol-expected.volume)>Math.max(.001,expected.volume*1e-5)+rounding)
       throw new Error('dimensions');
   }
   return {...mesh,stats};
@@ -175,9 +181,9 @@ function withSolids({Manifold},x,generate) {
 
 function clampParts(wasm,spec,x,rail,charge) {
   const c=spec.closure, {bore,pockets}=toolsFor(c);
-  const axis = x+(spec.zones?.locator.x??0);
+  const axis=x+anchorOf(spec);
+  const offsets=axesOf(spec).slice(1).map(u=>u-anchorOf(spec));
   return withSolids(wasm,axis,({Manifold,own,alongX,alongY,separate})=>{
-    const sweep = c.metric==='M3' || spec.tripart?.active || spec.zones || spec.wall || spec.hook;
     const end = spec.width/2+1;
     const gaps = (spec.zones?.gaps??[]).map(([a,b])=>{
       const lo = a===-spec.length/2?a-1:a, hi = b===spec.length/2?b+1:b;
@@ -187,8 +193,10 @@ function clampParts(wasm,spec,x,rail,charge) {
     const through = alongY(bore,-end,end);
     const {drive} = spec;
     const seats = [drive?null:alongY(pockets[0],-end,-c.seat),alongY(pockets[1],drive?.seat??c.seat,end)];
+    const translated=(solid,dx)=>own(solid.translate([dx,0,0]));
+    const more=offsets.map(dx=>[translated(through,dx),...seats.map(s=>s && translated(s,dx))]);
     const upper=spec.raised;
-    const atUpper=(path,a,b)=>alongY(path.map(([u,z])=>[u+upper.x-spec.zones.locator.x,z+upper.z-c.z]),a,b);
+    const atUpper=(path,a,b)=>alongY(path.map(([u,z])=>[u+upper.x-anchorOf(spec),z+upper.z-c.z]),a,b);
     const second=upper && atUpper(bore,-end,end);
     const entries = bodiesFor(spec);
     const bodies = clampSections(spec).map((section,i)=>{
@@ -202,6 +210,10 @@ function clampParts(wasm,spec,x,rail,charge) {
         if (hole) tools.push(alongY(circle(hole.radius,hole.z).map(([u,z])=>[u+hole.x,z]),y-1,inner+1));
       }
       if (side && (side>0 || !drive)) tools.unshift(seats[side<0?0:1]);
+      for (const [hole,left,right] of more) {
+        tools.push(hole);
+        if (side && (side>0 || !drive)) tools.push(side<0?left:right);
+      }
       if (upper) {
         tools.push(second);
         if (side<0) tools.push(atUpper(pockets[0],-end,-c.seat));
@@ -219,7 +231,7 @@ function clampParts(wasm,spec,x,rail,charge) {
       const {id,side} = entries[i];
       for (let j=0;j<i;j++) separate(body,bodies[j]);
       const expected = side ? controlHalf(spec,side<0?0:1,x) : controlCenter(spec,x);
-      return verifySolid(body,id,expected,Math.abs(side)+Number(!!upper)+channels(halfSurface(spec,side))+(side<0 && spec.wall?.hole?1:0),charge);
+      return verifySolid(body,id,expected,axesOf(spec).length*Math.abs(side)+Number(!!upper)+channels(halfSurface(spec,side))+(side<0 && spec.wall?.hole?1:0),charge);
     });
     // Nominal hardware envelopes and direct outside insertion paths. Keep them
     // out of the part inventory and the STL files.
@@ -230,6 +242,14 @@ function clampParts(wasm,spec,x,rail,charge) {
       const shaft = alongY(circle(c.diameter/2,c.z),drive.seat-drive.length,far);
       const head = alongY(hexagon(hexHead.flats,c.z),drive.seat,far);
       const handle = alongY(circle(drive.key==='cam'?cam.radius:knob.radius,c.z),-far,-drive.half);
+      for (const dx of offsets) {
+        for (const hardware of [shaft,head,handle]) {
+          const moved=translated(hardware,dx);
+          for (const body of bodies) separate(body,moved);
+          if (rail) separate(rail,moved);
+        }
+        if (rail) separate(rail,translated(through,dx));
+      }
       for (const hardware of [shaft,head,handle]) {
         for (const body of bodies) separate(body,hardware);
         if (rail) separate(rail,hardware);
@@ -262,11 +282,15 @@ function clampParts(wasm,spec,x,rail,charge) {
       for (const target of [...bodies,...(rail?[rail]:[])])
         for (const test of [approach,object,screw]) separate(target,test);
     }
-    const reach = sweep ? end+c.length+c.headHeight : end;
-    const shaft = alongY(circle(c.diameter/2,c.z),sweep?-reach:-c.seat,c.length-c.seat);
+    const reach = end+c.length+c.headHeight;
+    const shaft = alongY(circle(c.diameter/2,c.z),-reach,c.length-c.seat);
     const headPath = alongY(circle(c.head/2,c.z),-reach,-c.seat);
     const nutPath = alongY(hexagon(c.nutFlats,c.z),c.seat,reach);
     const paths=[shaft,headPath,nutPath];
+    for(const dx of offsets) {
+      if(rail) separate(rail,translated(through,dx));
+      paths.push(...[shaft,headPath,nutPath].map(p=>translated(p,dx)));
+    }
     if (upper) {
       const extra=[atUpper(circle(c.diameter/2,c.z),-reach,c.length-c.seat),
         atUpper(circle(c.head/2,c.z),-reach,-c.seat),atUpper(hexagon(c.nutFlats,c.z),c.seat,reach)];
@@ -278,7 +302,7 @@ function clampParts(wasm,spec,x,rail,charge) {
       for (const hardware of paths) separate(body,hardware);
       if (rail) separate(body,rail);
     }
-    if (rail) for (const envelope of [through,headPath,nutPath,...(sweep?[shaft]:[])]) separate(rail,envelope);
+    if (rail) for (const envelope of [through,...paths]) separate(rail,envelope);
     return meshes;
   });
 }
@@ -309,10 +333,13 @@ function stopPart(wasm,{id,side,x},spec,rail,charge) {
 function checkAxial(wasm,p,rail,axes,spec) {
   withSolids(wasm,0,({Manifold,own,alongY,separate})=>{
     const vertical = (radius,a,b)=>own(own(Manifold.cylinder(b-a,radius,radius,facets)).translate([p.x,0,a]));
-    const head = vertical(p.headRadius,p.seat,p.headTop);
+    if(!p.headRadius) return;
+    const head = p.cone ? own(own(Manifold.cylinder(p.cone,p.radius-.1,p.headRadius,facets)).translate([p.x,0,p.seat])):
+      vertical(p.headRadius,p.seat,p.headTop);
     const above = Math.max(spec.left.rise,spec.right.rise)+1;
     const below = -toMM(section.clearance)-spec.base.thickness-1;
-    separate(rail,vertical(p.headRadius,p.seat,above));
+    separate(rail,head);
+    separate(rail,vertical(p.headRadius,p.cone?p.headTop:p.seat,above));
     separate(rail,vertical(p.shankRadius,below,above));
     for (const {x,pin} of axes) {
       const travel = circle(pin.bore/2,pin.z).map(([u,z])=>[x+u,z]);
@@ -359,7 +386,7 @@ export function generateDesign(wasm,design) {
   if (design.rail) {
     const rail = generateRail(wasm,design.rail,solid=>{
       const axes = auxiliaries.map(p=>({x:p.x,pin:c}));
-      if (mount) axes.push({x:mount.slot??mount.x,pin:clamp.closure});
+      if (mount) for(const u of axesOf(clamp)) axes.push({x:mount.x+u,pin:clamp.closure});
       if (mount && clamp.raised) axes.push({x:mount.x+clamp.raised.x,pin:{...clamp.closure,z:clamp.raised.z}});
       for (const p of spec.cuts) if (p.kind==='axial') checkAxial(wasm,p,solid,axes,spec);
       if (spec.tube) bridge = tubePart(wasm,spec,solid,charge);

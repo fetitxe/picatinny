@@ -95,9 +95,9 @@ test('P2-G · only explicit reassignment changes the group, independent regenera
     assert.deepEqual(regen.zones,source.zones);
   }
 });
-test('P2-G · selectable quantities and strict v22 with historical v21 read only',()=>{
+test('P2-G · selectable quantities and strict v23 with historical v21 read only',()=>{
   const old=JSON.parse(readFileSync('docs/ejemplo-p2-5b.json'));
-  assert.equal(save(read(old)).schema,22);
+  assert.equal(save(read(old)).schema,23);
   assert(!read(old).clamp.vJoint);
   assert.throws(()=>read({...old,clamp:{...old.clamp,vJoint:true}}));
   for (const i of [1,3]) for (const metric of ['M3','M4','M5']) for(let n=1;n<=8;n++){

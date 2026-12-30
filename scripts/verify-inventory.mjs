@@ -41,7 +41,7 @@ async function continuity(page) {
   const before = await errors.allTextContents();
   assert.equal(before.length,2);
   assert(await page.isDisabled('#download'));
-  await open(JSON.stringify({...JSON.parse(data),schema:23,auxiliaries:[]}));
+  await open(JSON.stringify({...JSON.parse(data),schema:24,auxiliaries:[]}));
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   assert.deepEqual(await errors.allTextContents(),before);
   assert(await page.isDisabled('#download'));
@@ -62,7 +62,7 @@ async function inspect(page) {
   const chunks = [bundle].flat().flatMap(b=>b.output.filter(o=>o.type==='chunk'));
   assert.equal(chunks.length,1);
   await page.route('**/assets/index-*.js',r=>r.fulfill({contentType:'text/javascript',body:chunks[0].code}));
-  await page.goto(url);
+  await page.goto(url+'es/');
   await page.waitForFunction(()=>window.loadSample);
   const visible = ()=>page.locator('#parts [id^="toggle-"][aria-pressed="true"]')
     .evaluateAll(rows=>rows.map(r=>r.id.slice(7)));
@@ -124,7 +124,7 @@ async function benchmark(page) {
   const worker = assets.find(name=>name.startsWith('geometry.worker-'));
   assert(worker);
   await page.route('**/assets/index-*.js',r=>r.fulfill({contentType:'text/javascript',body:'// benchmark'}));
-  await page.goto(url);
+  await page.goto(url+'es/');
   const model = await page.evaluate(async({url,design})=>{
     const rows = [];
     let worker, last;

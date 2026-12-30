@@ -100,10 +100,66 @@ export function lugBase(lugs,length,errors,growth) {
   return {min:-toMM(edges.negative),max:toMM(edges.positive),width:toMM(edges.negative+edges.positive),strip,pads};
 }
 
+// Union on each side. Vertical slices have disjoint interiors, so the
+// analytical volume and both model builders use the same material once.
+export function joinPads(pads) {
+  const result=[];
+  for(const side of [-1,1]) {
+    const row=pads.filter(p=>p.side===side);
+    const ends=[...new Set(row.flatMap(p=>[p.x-p.length/2,p.x+p.length/2]))].sort((a,b)=>a-b);
+    for(let i=1;i<ends.length;i++) {
+      const a=ends[i-1], b=ends[i], x=(a+b)/2;
+      if(b-a<1e-9) continue;
+      const reach=Math.max(0,...row.filter(p=>Math.abs(p.x-x)<p.length/2).map(p=>p.reach));
+      if(!reach) continue;
+      const prev=result.at(-1);
+      if(prev?.side===side && Math.abs(prev.reach-reach)<1e-9 && Math.abs(prev.x+prev.length/2-a)<1e-9) {
+        prev.length+=b-a;
+        prev.x=b-prev.length/2;
+      } else result.push({side,x,length:b-a,reach});
+    }
+  }
+  return result;
+}
+
+export function sectionEdges(base,x) {
+  if(!base.pads) return base;
+  let {min,max}=base.strip;
+  for(const p of base.pads) if(Math.abs(x-p.x)<=p.length/2+1e-9) {
+    if(p.side<0) min=Math.min(min,base.strip.min-p.reach);
+    else max=Math.max(max,base.strip.max+p.reach);
+  }
+  return {min,max,width:max-min};
+}
+
+// Distance to the complement of the stepped outline. Each X interval
+// excludes a half strip beyond its local Y edge. Include the gaps too.
+function steppedMargin(base,p) {
+  let margin=Infinity;
+  for(const side of [-1,1]) {
+    const edge=side<0?-base.strip.min:base.strip.max;
+    const test=(a,b,reach)=>{
+      if(b-a<1e-9) return;
+      const dx=Math.max(0,a-p.x,p.x-b), dy=edge+reach-side*p.y;
+      margin=Math.min(margin,p.head?Math.hypot(dx,Math.max(dy,0))-p.head:
+        Math.max(dx-p.dx,dy-p.dy));
+    };
+    let last=-Infinity;
+    for(const q of base.pads) if(q.side===side) {
+      test(last,q.x-q.length/2,0);
+      last=q.x+q.length/2;
+      test(q.x-q.length/2,last,q.reach);
+    }
+    test(last,Infinity,0);
+  }
+  return margin;
+}
+
 // A footprint can straddle the join. For a disk measure to the nearest
 // re-entrant corner, not to the corner of its bounding square.
 export function padMargin(base,p) {
   if (!base.pads) return Infinity;
+  if(base.stepped) return steppedMargin(base,p);
   let pad = Infinity;
   for (const sign of [-1,1]) {
     const inner = sign<0 ? -base.strip.min : base.strip.max;
@@ -123,14 +179,14 @@ export function padMargin(base,p) {
 // Signed Y at a uniform mouth. An opening touching or straddling a
 // step cannot be cut to an average depth. Require the guard on both sides.
 export function exitEdge(base,p) {
-  const sign = Math.sign(p.y);
+  const sign = p.exit??Math.sign(p.y);
   const outer = sign<0 ? base.min : base.max;
   if (!base.pads) return outer;
   // M5 has a wider head than its channel. Check the head separately at the bore.
   const half = p.flats/2;
   for (const q of base.pads) if (q.side===sign) {
     const inside = q.length/2-Math.abs(q.x-p.x);
-    if (inside-half>=minFeature-1e-9) return outer;
+    if (inside-half>=minFeature-1e-9) return (sign<0?base.strip.min:base.strip.max)+sign*q.reach;
     if (inside+half> -minFeature+1e-9) return null;
   }
   return sign<0 ? base.strip.min : base.strip.max;

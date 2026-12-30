@@ -1,6 +1,5 @@
 import { panelMinimum } from './panel.js';
-import { maxBlocks, pattern, usesPattern, identify } from './fixing-catalog.js';
-import { isFace } from './face-catalog.js';
+import { isBand,maxBlocks, pattern, usesPattern, identify } from './fixing-catalog.js';
 import { coreHalf } from './lugs.js';
 import { minFeature } from './reference.js';
 import { shoulder } from './tripart.js';
@@ -28,14 +27,14 @@ function clearance(draft,spec,block) {
   const fixed = usesPattern(block);
   const [px,py] = fixed ? pattern(block.angle)[0].map(Math.abs) : [0,0];
   const inner = Math.max(face?0:band,tube?(blind&&!face?tube.half:tube.r):0);
-  if (draft.base==='minimal') {
+  if (draft.base==='minimal' && !base.pads) {
     if (!face) return disabled('needWings');
     if (tube && less(base.max,inner+2*y)) return disabled('needFlat');
     if (less(base.width,2*y)) return disabled('faceWidth');
   }
   if (fixed && less(py,inner+y)) return disabled('patternStrip');
   if (less(spec.length,2*(px+x))) return dimension(onClamp?'clampLength':'length',2*(px+x));
-  if (spec.zones && !face && less(spec.zones.span,2*x)) return dimension('zoneSpan',2*x);
+  if (spec.zones && !face && !isBand(block.kind) && less(spec.zones.span,2*x)) return dimension('zoneSpan',2*x);
   if (face && onClamp) {
     const stepped = tripart?.active;
     const inset = stepped ? shoulder.upper : halfGap-Math.abs(seam);
@@ -48,7 +47,7 @@ function clearance(draft,spec,block) {
     }
   } else {
     const need = fixed ? py+y : inner+2*y;
-    if (base.pads && draft.lugs.expanded) {
+    if (base.pads && (draft.lugs?.expanded || base.stepped)) {
       // The strip can carry a whole reservation, or only part of it.
       // Let the exact corner and opening checks decide X availability.
       const wings = [
@@ -56,6 +55,7 @@ function clearance(draft,spec,block) {
         {key:'positive',inner:base.strip.max,outer:base.max},
       ];
       if (less((fixed?Math.min:Math.max)(...wings.map(w=>w.outer)),need)) {
+        if(base.stepped) return disabled('needWings');
         const wing = fixed ? wings.find(w=>less(w.outer,need)) :
           wings.filter(w=>draft.lugs[w.key].enabled).sort((a,b)=>b.outer-a.outer)[0];
         if (draft.lugs[wing.key].enabled) return dimension('lug-'+wing.key+'-reach',need-wing.inner);
@@ -86,19 +86,25 @@ function clearance(draft,spec,block) {
     dimension(onClamp?'clampHeight':'thickness',issue.min);
 }
 
+export function operationLimit(draft,spec,block) {
+  if (!spec) return disabled('checkInputs');
+  const issue = dimensions(block)[0];
+  if (issue) return {state:'disabled',...issue,field:null};
+  if (block.kind==='axial') {
+    if (!spec.flatAxis) return disabled('axialBase');
+    const {dx}=footprint(block,0,spec.delta);
+    const depth=dimensions(block,spec)[0];
+    if(depth) return dimension('thickness',depth.min);
+    const span = block.grid ? panelMinimum(dx,block.count) : block.count*(2*dx+minFeature)+minFeature;
+    if (less(spec.length,span)) return dimension('length',span);
+  }
+  if(block.kind!=='axial') return clearance(draft,spec,block);
+}
+
 export function offer(design,part,block,spec=surface(design[part])) {
   const draft = design[part], blocks = draft.blocks??[];
   if (blocks.length>=maxBlocks) return disabled('groupLimit');
-  if (!spec) return disabled('checkInputs');
-  if (block.kind==='axial') {
-    if (!spec.minimal) return disabled('axialBase');
-    if (blocks.some(b=>b.kind==='axial')) return disabled('axialLimit');
-    const span = block.grid ? panelMinimum(footprint(block).rim,block.count) : block.count*(2*footprint(block).rim+minFeature)+minFeature;
-    if (less(spec.length,span)) return dimension('length',span);
-  }
-  const issue = dimensions(block)[0];
-  if (issue) return {state:'disabled',...issue,field:null};
-  const limit = block.kind!=='axial' && clearance(draft,spec,block);
+  const limit=operationLimit(draft,spec,block);
   if (limit) return limit;
   const fresh = identify(block,blocks);
   const next = {...draft,blocks:[...blocks,fresh]};

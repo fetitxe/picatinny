@@ -38,7 +38,7 @@ def close(actual, expected, limit=.0001):
 
 def check(path):
     data = json.loads(path.with_suffix(".json").read_text())
-    require(data["schema"] == 22, "version")
+    require(data["schema"] == 23, "version")
     rail = data["rail"]
     block = next((b for b in rail.get("blocks", []) if b["kind"] == "axial"), None)
     holes = 4 if "lugs" in rail else 2 if "tube" in rail or block else 0
@@ -78,15 +78,22 @@ def check(path):
             u = t*run
             x = sign*(length/2+2+u)
             if kind == "free":
-                # Tangent to the unit circle at the land and the specified tip.
-                slope = (run*(fall-1)+np.sqrt(run**2+(fall-1)**2-1))/(run**2-1)
-                z = -fall+(run-u)*slope
-                m = (inset-.35)/(run-.35)
-                width = 10.6045-.35+.35*np.hypot(1, m)-m*u
+                def shaped(level, drop, radius=1):
+                    m = (drop-radius)/(run-radius)
+                    v = radius*m/np.hypot(1, m)
+                    if u <= v:
+                        return level-radius+np.sqrt(radius**2-u**2)
+                    if u >= run-radius+v:
+                        return level-drop+np.sqrt(radius**2-(u-run+radius)**2)
+                    return level-radius+radius*np.hypot(1, m)-m*u
+                z = shaped(0, fall, 1.1)
+                width = shaped(10.6045, inset, 1.2)
+                bottom = -shaped(9.3218, min(2.4, .48*run), 1.1)
+                close(min(front[:, 2]), -9.3218+min(2.4, .48*run))
             else:
                 z = rise*(1-t)
                 width = 10.6045-3+np.sqrt(9-max(0, u-run+3)**2)
-            close(intersections(tri, 2, x, .125), [-9.3218, z])
+            close(intersections(tri, 2, x, .125), [bottom if kind == 'free' else -9.3218, z], .0006)
             close(intersections(tri, 1, -3.03, x), [-width, width], .0006)
     result = dict(name=path.name, entries=heights)
     if block:

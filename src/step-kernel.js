@@ -17,6 +17,25 @@ function checkDimensions(oc,solid,keep,target) {
 }
 
 export function buildSTEP(oc,resolved,entry) {
+  const smoothFree = entry.id==='rail' &&
+    [resolved.spec.left,resolved.spec.right].some(end=>end.smooth && end.kind==='free');
+  // Keep the original operation order on success. A long blank can lose a
+  // tangent cut or produce an invalid solid. Rebuild the end at its own
+  // origin before translating it into place. Every attempt must pass the
+  // same topology, dimension, volume and STEP readback checks.
+  for (const localEnds of smoothFree ? [false,true] : [false]) {
+    for (const divisions of [1,2,3]) {
+      try { return transfer(oc,resolved,entry,divisions,localEnds); }
+      catch(e) {
+        if(e.message==='trim') continue;
+        if(!localEnds && smoothFree && ['invalid','dimensions'].includes(e.message)) break;
+        throw e;
+      }
+    }
+  }
+  throw new Error('invalid');
+}
+function transfer(oc,resolved,entry,divisions,localEnds) {
   checkMemory(oc);
   const owned = [], path = '/part.step';
   const keep = v=>{owned.push(v);return v;};
@@ -47,11 +66,17 @@ export function buildSTEP(oc,resolved,entry) {
     builder.SetToFillHistory(false);
     builder.Build(keep(new oc.Message_ProgressRange()));
     if (!builder.IsDone()) throw new Error('construction');
-    builder.SimplifyResult(true,true,1e-7);
+    if(divisions===1) builder.SimplifyResult(true,true,1e-7);
     checkMemory(oc);
     return keep(builder.Shape());
   }
   const ops = {
+    localEnds,
+    translate(body,x){
+      const tr=keep(new oc.gp_Trsf());
+      tr.SetTranslation(keep(new oc.gp_Vec(x,0,0)));
+      return shape(new oc.BRepBuilderAPI_Transform(body,tr,true,false));
+    },
     box:(start,size)=>shape(new oc.BRepPrimAPI_MakeBox(point(start),...size)),
     cylinder(start,axis,r,h) {
       // Keep the stop's seam away from the crown and the trimming extrema.
@@ -62,19 +87,22 @@ export function buildSTEP(oc,resolved,entry) {
       return shape(new oc.BRepPrimAPI_MakeCylinder(axes,r,h));
     },
     prism:(coords,dir)=>extrude(polygon(coords),dir),
-    endTool(path,origin,sign,flank) {
+    endTool(path,origin,sign,flank,mirror=1) {
       const wire = keep(new oc.BRepBuilderAPI_MakeWire());
-      const at = (u,v)=>point(flank?[origin+sign*u,flank*v,-11]:[origin+sign*u,-12,v]);
-      const normal = direction(flank?[0,0,-sign*flank]:[0,sign,0]);
+      const at = (u,v)=>point(flank?[origin+sign*u,flank*v,-11]:[origin+sign*u,-12,mirror*v]);
+      const normal = direction(flank?[0,0,-sign*flank]:[0,sign*mirror,0]);
       // Rotate the seam out of the trimming interval, including the
       // elliptical boundaries where a side blend meets a sloping flank.
       const shift = 2*Math.PI/3, a = -sign*Math.sin(shift), b = Math.cos(shift);
-      const radial = direction(flank?[a,flank*b,0]:[a,0,b]);
+      const radial = direction(flank?[a,flank*b,0]:[a,0,mirror*b]);
       let prev = at(...path.at(-1));
       for (const p of path) {
         if (p.r) {
           const axes = keep(new oc.gp_Ax2(at(p.u,p.v),normal,radial));
-          edge(wire,keep(new oc.gp_Circ(axes,p.r)),p.a+shift,p.b+shift);
+          const circle=keep(new oc.gp_Circ(axes,p.r));
+          const n=p.b===Math.PI/2?divisions:1;
+          const dt=(p.b-p.a)/n;
+          for(let i=0;i<n;i++) edge(wire,circle,p.a+shift+i*dt,p.a+shift+(i+1)*dt);
           prev = at(p.u+p.r*Math.sin(p.b),p.v+p.r*Math.cos(p.b));
         } else {
           const next = at(...p);
@@ -137,6 +165,19 @@ export function buildSTEP(oc,resolved,entry) {
     if (!text.startsWith('ISO-10303-21;') || !text.trimEnd().endsWith('END-ISO-10303-21;') ||
         !text.includes('SI_UNIT(.MILLI.,.METRE.)') || text.split('MANIFOLD_SOLID_BREP(').length!==2 ||
         text.split('CLOSED_SHELL(').length!==2 || text.includes('FACETED_BREP(')) throw new Error('writer');
+    // A valid in-memory solid can acquire invalid trim curves when the
+    // translator writes intersecting cylindrical faces. Validate the actual
+    // transfer, including its position and volume, before offering the file.
+    if (smooth && [resolved.spec.left,resolved.spec.right].some(end=>end.smooth && end.kind==='free')) {
+      const reader=keep(new oc.STEPControl_Reader());
+      if (reader.ReadFile(path)!==ok || reader.TransferRoots(keep(new oc.Message_ProgressRange()))!==1)
+        throw new Error('writer');
+      const imported=keep(reader.OneShape());
+      if (imported.IsNull() || imported.ShapeType()!==types.TopAbs_SOLID ||
+          !keep(new oc.BRepCheck_Analyzer(imported,true,false,true)).IsValid()) throw new Error('trim');
+      checkDimensions(oc,imported,keep,stepTarget(resolved,entry));
+      checkMemory(oc);
+    }
     return bytes;
   } finally {
     if (oc.FS.readdir('/').includes('part.step')) oc.FS.unlink(path);

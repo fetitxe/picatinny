@@ -2,21 +2,41 @@
 
 **ALPHA WOLVES TACTICAL** · A self-managed project founded by Alpha Wolves. *Autonomy, together.*
 
-[Open the editor](https://fetitxe.github.io/picatinny/) · [Abrir en castellano](https://fetitxe.github.io/picatinny/es/) · [Open with metrics disabled](https://fetitxe.github.io/picatinny/?analytics=off) · [Guía en español](../README.md)
+Picatinny P3 opens in English at `/picatinny/` and in Spanish at `/picatinny/es/`. Use the language selector to keep your current work open. The camera example downloads as a v23 JSON project. [Integration checks in Spanish](SEO-P3-4.md)
+
+**Before printing**, inspect the sliced layers near the ends of elongated holes. If an end opens up in the slicer, move the hole inward and check again. In P3.6, all 13 previously rejected long rails passed STEP verification. Keep the original P2 files if you need to return to P2. It cannot open v23 projects. [P3.6 checks in Spanish](ETAPA-P3-6.md) [CAD and slicing checks in Spanish](ETAPA-P3-5.md)
+
+**Picatinny P3 · 0.31.0.** [Assembly sheet, verification report in Spanish](ETAPA-P3-4.md). [Start with a task, verification report in Spanish](ETAPA-P3-3.md). [Review and test results in Spanish](REVISION-PRE-P3.md). Use **Preview in 3D** before adding a group. Cancel to recover the current project. Exports remain disabled during preview.
+
+Choose **Assembly sheet** to see the applied parts, expected files, separate supplies, assembly order and measurements to check. Choose **Print** for a copy. A draft lists issues to correct. Save the JSON separately to keep editing later.
+
+[Open the editor](https://fetitxe.github.io/picatinny/) · [Open with metrics disabled](https://fetitxe.github.io/picatinny/?analytics=off) · [Guía en español](../README.md)
 
 Choose English in the top bar. The editor runs locally in a browser with WebGL 2 and WebAssembly. A project can contain one Rail, one Clamp or one of each. The Rail also supports a removable stop at either end of the Rail or at both ends.
 
-**Picatinny P2 · 0.30.0.** The commercial camera head interface is retained. A generated joint is deferred and weight relief stays disabled for all four Clamp variants. See the [acceptance report](ETAPA-P2-8.md) and [IP review](REVISION-PI.md) in Spanish.
+**Camera mounts.** The commercial camera head interface is retained. A generated joint is deferred and weight relief stays disabled for all four Clamp variants. See the [acceptance report](ETAPA-P2-8.md) and [IP review](REVISION-PI.md) in Spanish.
 
-**Try the ten P2 examples.** Download your current collection before loading the [sample collection](../public/collection-p2.json). Loading replaces your in-memory library. Open an entry, edit a setting and save the project separately. The editor converts v1–v22 projects to [v22](../public/project-v22.schema.json). Keep the originals for P1, which reads up to v11.
+### Start with a task in P3
+
+Choose **Surface**, **Object** or **Assembly**, or go straight to editing. **Library → By task** and the configuration guide open the same 21 examples. Each entry describes the result, measurements to check and number of parts.
+
+- **Surface → Mount a Rail on a tube** uses the outside diameter and tie cross-section. The ZIP contains the Rail and the lower bridge.
+- **Object → Cover a cable with a lid** uses the cable diameter and clearance above it.
+- **Assembly → Combine a Rail and a Clamp** shows the support length and space for the object.
+
+**Open copy** keeps your previous project in the tab. **Back to my project** restores it, including a duplicate or a draft with conflicts. Switching examples keeps the same return point. Save any edits to the example as JSON before returning. Download your edited collection separately. Closing or reloading the tab clears its memory.
+
+The [P2 collection](../public/collection-p2.json) contains projects updated to v23. Importing it replaces your in-memory collection. P3 can open each example individually. Projects v1–v22 are converted to [v23](../public/project-v23.schema.json) when saved. P2 cannot open v23.
 
 The inventory allows up to 16 parts and 16 MiB of meshes in total. If the mesh calculation times out after 15 seconds, save the JSON and choose **Recalculate**. If STEP times out after 60 seconds, retry or select STL.
 
 **Camera orientation study · P2.7.** Open the [AMPS example](ejemplo-p2-7.json) in the editor. The two-piece Clamp uses four blind M4 insert pockets with the pattern rotated 90°. Fit the plate after closing the Clamp and remove it before separating the halves. Check the actual plate, fastener length, seating, tool access and camera sweep. The purchased head is excluded from all downloads. See the [geometric checks in Spanish](ETAPA-P2-7.md).
 
-**Picatinny P2 · 0.30.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P2-8.md) records the digital checks. Physical fit and strength remain untested.
+**Picatinny P3 · 0.31.0** uses Open CASCADE Technology for STEP export. [Download the corresponding source, licenses and rebuild instructions](https://fetitxe.github.io/picatinny/sources/). To run a local copy, start it with `npm ci`, `npm run build` and `npm run preview`, then open the [local editor](http://127.0.0.1:4186/picatinny/). The [release report in Spanish](ETAPA-P2-8.md) records the digital checks. Physical fit and strength remain untested.
 
 ## Choose the transverse closure
+
+Choose the number of transverse closures. The automatic row respects slot spacing, supports and control travel. Manual centres stay in place during conflicts. Check exposed hardware when reducing width. Use **Edges only** to inspect openings.
 
 Open the [segmented three-piece example](ejemplo-p2-5a.json) in the editor. The optional M3 × 30 uses one slot and leaves more longitudinal play than the default M4. A fully threaded screw enters from A with a straight 2.5 mm hex key. The replaceable nut enters from B. Check the real tool access and fit. The knob, cam and separate stops still use M4.
 
@@ -55,7 +75,7 @@ New projects start with both ends off and **Smooth** preselected. Earlier files 
 
 ## Drill the center of the Rail
 
-Open the [six-part example](ejemplo-p2-1c.json) or start with the default Rail. On a flat minimal base, choose **Fasteners → Center fastening**. The default layout holds one or two M3 or M4 socket heads. Try two M4 screws on the six-slot Rail. The openings reach the first and last slots. Referencing the groove floor keeps the transverse paths open. Referencing the crest blocks both stops. Depth is always shown from the crest. A dash means no positions. Add a Clamp to see its available positions.
+Open the [six-part example](ejemplo-p2-1c.json) or start with the default Rail. On a flat base choose **Fasteners → Center fastening**. Each group holds 1–8 points in M3, M4 or M5. Combine through holes, longitudinal slots, counterbores, 90° countersinks, captive nuts accessible from +Y and blind inserts from below. Only the two head seats reserve an installed head. Check the mating hardware separately. Automatic placement can move around stops. Edited centres remain fixed until you change them or regenerate their group.
 
 For an existing slotted panel, select **Panel · 20 mm pitch** and 2–8 points. The [example](ejemplo-p2-5b.json) uses X = −20, 0 and +20 mm. Two points keep the outer pair. You can skip sites. Keep manual center distances at multiples of 20 mm or regenerate the group. Check the actual panel and hardware before installing the Rail, then the Clamp.
 
@@ -87,7 +107,7 @@ The advanced correction applies to the full through-hole diameter or slot width.
 
 ## Mount an optical post at 90°
 
-Open the [bracket example](ejemplo-p2-2.json) or choose **Clamp → Side bracket → Integrate into A** with the continuous two-piece Clamp and the standard closure. The solid wall starts at 20 mm long, 20 mm high above the body and 4 mm thick. It is centred along X and flush with the outer −Y face. Shorten it or lengthen the Clamp if the foot would extend beyond A or overlap a chamfer.
+Open the [bracket example](ejemplo-p2-2.json) or choose **Clamp → Clamp attachment → Side bracket** with the continuous two-piece Clamp and the standard closure. The solid wall starts at 20 mm long, 20 mm high above the body and 4 mm thick. It is centred along X and flush with the outer −Y face. Shorten it or lengthen the Clamp if the foot would extend beyond A or overlap a chamfer.
 
 Enable the optional M4 hole for a 4.5 mm bore with the through-hole adjustment. X starts at the centre and Z at the top of A. **Re-centre** asks before replacing only the manual point. Turning off the wall or the hole retains your settings. You can save a layout conflict and restore the point by switching back.
 
@@ -95,7 +115,7 @@ Close the Clamp first. Seat the M4 end of the [Newport M-SP-1](https://www.newpo
 
 ## Guide a cable without threading the connector
 
-Open the [hook and two stops](ejemplo-p2-3.json) example or choose **Clamp → Open hook**. Use the continuous two-piece Clamp with standard closure and the side bracket off. The hook is part of A on the −Y side. Choose a cable diameter of 2 to 8 mm, a hook length of 8 to 40 mm and an X position measured from the centre of the Clamp. **Centre hook** resets just this position.
+Open the [hook and two stops](ejemplo-p2-3.json) example or choose **Clamp → Clamp attachment → Open hook**. Use the continuous two-piece Clamp with standard closure and the side bracket off. The hook is part of A on the −Y side. Choose a cable diameter of 2 to 8 mm, a hook length of 8 to 40 mm and an X position measured from the centre of the Clamp. **Centre hook** resets just this position.
 
 The [Basler 2200000620](https://docs.baslerweb.com/basler-cable-usb3-microb-sl-a-s) camera cable has a maximum diameter of 5.7 mm, giving a 6.3 mm opening. Close the Clamp, align the cable along X and lower it from above. Use the slider to inspect the local path. Lift it out before opening the Clamp. The guide is open by default. Use strap slots if you need to wrap a tie around the cable. Check actual fit, connector clearance and bend radius beyond this segment. STL and STEP exclude the cable and its path.
 
@@ -138,9 +158,9 @@ See the [P1-I measurements and limitations](ETAPA-P1-8.md) in Spanish. Hardware 
 ## Fit a cylindrical seat
 
 1. On the initial Rail select **Lower base → Tube seat**. The starting tube diameter is 25 mm and the chord is 15.6718 mm. The thickness at the centre remains 3 mm. At the edges of the arc it reaches 5.761 mm. Choose **Profile** to inspect the seat.
-2. Choose **Removable tube clamp**. Select **Expanded** and set the width to 56 mm or more for this tube. Place the bridge using X relative to the body centre. **Centre** resets X to zero.
+2. Select **Rigid lower bridge**. The editor adds two local pads where needed and merges them with existing lugs. The rest of the Rail keeps its width. Set the bridge position along X or centre it.
 3. Choose **Section**, axis X and position 0 mm to see both seats and the bolt passages. **Exploded** moves the bridge down along Z. The Rail ZIP includes two STL files. The Clamp remains available as a separate component.
-4. Try a diameter of 15 mm. The initial chord no longer fits. Enter 12 mm to recover. Lugs cause a conflict that stays editable. Disable the tube clamp and seat or restore the expanded base.
+4. Try a diameter of 15 mm. Automatic contact width becomes 12 mm. Add flexible tie passages with or without the bridge. Review the section and keep the path clear of other cuts.
 
 The dashed circle represents a reference cylinder. Tube and hardware are excluded from downloads. Check M4 length, thread engagement, access and contact on real parts. See the [P1-H checks](ETAPA-P1-7.md) in Spanish.
 
@@ -184,12 +204,12 @@ The inspection modes are alternatives. A new model revision opens assembled. Cha
 3. Search by title or tag and filter by component type. **Duplicate** creates another entry. **Edit details** changes the title and tags. To keep a design variant, open a copy, edit it and add the current project again.
 4. **Download collection** includes all entries, even those hidden by filters. Use **Open collection** to load the file in another session. Loading the collection leaves the project in the editor untouched.
 
-Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v22 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
+Download your collection before leaving or reloading the page. Only the language preference is stored in the browser. **Save JSON** and **Open JSON** apply to the individual project. The [v1 collection format](../public/library-v1.schema.json) accepts up to 100 entries and 1 MiB total. Every entry is converted to v23 on import. Each project must fit in 64 KiB. If an entry fails validation or the converted collection exceeds the size limit, the entire previous collection stays in place. Titles accept up to 80 characters and each entry can have up to eight distinct tags of up to 32 characters each.
 
 ## Download and verify
 
 - Import STL in millimetres. One physical part corresponds to one STL. ZIP archives preserve the nominal relative positions and include hidden parts. An assembly with both stops and a two-piece Clamp yields five files, or six with the tube bridge. A three-piece Clamp adds one more. Hardware is excluded.
-- **Save JSON** always downloads a v22 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
+- **Save JSON** always downloads a v23 project. Removing optional features and restoring a duplicate both keep this format. JSON preserves the finish, diameter adjustment, custom groups, removed points, inactive settings and editable conflicts. You can reopen a draft and resolve errors before exporting geometry. Meshes, camera settings and the inspection slider are temporary.
 - There is no account or design upload. Only the language preference is stored when possible. The privacy panel reports whether optional Umami metrics are enabled. Connection metadata may reach the host and, if enabled, Umami. No design, measurements, filenames or form text are included in events.
 
 This tool is for civil photography, observation and similar devices. It excludes weapon applications. The dimensional reference is MIL-STD-1913 with the 1999 change, converted to millimetres. Digital checks cover selected geometries. Physical fit, strength, service life and universal compatibility remain unverified. See the [acceptance report](ETAPA-6.md) and [dimensional references](REFERENCIAS.md) in Spanish.

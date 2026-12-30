@@ -1,10 +1,10 @@
 export const zoneLabels = {
   es:{
-    secondBolt:'Segundo tornillo elevado',secondZones:'El segundo tornillo requiere sujeción segmentada. Actívala o quita el segundo tornillo.',
+    secondBolt:'Tornillo elevado adicional',secondZones:'El segundo tornillo requiere sujeción segmentada. Actívala o quita el segundo tornillo.',
     secondControl:'Usa dos tornillos convencionales de la misma métrica. Para usar pomo o leva quita el segundo tornillo.',
     secondHeight:'Aumenta la altura de la Mordaza a {min} mm como mínimo para dejar 1 mm sobre los alojamientos.',
-    secondGuide:'En la Mordaza segmentada puedes añadir un segundo tornillo convencional de la misma métrica. Se sitúa en la zona más alejada del localizador. En empate se elige la de menor X. Solo el primero ocupa una ranura.',
-    secondPosition:'Segundo {metric} en X{n} · X local = {x} mm, Z = {z} mm. Solo cierre transversal.',
+    secondGuide:'El tornillo elevado cruza el cuerpo entre apoyos laterales de una zona, por encima del Raíl. Reserva su acceso al distribuir los ejes inferiores.',
+    secondPosition:'{metric} elevado en X{n} · X local = {x} mm, Z = {z} mm. Solo cierre transversal.',
     secondOrder:'Dos tornillos {metric} × 30 y dos tuercas. Coloca primero el inferior y luego el elevado. Llave recta por A y tuercas reemplazables por B. Retira en orden inverso.',
 
     zoneLayout:'Sujeción longitudinal',continuous:'Continua',segmented:'Segmentada',
@@ -27,15 +27,15 @@ export const zoneLabels = {
     zoneForget:'¿Quitar los ajustes y los centros de las zonas? La Mordaza volverá a ser continua y se conservarán las fijaciones.',
     zoneMount:'Centro del cuerpo en X = {x} mm · {metric} en la ranura {n} de {count}, X = {slot} mm',
     zoneBolt:'Un solo {metric} en la zona más cercana al centro. En caso de empate se usa la de menor X.',
-    zoneGuide:'Cada pieza mantiene un cuerpo superior continuo. Entre apoyos queda un hueco de 0,5 mm sobre el Raíl. En Frente, localiza la zona con el tornillo y usa Sección en X para comparar un apoyo y un hueco. Los pasantes y alojamientos laterales deben caber dentro de una zona. Los rebajes superiores pueden cruzar huecos si conservan fondo.',
+    zoneGuide:'Cada pieza mantiene un cuerpo superior continuo. Entre apoyos queda un hueco de 0,5 mm sobre el Raíl. En Frente, localiza la zona con el tornillo y usa Sección en X para comparar un apoyo y un hueco. Los pasos de brida pueden cruzar huecos. Los pasantes y alojamientos laterales deben caber dentro de una zona. Los rebajes superiores pueden cruzar huecos si conservan fondo.',
     zoneFile:'El JSON conserva los centros al elegir Continua. Regenerar zonas sustituye el reparto completo sin mover las fijaciones.',
   },
   en:{
-    secondBolt:'Second raised screw',secondZones:'The second screw requires segmented grip. Enable it or remove the second screw.',
+    secondBolt:'Additional raised screw',secondZones:'The second screw requires segmented grip. Enable it or remove the second screw.',
     secondControl:'Use two conventional screws of the same size. Remove the second screw to use a knob or cam.',
     secondHeight:'Increase Clamp height to at least {min} mm to keep 1 mm above the pockets.',
-    secondGuide:'On a segmented Clamp you can add a second conventional screw of the same size. It uses the pad farthest from the locator. Ties go to the lower X. Only the first screw occupies a slot.',
-    secondPosition:'Second {metric} at X{n} · Local X = {x} mm, Z = {z} mm. Transverse closure only.',
+    secondGuide:'The raised screw crosses the body over the Rail at a pad. Keep its access clear when laying out the lower shafts.',
+    secondPosition:'Raised {metric} at X{n} · Local X = {x} mm, Z = {z} mm. Transverse closure only.',
     secondOrder:'Two {metric} × 30 screws and two nuts. Fit the lower screw first, then the upper one. Straight key from A and replaceable nuts from B. Remove in reverse order.',
 
     zoneLayout:'Longitudinal grip',continuous:'Continuous',segmented:'Segmented',
@@ -58,7 +58,7 @@ export const zoneLabels = {
     zoneForget:'Remove all zone settings and centers? The Clamp will revert to continuous grip and keep its fastenings.',
     zoneMount:'Body center at X = {x} mm · {metric} in slot {n} of {count}, X = {slot} mm',
     zoneBolt:'One {metric} in the zone nearest the center. Ties go to the lower X coordinate.',
-    zoneGuide:'Each part has a continuous upper body. Gaps leave 0.5 mm above the Rail between pads. Use Front to find the screw, then an X section to compare a pad and a gap. Through holes and side pockets must fit within a zone. Top pockets can span gaps with enough floor thickness.',
+    zoneGuide:'Each part has a continuous upper body. Gaps leave 0.5 mm above the Rail between pads. Use Front to find the screw, then an X section to compare a pad and a gap. Tie passages can span gaps. Through holes and side pockets must fit within a zone. Top pockets can span gaps with enough floor thickness.',
     zoneFile:'JSON keeps the centers when you choose Continuous. Regenerate zones replaces the entire layout and keeps fastenings in place.',
   },
 };

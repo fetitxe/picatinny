@@ -12,7 +12,8 @@ import validateV18 from './generated/validate18.js';
 import validateV19 from './generated/validate19.js';
 import validateV20 from './generated/validate20.js';
 import validateV21 from './generated/validate21.js';
-import validateProject from './generated/validate22.js';
+import validateV22 from './generated/validate22.js';
+import validateProject from './generated/validate23.js';
 import validateV4 from './generated/validate4.js';
 import validateTube from './generated/validateTube.js';
 import validateTripart from './generated/validateTripart.js';
@@ -33,7 +34,7 @@ const header = Object.freeze({ product: 'alpha-tactical.picatinny', schema: 1,
 
 const withFixings = { ...header,schema:2,rules:'rail-2',catalog:'fixings-1' };
 const assembly = { ...header,schema:3,rules:'assembly-1',catalog:'civil-1' };
-const current = { ...header,schema:22,rules:'project-11',catalog:'civil-9' };
+const current = { ...header,schema:23,rules:'project-12',catalog:'civil-9' };
 const readers = new Map([
   [13,['project-2',validateV13]],
   [14,['project-3',validateV14]],
@@ -44,6 +45,7 @@ const readers = new Map([
   [19,['project-8',validateV19]],
   [20,['project-9',validateV20]],
   [21,['project-10',validateV21]],
+  [22,['project-11',validateV22]],
   [current.schema,[current.rules,validateProject]],
 ]);
 const flat = { ...header,schema:12,rules:'project-1',catalog:'civil-9' };
@@ -95,7 +97,7 @@ function canonical(blocks) {
   return blocks.map(b=>({...b,
     ...(isBand(b.kind)?{span:decimal(b.span),gap:decimal(b.gap)}:{}),
     ...(b.kind==='tape'?{span:decimal(b.span)}:{}),
-    ...(b.kind==='slots'?{travel:decimal(b.travel)}:{}),
+    ...('travel' in b?{travel:decimal(b.travel)}:{}),
     items:b.items.map(i=>({...i,x:decimal(i.x),y:decimal(i.y)})),
   }));
 }
@@ -260,7 +262,7 @@ function validProject(file,validateSchema=validateProject) {
 }
 
 function component(part,draft) {
-  const {blocks,adjustment,finish,lugs,tube,zones,tripart,control,bolt,secondBolt,vJoint,bracket,hook,...body} = draft;
+  const {blocks,adjustment,finish,lugs,tube,zones,tripart,control,bolt,secondBolt,fastening,vJoint,bracket,hook,...body} = draft;
   const data = part==='rail' ? normalize(body) : normalizeClamp(body);
   if (!data) return null;
   data.finish = Object.hasOwn(draft,'finish') ? finish : hasFinish(draft)?'auto':'plain';
@@ -268,7 +270,15 @@ function component(part,draft) {
   if (adjustment!=null && data.adjustment===null) return null;
   if (Object.hasOwn(draft,'blocks')) data.blocks = canonical(blocks);
   if (Object.hasOwn(draft,'lugs')) data.lugs = lugDefinition(lugs);
-  if (Object.hasOwn(draft,'tube')) data.tube = tubeDefinition(tube);
+  if (Object.hasOwn(draft,'tube')) {
+    if (!tube) return null;
+    data.tube={...tube,diameter:decimal(tube.diameter),chord:decimal(tube.chord),x:decimal(tube.x)};
+    if (tube.loops) data.tube.loops={...tube.loops,span:decimal(tube.loops.span),gap:decimal(tube.loops.gap)};
+  }
+  if (Object.hasOwn(draft,'fastening')) {
+    if (!fastening || (fastening.centers!==null && !Array.isArray(fastening.centers))) return null;
+    data.fastening={...fastening,centers:fastening.centers?.map(decimal)??null};
+  }
   if (Object.hasOwn(draft,'zones')) data.zones = zoneDefinition(zones);
   if (Object.hasOwn(draft,'tripart')) data.tripart = tripart;
   if (Object.hasOwn(draft,'control')) data.control = control;

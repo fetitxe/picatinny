@@ -1,0 +1,32 @@
+.sheet-bar {display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:14px}
+.sheet-bar #downloadContents {margin:0;min-width:0}
+#sheet {min-height:44px;flex-shrink:0;font-size:14px;color:#424e30}
+#sheetDialog {width:min(780px,96%);max-width:96%;max-height:92dvh;border:0;border-radius:12px;padding:0;color:var(--alpha-carbon);background:var(--alpha-surface);overflow-wrap:anywhere;overscroll-behavior:contain}
+#sheetDialog::backdrop {background:var(--alpha-overlay)}
+.sheet-tools {position:sticky;top:0;display:flex;justify-content:flex-end;gap:10px;padding:10px 16px;background:var(--alpha-mineral);border-bottom:1px solid var(--alpha-line)}
+.sheet-tools button {border:1px solid var(--alpha-input-line);min-height:44px;padding:0 16px;font-size:14px}
+#sheetPrint {background:var(--alpha-olive);color:white}
+#sheetBody {padding:clamp(14px,3vw,30px);font-size:14px}
+#sheetTitle {font-size:1.75em;margin:4px 0 8px;line-height:1.2}
+#sheetState {padding:10px 12px;border-left:4px solid var(--alpha-olive);background:var(--alpha-mineral)}
+.draft #sheetState {border-color:var(--alpha-oxide);color:var(--alpha-oxide);font-weight:bold}
+#sheetBody h3 {margin:1.25em 0 .45em;border-bottom:1px solid var(--alpha-line);padding-bottom:.25em;font-size:1.16em}
+#sheetBody h4 {margin:1em 0 .2em;color:#43502e;font-size:1em}
+#sheetBody :is(ul,ol) {padding-left:1.4em;margin:.4em 0}
+#sheetBody li {padding:.16em 0}
+#sheetBody li::marker {color:#46552f;font-weight:700}
+#sheetBody code {display:block;color:var(--alpha-muted);font-size:.92em}
+@media (max-width:840px) {
+  .sheet-bar {flex-direction:column;align-items:flex-start}
+}
+@media print {
+  body:has(#sheetDialog[open]) {background:white}
+  body:has(#sheetDialog[open]) > :not(#sheetDialog), .sheet-tools, #sheetDialog::backdrop {display:none!important}
+  #sheetDialog[open] {position:static;inset:auto;overflow:visible;margin:0;width:auto;height:auto;max-height:none;max-width:none;background:white}
+  #sheetBody {padding:0;font-size:10pt;line-height:1.24}
+  #sheetBody h3 {margin:.75em 0 .25em}
+  #sheetBody h4 {margin:.5em 0 .1em}
+  #sheetBody li {padding:.1em 0}
+  #sheetBody :is(li,p) {break-inside:avoid}
+  #sheetBody :is(h2,h3,h4,h3+p) {break-after:avoid}
+}

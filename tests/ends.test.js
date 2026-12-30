@@ -22,7 +22,7 @@ const reject = (d,code)=>{
 const good = d=>assert.deepEqual(resolveDesign(d).errors,[]);
 const near = (a,b)=>assert(Math.abs(a-b)<1e-8,a+' vs '+b);
 
-test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v22',()=>{
+test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v23',()=>{
   const prior=JSON.parse(readFileSync('docs/ejemplo-p2-1d.json'));
   const early=JSON.parse(readFileSync('tests/fixtures/p2-a.json'))[0].project;
   assert.equal(prior.schema,15);
@@ -36,7 +36,7 @@ test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v2
       assert.equal(saved(d).rail[side+'Profile'],undefined);
       assert.equal(newDesign().rail[side+'Profile'],'smooth');
     }
-    assert.equal(file(d).schema,22);
+    assert.equal(file(d).schema,23);
   }
   const both={rail:bar({left:'stop',right:'free',leftRise:'3.2',rightLength:'10'})};
   delete both.rail.leftProfile;
@@ -52,7 +52,7 @@ test('P2.1e · defaults, per-side persistence, v1/v15 preservation and strict v2
     assert.throws(()=>resolveRail({...both.rail,rightProfile}));
   }
   assert.throws(()=>read({...bad,schema:15,rules:'project-4'}));
-  assert.throws(()=>read({...bad,schema:23}));
+  assert.throws(()=>read({...bad,schema:24}));
 });
 
 test('R-03 · length, rise and neighbouring ticks, stored conflicts and removable stops',()=>{
@@ -85,7 +85,7 @@ test('R-03 · length, rise and neighbouring ticks, stored conflicts and removabl
 
 test('R-03 · tangent blends, truncation, independent drop and inset limits',()=>{
   for (const length of [5,5.0001,6,7,7.9999,8,8.1666,8.1667,10,20,99.9999,100]) {
-    const {plan,roof}=contours({kind:'free',length,rise:0});
+    const {plan,roof,sole}=contours({kind:'free',length,rise:0});
     const path=outline(plan,true);
     const slope=([u,y],[x,v])=>(y-v)/(x-u);
     const [a,b,x]=outline(plan);
@@ -96,9 +96,14 @@ test('R-03 · tangent blends, truncation, independent drop and inset limits',()=
     near(path.at(-1)[1],10.6045-Math.min(3.7,.6*(length-2)));
     for (const points of [path,outline(roof,true)])
       for(let j=1;j<points.length;j++) assert(points[j][0]>points[j-1][0] && points[j][1]<points[j-1][1]);
-    const [c,end]=roof;
-    near(slope([c.u+c.r*Math.sin(c.b),c.v+c.r*Math.cos(c.b)],end),Math.tan(c.b));
-    near(end[1],-Math.min(3,.5*(length-2)));
+    for (const chain of [roof,sole]) {
+      const [c,end]=chain;
+      near(slope([c.u+c.r*Math.sin(c.b),c.v+c.r*Math.cos(c.b)],outline(chain)[2]),Math.tan(c.b));
+      near(c.b,end.a);near(end.b,Math.PI/2);
+      near(outline(chain,true).at(-1)[0],length);
+    }
+    near(roof[1].v,-Math.min(3,.5*(length-2)));
+    near(sole[1].v,9.3218-Math.min(2.4,.48*(length-2)));
     const stop=contours({kind:'stop',length,rise:2});
     assert.deepEqual(stop.roof,[[2,2],[length,0]]);
     near(stop.plan[0].r,3);

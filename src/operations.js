@@ -1,3 +1,4 @@
+import { closurePattern } from './fastening.js';
 import { closureFor,raisedAxis } from './closure.js';
 import { resolveHook } from './hook.js';
 import { resolveBracket } from './bracket.js';
@@ -29,7 +30,7 @@ export function surface(draft) {
   if (error) return;
   if (!isClamp(draft)) {
     const {spec} = resolveRail(draft);
-    return spec && {...spec,delta,band:protectedY,minimal:draft.base==='minimal' && !spec.tube};
+    return spec && {...spec,delta,band:protectedY,flatAxis:!spec.tube};
   }
   const dims = ['clampLength','clampWidth','clampHeight'].map(key=>ticks(draft[key]));
   if (!dims.every(n=>n>0)) return;
@@ -42,6 +43,10 @@ export function surface(draft) {
     ...(zones?{zones,raised:raisedAxis(draft,zones)}:{}),
     ...(draft.tripart?{tripart:draft.tripart}:{}),
     seam:draft.tripart?.active?0:toMM(ticks(draft.split)),halfGap:closure.gap/2,closureBand:closure.band,roof:thickness+closure.bottom};
+  if(draft.fastening) {
+    spec.axisErrors=[];
+    spec.axes=closurePattern(draft,length,zones,spec.raised,spec.axisErrors);
+  }
   const wall=resolveBracket(draft,spec);
   const hook=resolveHook(draft,spec);
   return {...spec,...(wall?{wall}:{}),...(hook?{hook}:{})};
@@ -60,7 +65,22 @@ export function footprint(block,angle,delta=0,upper=false) {
   const disk = (head,extra={})=>({radius,head,dx:head,dy:head,headHeight:0,...extra});
   switch (kind) {
     case 'axial': {
-      const seat = axialSeat(s,block.datum,metric);
+      // Axial inserts enter from the underside. A captive nut uses the
+      // same service channel as a lateral fastening, opening towards +Y.
+      if(block.style==='inserts') {
+        const radius=h.hole/2;
+        return disk(radius+h.wall,{style:block.style,blind:true,radius,depth:h.insert+1,rim:0});
+      }
+      if(block.style==='nuts') {
+        const flats=h.flats+.2;
+        return {style:block.style,radius,rim:radius,flats,dx:flats/2,dy:flats/Math.sqrt(3),
+          depth:h.nutHeight+.2,headHeight:0,seat:0,exit:1};
+      }
+      if(block.style==='slots') {
+        const travel=toMM(ticks(block.travel));
+        return {style:block.style,travel,rim:radius,radius,dx:radius+travel/2,dy:radius,angle:0,headHeight:0,seat:0};
+      }
+      const seat = axialSeat(s,block.datum,metric,block.style,radius,h.sink);
       return disk(seat.rim,seat);
     }
     case 'slots': {
@@ -89,6 +109,11 @@ export function footprint(block,angle,delta=0,upper=false) {
   }
 }
 
+function travelIssues({kind,travel},issues) {
+  const n=ticks(travel);
+  if(n===null || n<100 || n>1000000)
+    issues.push({kind,field:kind+'-travel',code:n===null?'decimal':'range',min:.01,max:100});
+}
 export function dimensions(block,spec) {
   const {kind} = block;
   if (isFace(kind)) return faceIssues(block,spec);
@@ -98,9 +123,19 @@ export function dimensions(block,spec) {
     else if (spec.roof<seats[block.metric].insert+2-1e-9)
       issues.push({kind,field:'clampHeight',code:'centerFloor',min:seats[block.metric].insert+2-spec.closure.bottom});
   } else if (kind==='axial') {
-    if (!['M3','M4'].includes(block.metric) || !['floor','crest'].includes(block.datum) ||
-        (block.grid===20 ? !Number.isInteger(block.count) || block.count<2 || block.count>maxCount : ![1,2].includes(block.count))) issues.push({kind,field:'axial-metric',code:'checkInputs'});
-    if (spec && !spec.minimal) issues.push({kind,field:'axial-regenerate',code:'axialBase'});
+    if (!Object.hasOwn(screws,block.metric) || !['floor','crest'].includes(block.datum) ||
+        !Number.isInteger(block.count) || block.count<(block.grid?2:1) || block.count>maxCount)
+      issues.push({kind,field:'axial-metric',code:'checkInputs'});
+    if(block.style==='slots') travelIssues(block,issues);
+    if(spec && block.style==='nuts') {
+      const min=seats[block.metric].nutHeight+.2+2;
+      if(spec.base.thickness<min-1e-9) issues.push({kind,field:'thickness',code:'seatDepth',min});
+    }
+    if(spec && block.style==='inserts') {
+      const min=seats[block.metric].insert+2-toMM(section.clearance-section.depth);
+      if(spec.base.thickness<min-1e-9) issues.push({kind,field:'thickness',code:'seatDepth',min});
+    }
+    if (spec && !spec.flatAxis) issues.push({kind,field:'axial-regenerate',code:'axialBase'});
   } else if (isBand(kind)) {
     const min = block.preset==='t50r' ? [strap.width,strap.thickness] : [0,0];
     for (const [key,index] of [['span',0],['gap',1]]) {
@@ -111,9 +146,7 @@ export function dimensions(block,spec) {
     if (!issues.length && ticks(block.gap)>ticks(block.span))
       issues.push({kind,field:kind+'-gap',code:'bandOrder'});
   } else if (kind==='slots') {
-    const n = ticks(block.travel);
-    if (n===null || n<100 || n>1000000)
-      issues.push({kind,field:'slots-travel',code:n===null?'decimal':'range',min:.01,max:100});
+    travelIssues(block,issues);
   } else if (spec) {
     const {depth} = footprint(block,0,spec.delta);
     const min = depth+(kind==='nuts'?2:minFeature);
@@ -127,14 +160,14 @@ export function dimensions(block,spec) {
 // The access path is open only at the nearest exterior side. Keep its full
 // projected rectangle clear, including the part between the nut and the edge.
 export function reserve(spec,cut) {
-  if (cut.kind!=='nuts') return cut;
+  if (!cut.flats) return cut;
   const edge = exitEdge(spec.base,cut) ?? (cut.y>0 ? spec.base.max : spec.base.min);
-  const tip = cut.y-Math.sign(cut.y)*cut.dy;
+  const tip = cut.y-(cut.exit??Math.sign(cut.y))*cut.dy;
   return {...cut,y:(edge+tip)/2,dy:Math.abs(edge-tip)/2};
 }
 
 export function corners(spec,enabled) {
-  if (!enabled || spec.base.pads) return [];
+  if (!enabled || spec.base.pads || spec.tube?.pads) return [];
   const {base,length,cuts} = spec;
   const result = [];
   for (const side of [-1,1]) for (const sign of [-1,1]) {

@@ -50,7 +50,7 @@ async function download(id,name,filename=name) {
 }
 async function locked(code,n) {
   await page.waitForSelector('#status[data-state=error]');
-  assert.equal(await page.locator('#errors button').count(),n);
+  assert.equal(await page.locator('#errors button').count(),n,JSON.stringify(await page.locator('#errors button').allTextContents()));
   const expected = labels.es[code].split('{')[0];
   assert((await text('errors')).includes(expected),await text('errors'));
   assert(await page.isEnabled('#save'));
@@ -115,7 +115,7 @@ try {
   await count(1);
   const combo = await railFile('combo');
   const saved = await download('save','picatinny_rail_mm.json','combo.json');
-  assert.equal(JSON.parse(saved).schema,22);
+  assert.equal(JSON.parse(saved).schema,23);
   await click('original');
   await ready();
   same(initial,await download('save'));
@@ -125,8 +125,8 @@ try {
   await answer(()=>click('magnet-remove'),true);
   await answer(()=>click('tape-remove'),true);
   await ready();
-  assert.equal(JSON.parse(await download('save')).schema,22);
-  report.tests.push('v22 copy, tape, insufficient floor, magnet, original and identical reload');
+  assert.equal(JSON.parse(await download('save')).schema,23);
+  report.tests.push('v23 copy, tape, insufficient floor, magnet, original and identical reload');
 
   const rail = {...newDesign().rail,base:'lugs',lugs:defaultLugs(),thickness:'7'};
   const mixed = addBlock(addBlock(addBlock(rail,'holes'),'tape'),'magnet');
@@ -213,11 +213,12 @@ try {
   await field('clampWidth','36');
   await field('clampLength','24');
   await field('clampHeight','18');
-  await locked('faceRoof',1);
-  await page.click('#errors button');
+  await locked('faceRoof',3);
+  for(const key of ['closureReserve','edgeConflict'])assert((await text('errors')).includes(labels.es[key]));
+  await page.locator('#errors button').first().click();
   assert.equal(await page.evaluate(()=>document.activeElement.id),'clampHeight');
   await field('clampHeight','27');
-  await locked('faceSpace',1);
+  await locked('edgeConflict',1);
   await field('clampWidth','48');
   await field('clampLength','46');
   await ready();
@@ -280,7 +281,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(zip,await download('download'));
-    report.tests.push('v22 WebGL recovery, JSON accessible while geometry export is locked');
+    report.tests.push('v23 WebGL recovery, JSON accessible while geometry export is locked');
   }
   report.tests.push('all families on both faces, two stops, section, explosion, five individual files and identical ZIP');
 
@@ -290,14 +291,14 @@ try {
   await field('entryTitle','Private faces 47931');
   await click('applyEntry');
   await choice('libraryScope','aux');
-  assert.match(await text('entryList'),/Alojamientos de cara.*v22/);
+  assert.match(await text('entryList'),/Alojamientos de cara.*v23/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:23}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(allJson),schema:24}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(zip,await download('download'));
   report.tests.push('library, filtering, unknown version keeps valid project');

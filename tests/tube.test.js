@@ -40,10 +40,10 @@ function ok(rail) {
 }
 
 test('P1-H diameter, chord, equality, invalid input and narrow civil rod',()=>{
-  for (const diameter of ['0','14.9999','40.0001','-15']) reject({rail:make({diameter})},'range');
+  for (const diameter of ['0','14.9999','1000.0001','-15']) reject({rail:make({diameter})},'range');
   for (const chord of ['7.9999','15.6719','0']) reject({rail:make({chord})},'range');
   for (const diameter of ['15','15.6717','15.6718']) reject({rail:make({diameter})},'tubeTangent');
-  for (const diameter of ['15','15.0001','39.9999','40']) ok(make({diameter,chord:'12'}));
+  for (const diameter of ['15','15.0001','39.9999','40','40.0001','60','120','250','1000']) ok(make({diameter,chord:'12'}));
   for (const chord of ['8','8.0001','15.6717','15.6718']) ok(make({chord}));
   ok(make({diameter:'15.6719'}));
   for (const value of ['','2e1','+25','20.00000']) {
@@ -106,13 +106,13 @@ test('P1-H thickness extremes, end features, no curve on extensions or profile c
 });
 
 test('P1-H two bolt axes, exact outer margins, length and editable local X',()=>{
-  reject({rail:make({band:true})},'tubeWings');
-  reject({rail:pair({},{width:'55.9999'})},'tubeWings');
+  ok(make({band:true}));
+  ok(pair({},{width:'55.9999'}));
   for (const width of ['56','56.0001']) ok(pair({},{width}));
-  reject({rail:pair({diameter:'40'},{width:'63.9999'})},'tubeWings');
+  ok(pair({diameter:'40'},{width:'63.9999'}));
   const {spec} = resolveDesign({rail:pair({diameter:'40'},{adjustment:'0.4'})});
   assert.deepEqual(spec.cuts.map(p=>[p.x,p.y,p.radius]),[[0,-26,2.25],[0,26,2.25]]);
-  reject({rail:pair({},{independent:true,negative:'20.164',positive:'50'})},'tubeWings');
+  ok(pair({},{independent:true,negative:'20.164',positive:'50'}));
   ok(pair({},{independent:true,negative:'20.1641',positive:'50'}));
   reject({rail:pair({},{driver:'length',value:'19.9999'})},'tubeLength');
   for (const value of ['20','20.0001']) ok(pair({},{driver:'length',value}));
@@ -179,11 +179,12 @@ test('P1-H support changes retain manual anchors, failed proposal and independen
   assert.deepEqual(fixed.tube,start.tube);
 });
 
-test('P1-H disabled curve and lug conflict survive reload without resizing or losing data',()=>{
+test('P1-H disabled curve and custom lugs survive reload without resizing or losing data',()=>{
   const rail = pair({x:'-7'},{base:'lugs',lugs:defaultLugs()});
   const loaded = roundtrip({rail});
   assert.deepEqual(loaded.rail,rail);
-  reject(loaded,'tubeLugs');
+  assert.deepEqual(codes(loaded),[]);
+  assert.equal(model(loaded).parts.length,2);
   const off = {...rail,tube:{...rail.tube,enabled:false}};
   reject(roundtrip({rail:off}),'tubeNeedsSeat');
   const disabled = {...off,tube:{...off.tube,band:false}};
@@ -209,10 +210,10 @@ test('P1-H physical inventory and exploded view keep the bridge in the Rail grou
   assert.equal(hash(all),'77ec43cbd88928d352c05dc17519734b59ca757aa2235dd020b9fe40d4c779e8');
 });
 
-test('P1-H v22, public validation, previous versions, library and unknown fields',()=>{
+test('P1-H v23, public validation, previous versions, library and unknown fields',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21','project-v22'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21','project-v22','project-v23'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const prev = [...Object.values(examples).map(text=>parseDesign(text)),withStop(newDesign(),'left',true),

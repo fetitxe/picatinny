@@ -101,7 +101,7 @@ try {
   assert.equal(await page.locator('#map .lug').count(),4);
   const bare = await railFile('bare');
   const saved = await download('save','picatinny_rail_mm.json','bare.json');
-  assert.equal(JSON.parse(saved).schema,22);
+  assert.equal(JSON.parse(saved).schema,23);
   assert.equal(JSON.parse(saved).rail.base,'lugs');
   assert.deepEqual(JSON.parse(saved).rail.lugs,defaultLugs());
   await click('original');
@@ -110,7 +110,7 @@ try {
   await load(saved);
   await ready();
   same(bare,await download('download'));
-  report.tests.push('v22 explicit copy, original, uncut solid and identical reload');
+  report.tests.push('v23 explicit copy, original, uncut solid and identical reload');
 
   await addFixing(page,'amps');
   await ready();
@@ -152,13 +152,13 @@ try {
   await click('applyEntry');
   await choice('libraryScope','aux');
   assert.equal(await page.locator('#entryList article').count(),1);
-  assert.match(await text('entryList'),/Orejetas.*v22/);
+  assert.match(await text('entryList'),/Orejetas.*v23/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(zip,await download('download'));
-  report.tests.push('v22 in library, lugs plus stops');
+  report.tests.push('v23 in library, lugs plus stops');
 
   await load(saved);
   await ready();
@@ -263,6 +263,14 @@ try {
   await download('save');
   await load(data(mixed));
   await ready();
+  same(data(mixed),await download('save'));
+  // Losing +Y invalidates the automatic band layout. Restoring that side
+  // keeps the complete replacement if still valid (P3.1).
+  const relocated=JSON.parse(data(mixed));
+  relocated.rail.blocks.find(b=>b.id==='straps').items.forEach((p,i)=>{
+    p.x=['15.0114','-15.0114'][i];
+    p.y=['-17.2202','-11.6145'][i];
+  });
   await railFile('channels');
   await page.selectOption('#lang','en');
   for (const width of [390,320]) {
@@ -272,9 +280,10 @@ try {
     await page.tap('#lug-positive-enabled');
     await page.locator('#lug-positive-enabled').press('Space');
     await ready();
+    assert.deepEqual(JSON.parse(await download('save')),relocated);
     assert.equal(await page.getAttribute('#lug-positive-span','aria-label'),'Side +Y · Length X');
   }
-  same(data(mixed),await download('save'));
+  assert(await page.isChecked('#lug-positive-enabled'));
   assert(await canvas.evaluate(n=>n===document.querySelector('#viewport canvas')));
   assert.equal(page.url(),url);
   assert.deepEqual(await page.evaluate(()=>[Object.keys(localStorage),Object.keys(sessionStorage)]),[['picatinny.language'],[]]);

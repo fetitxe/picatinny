@@ -27,7 +27,7 @@ for (const version of [1,2,3,4]) {
   // sides. Avoid Ajv's CommonJS-only helper for uniqueItems on objects.
   delete tripart.properties.tripart.properties.pending.uniqueItems;
   await generate('validateTripart.js',standaloneCode(ajv,ajv.compile(tripart.properties.tripart)));
-  for (const version of [12,13,14,15,16,17,18,19,20,21,22]) {
+  for (const version of [12,13,14,15,16,17,18,19,20,21,22,23]) {
     const project = await load('project-v'+version+'.schema.json');
     // validRequests and consistentTargets enforce uniqueness on stable keys.
     delete project.properties.auxiliaries.uniqueItems;
@@ -50,6 +50,17 @@ async function embed(names) {
 const legacy = await embed(['rail','fixings','assembly','project']);
 const current = await embed(['lugs','faces','knob','complete']);
 await generate('examples.js','export const examples = '+legacy+';\nexport const p1Examples = '+current+';\n');
+
+// Use the original P2 collection and the three single projects from the review.
+// The guide works offline without loading anything into the personal library.
+const p2=JSON.parse(await readFile(new URL('../public/collection-p2.json',import.meta.url),'utf8'));
+const review={};
+for(const name of ['bridge-false-0','mixed','alternate']) {
+  const json=await readFile(new URL('../docs/pre-p3-'+name+'.json',import.meta.url),'utf8');
+  review[name]=JSON.stringify(JSON.parse(json));
+}
+await generate('guide.js','export const collection='+JSON.stringify(JSON.stringify(p2))+
+  ';\nexport const review=Object.freeze('+JSON.stringify(review)+');\n');
 
 async function generate(file,code) {
   // Concurrent test and build jobs must never import a partially written module.

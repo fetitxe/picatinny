@@ -9,7 +9,7 @@ export const shoulder = Object.freeze({foot,neck,ledge,gap,lower,upper,lip});
 
 export function checkTripart(spec,c) {
   return gap>=minFeature && foot-upper>=minFeature && toMM(topWidth)/2-lower>=minFeature &&
-    ledge-c.z-c.bore/2>=minFeature && spec.top-lip>=minFeature &&
+    ledge-c.z-c.bore/2>=minFeature && spec.top-lip>=minFeature-1e-9 &&
     c.seat-lower>=minFeature && c.z+c.diameter/2>gap &&
     spec.length/2-c.bore/2>=minFeature && c.bore>c.diameter;
 }

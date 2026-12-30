@@ -47,14 +47,14 @@ try {
   const value = id=>page.inputValue('#'+id);
   const samples = new Map(bracketCases());
   const project = key=>JSON.parse(serializeDesign(samples.get(key)));
-  await page.goto(url+'es/');
+  await page.goto(url);
   await ready();
   await page.click('[data-context=clamp]');
   page.once('dialog',d=>d.accept());
   await click('onlyClamp');
   await ready();
-  assert(!await page.isChecked('#wallEnabled'));
-  await click('wallEnabled');
+  assert.equal(await value('appendage'),'none');
+  await select('appendage','bracket');
   await ready();
   assert(!await page.isChecked('#wallThrough'));
   assert(await page.isHidden('#postPreview'));
@@ -77,19 +77,19 @@ try {
   for (const [width,lang] of [[320,'es'],[390,'en'],[1440,'es']]) {
     await page.setViewportSize({width,height:844});
     await select('lang',lang);
-    assert((await page.textContent('#bracket')).includes(labels[lang].wallTitle));
+    assert((await page.textContent('#appendages')).includes(labels[lang].wallTitle));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await page.locator('#bracket').screenshot({path:out+'/wall-'+lang+width+'.png'});
+    await page.locator('#appendages').screenshot({path:out+'/wall-'+lang+width+'.png'});
   }
   checks.push('solid, optional hole, post preview, bilingual editor at 320/390/1440');
   await click('wallThrough');
-  await click('wallEnabled');
+  await select('appendage','none');
   await ready();
   const off=await save();
   assert.deepEqual(off.clamp.bracket,{...manual.clamp.bracket,enabled:false,through:false});
   await load(off);
   await page.click('[data-context=clamp]');
-  await click('wallEnabled');
+  await select('appendage','bracket');
   await click('wallThrough');
   await ready();
   await click('tripartite');
@@ -107,9 +107,9 @@ try {
   await click('continuous');
   for (const control of ['knob','cam']) {
     assert(await page.isDisabled('#control option[value='+control+']'));
-    await click('wallEnabled');
+    await select('appendage','none');
     await select('control',control);
-    await click('wallEnabled');
+    await select('appendage','bracket');
     assert(await page.isDisabled('#download'));
     assert((await page.textContent('#errors')).includes(labels.es.wallControl));
     await select('control','standard');
@@ -129,7 +129,7 @@ try {
   await load(JSON.parse(await readFile('docs/ejemplo-p2-1e.json','utf8')));
   await ready();
   const prior=await save();
-  assert.equal(prior.schema,22);
+  assert.equal(prior.schema,23);
   assert.equal(prior.clamp?.bracket,undefined);
   for (const [name,key] of [['pair','wall-manual'],['assembly','wall-zip']]) {
     const sample=project(key);

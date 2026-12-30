@@ -2,13 +2,31 @@
 
 **ALPHA WOLVES TACTICAL** · Un proyecto autogestionado de Alpha Wolves. *Autonomía en común.* [Identidad y formatos](docs/IDENTIDAD.md)
 
+Abre el generador en [castellano](https://fetitxe.github.io/picatinny/es/) o [inglés](https://fetitxe.github.io/picatinny/). Cambia de idioma con el selector sin cerrar el proyecto. El ejemplo de cámara se descarga en JSON v23. [Integración bilingüe y verificaciones](docs/SEO-P3-4.md)
+
+**Picatinny P3 · 0.31.0.** [Aceptación digital P3.6](docs/ETAPA-P3-6.md) · [Seguimiento de incidencias](docs/SEGUIMIENTO-P3.md) · [P3.5](docs/ETAPA-P3-5.md) · [P3.4](docs/ETAPA-P3-4.md) · [P3.3](docs/ETAPA-P3-3.md) · [P3.2](docs/ETAPA-P3-2.md) · [P3.1](docs/ETAPA-P3-1.md) · [Revisión previa](docs/REVISION-PRE-P3.md). **Probar en 3D** permite inspeccionar un bloque antes de añadirlo. Cancela para volver al proyecto. Las descargas quedan bloqueadas durante la vista previa. Si una propuesta no cabe, **Ver otras propuestas** permite explorar repartos comprobados. Para incorporarlos al proyecto hay que pulsar **Añadir bloque**. El resumen de descarga identifica las fijaciones aplicadas a cada pieza. Aislar una pieza solo cambia la vista. Para descargarla sola, usa el botón de su fila.
+
+**Antes de imprimir** revisa las capas, especialmente junto a los oblongos. Si el laminador deja abierto un extremo, mueve el centro hacia dentro y vuelve a comprobarlo. En P3.6 se han recuperado los 13 casos largos que antes fallaban en STEP. Conserva el proyecto JSON. La versión anterior P2 no abre proyectos v23. [Pruebas, ejemplos y límites](docs/ETAPA-P3-5.md)
+
+La **Ficha de montaje** muestra las piezas del proyecto aplicado, los archivos previstos, los materiales que debes conseguir aparte y las medidas por comprobar. Pulsa **Imprimir** para obtener una copia. Si hay errores, la ficha indica qué corregir. Guarda también el JSON para recuperar el proyecto.
+
 Generador web de soportes modulares para fotografía, observación y dispositivos de uso civil. Puedes configurar un **Raíl**, una **Mordaza** o ambos, inspeccionarlos en un visor común y descargar sus modelos por separado. **Componentes auxiliares** permite añadir un tope deslizante por lado.
 
-**[Abrir Picatinny](https://fetitxe.github.io/picatinny/es/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/es/?analytics=off) · [Open in English](https://fetitxe.github.io/picatinny/) · [English guide](docs/GUIDE.md)**
+**[Abrir Picatinny](https://fetitxe.github.io/picatinny/es/) · [Abrir sin métricas](https://fetitxe.github.io/picatinny/es/?analytics=off) · [English guide](docs/GUIDE.md)**
 
-**Picatinny P2 · 0.30.0.** [Pruebas, límites y reversión](docs/ETAPA-P2-8.md) · [Revisión de propiedad industrial e intelectual](docs/REVISION-PI.md). Para orientar una cámara se mantiene la interfaz AMPS para una articulación comprada. La rótula propia queda aplazada y los aligeramientos siguen desactivados.
+**Antecedentes de P2.** [Pruebas, límites y reversión de 0.30.0](docs/ETAPA-P2-8.md) · [Revisión de propiedad industrial e intelectual](docs/REVISION-PI.md). Para orientar una cámara se mantiene la interfaz AMPS para una articulación comprada. La rótula propia queda aplazada y los aligeramientos siguen desactivados.
 
-**Prueba los diez ejemplos de P2.** Descarga tu colección antes de abrir la [colección de ejemplos](public/collection-p2.json), porque la carga sustituye la biblioteca en memoria. Abre una ficha, cambia un parámetro y guarda el proyecto por separado. El editor convierte los proyectos v1–v22 a [v22](public/project-v22.schema.json). Conserva los originales si necesitas volver a P1, que admite hasta v11.
+### Empezar por una tarea en P3
+
+Puedes continuar en el editor o elegir **Superficie**, **Objeto** o **Conjunto**. En **Biblioteca → Por tarea** y en la guía de configuración encontrarás los mismos 21 ejemplos. Cada ficha indica qué se obtiene, las medidas que conviene comprobar y cuántas piezas incluye la descarga.
+
+- Para un tubo, elige **Superficie → Fijar un Raíl a un tubo**. Mide el diámetro exterior y la sección de las bridas. La descarga contiene el Raíl y el puente inferior.
+- Para un cable, prueba **Objeto → Cubrir un cable con una tapa**. Comprueba el diámetro y el espacio vertical para retirarla.
+- Para ver cómo se unen los componentes, abre **Conjunto → Montar un Raíl y una Mordaza**. Comprueba la huella del objeto y la longitud de apoyo.
+
+**Abrir copia** conserva el proyecto anterior en esta pestaña. **Volver a mi proyecto** recupera sus parámetros, incluida una duplicación o un borrador con conflictos. Si cambias de ejemplo se mantiene el mismo punto de retorno. Guarda el JSON del ejemplo antes de volver si quieres conservar tus cambios. La memoria se pierde al recargar o cerrar. Descarga también la colección si has modificado sus fichas.
+
+La [colección de diez ejemplos de P2](public/collection-p2.json) contiene proyectos actualizados a v23. Importarla completa sustituye la colección en memoria. En P3 se puede abrir cada ejemplo sin importarla. Los proyectos v1–v22 se convierten a [v23](public/project-v23.schema.json) al guardar. P2 no abre v23.
 
 **Referencia histórica · P0 · 0.6.0.** Los dos componentes comparten el [catálogo de fijaciones](docs/CATALOGO.md). La Mordaza mantiene el cierre M4 × 30 con localización en una ranura. Consulta los [resultados de aceptación](docs/ETAPA-6.md) y el alcance de las [pruebas digitales de Weaver](docs/MORDAZA.md). Falta contrastar los prototipos con muestras físicas.
 
@@ -16,13 +34,15 @@ Generador web de soportes modulares para fotografía, observación y dispositivo
 
 Abre el [ejemplo con cierre M3](docs/ejemplo-p2-5a.json) en el editor. Cambia **Mordaza → Accionamiento** a M4. El pasante manual a 6,5 mm del eje invade la reserva. Se conserva el borrador y se bloquea la exportación CAD. Vuelve a M3 o aleja el punto hasta 7 mm. El M3 deja más juego longitudinal. Usa una llave recta de 2,5 mm desde A y sustituye la tuerca desde B. Comprueba el acceso y el ajuste en el montaje real.
 
+En **Cierre transversal** puedes elegir varios tornillos, pomos o levas. El reparto tiene en cuenta las ranuras y el movimiento de cada mando. Si editas los centros a mano se mantienen ante un conflicto. Comprueba los salientes de cabeza y tuerca cuando reduzcas la anchura. Activa **Solo aristas** para inspeccionar las aberturas.
+
 La Mordaza admite [pomo manual o leva rápida](docs/ETAPA-P1-10.md) conservando el cierre M4 × 30 como opción inicial. La vista montada permite inspeccionar el recorrido y la reserva de espacio.
 
-La [sujeción segmentada](docs/ETAPA-P1-9.md) permite repartir de dos a seis zonas bajo un cuerpo superior continuo por pieza. Funciona con ambas divisiones transversales. La [Mordaza tripartida continua](docs/ETAPA-P1-8.md) añade un cuerpo central y dos laterales. La bipartida sigue siendo la opción inicial. El Raíl permite un [asiento cóncavo y una abrazadera desmontable para tubo](docs/ETAPA-P1-7.md). La cara inferior del Raíl y las caras superiores de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación radial para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
+La [sujeción segmentada](docs/ETAPA-P1-9.md) permite repartir de dos a seis zonas bajo un cuerpo superior continuo por pieza. Funciona con ambas divisiones transversales. La [Mordaza tripartida continua](docs/ETAPA-P1-8.md) añade un cuerpo central y dos laterales. La bipartida sigue siendo la opción inicial. El Raíl permite un [asiento cóncavo y un puente inferior rígido para tubo](docs/ETAPA-P1-7.md). La cara inferior del Raíl y las caras superiores de la Mordaza admiten [rebajes para cinta, discos magnéticos y preparación radial para mecanizado](docs/ETAPA-P1-6.md). El Raíl permite [orejetas laterales](docs/ETAPA-P1-5.md) integradas y fijaciones opcionales. Se conservan el [tope desmontable](docs/ETAPA-P1-4.md), la [biblioteca portable](docs/ETAPA-P1-3.md), el [inventario de piezas](docs/ETAPA-P1-0.md) y la [inspección 3D](docs/ETAPA-P1-2.md).
 
 **Prueba el ejemplo.** En la guía del editor, descarga el [conjunto con avellanados, oblongos, insertos y tuercas laterales](public/example-project.json). Cárgalo con **Abrir JSON**. Aísla la mitad A de la Mordaza para inspeccionar la entrada de la tuerca. Usa **Duplicar** antes de probar una distribución alternativa. En **Ajuste avanzado**, la corrección del diámetro se aplica al componente seleccionado.
 
-El cálculo y los archivos se gestionan localmente, sin cuenta. Cada enlace abre el idioma indicado. Puedes cambiarlo en la cabecera sin perder la edición. La preferencia de idioma es el único dato que guarda la aplicación en el navegador. Consulta [cómo se limita la telemetría y cómo publicar](docs/ARQUITECTURA.md).
+El cálculo y los archivos se gestionan localmente, sin cuenta. Puedes cambiar de español a inglés en la cabecera. La preferencia de idioma es el único dato que guarda la aplicación en el navegador. Consulta [cómo se limita la telemetría y cómo publicar](docs/ARQUITECTURA.md).
 
 ## Configurar el primer Raíl
 
@@ -35,7 +55,7 @@ npm run build
 npm run preview
 ```
 
-Abre [el editor](https://fetitxe.github.io/picatinny/es/). Cambia la longitud o el número de ranuras y comprueba el sobrante por lado. Elige los extremos y la base. Usa **Perfil** para inspeccionar la ampliación lateral y **Frente** para ver el reparto longitudinal. Con **Abrir JSON** puedes recuperar [el ejemplo de base asimétrica](public/example-rail.json). La guía de la página ofrece la misma descarga.
+Abre [el editor](https://fetitxe.github.io/picatinny/). Cambia la longitud o el número de ranuras y comprueba el sobrante por lado. Elige los extremos y la base. Usa **Perfil** para inspeccionar la ampliación lateral y **Frente** para ver el reparto longitudinal. Con **Abrir JSON** puedes recuperar [el ejemplo de base asimétrica](public/example-rail.json). La guía de la página ofrece la misma descarga.
 
 En **Fijaciones**, prueba [el ejemplo con AMPS y bridas](public/example-fixings.json). Pulsa **Editar centros** y modifica un punto. Al estrechar la base, los puntos personalizados se mantienen. Si hay conflictos, pulsa cada diagnóstico para corregirlo o usa **Regenerar** en el bloque correspondiente. Consulta las [referencias, reglas y límites](docs/FIJACIONES.md).
 
@@ -51,7 +71,7 @@ Los proyectos nuevos empiezan con ambos lados desactivados y **Suave** preselecc
 
 ### Perforar el centro del Raíl
 
-Abre el [ejemplo con dos topes y Mordaza segmentada](docs/ejemplo-p2-1c.json) o empieza con el Raíl inicial. En la base mínima plana elige **Tornillería → Fijación central**. El bloque admite de partida una o dos cabezas cilíndricas M3 o M4. Elige dos M4 y observa la propuesta. Con seis ranuras, las aberturas ocupan la primera y la última. Con el asiento referido al fondo, ambas conservan el paso transversal. Cambia la referencia a la cresta para ver qué topes perderían el paso. La profundidad indicada se mide siempre desde la cresta.
+Abre el [ejemplo con dos topes y Mordaza segmentada](docs/ejemplo-p2-1c.json) o empieza con el Raíl inicial. En una base plana elige **Tornillería → Fijación central**. Cada bloque admite de 1 a 8 puntos M3, M4 o M5. Combina pasantes, oblongos longitudinales, asientos cilíndricos, avellanados a 90°, tuercas reemplazables desde +Y e insertos ciegos desde abajo. Solo los dos tipos de asiento reservan una cabeza instalada. Comprueba los herrajes de la contraparte. Los puntos automáticos pueden desplazarse para evitar los topes. Los personalizados se mantienen hasta que los edites o regeneres su bloque.
 
 Para un panel civil ya ranurado, elige **Distribución → Panel · paso de 20 mm** y entre 2 y 8 puntos. El [ejemplo editable](docs/ejemplo-p2-5b.json) usa tres centros en X = −20, 0 y +20 mm. Con dos conserva los exteriores. Los intervalos pueden saltar posiciones. Si editas X, respeta múltiplos de 20 mm entre centros o regenera solo el bloque. Comprueba el panel, los herrajes y el acceso antes de instalar el Raíl y después la Mordaza.
 
@@ -114,9 +134,9 @@ El [estudio de la sección y el acceso](docs/P1-8-ESTUDIO.md) explica los márge
 ### Probar la base curva
 
 1. En **Raíl → Base inferior**, activa **Asiento para tubo**. El tubo de control empieza en Ø25 mm y la cuerda en 15,6718 mm. El espesor de 3 mm se mide en el centro y aumenta hasta 5,761 mm en los bordes del arco. Elige **Perfil** para inspeccionarlo.
-2. Activa **Abrazadera desmontable**. El editor avisa si faltan alas. Elige **Ampliada** y fija el ancho en 56 mm o más para el tubo inicial. El ajuste del ancho es explícito. La posición X se mide desde el centro del cuerpo. **Centrar** la devuelve a cero.
+2. Activa **Puente inferior rígido**. El editor añade material local donde lo necesitan los dos M4 y lo une a las orejetas existentes. El resto del Raíl conserva su ancho. Ajusta la posición X desde el centro del cuerpo o pulsa **Centrar**.
 3. En **Sección** selecciona el eje X y la posición 0 mm para ver ambos asientos y los dos pasantes. En **Explosionada** la contraparte baja en Z. El ZIP del Raíl contiene dos STL. La Mordaza sigue disponible de forma independiente.
-4. Prueba Ø15 mm. La cuerda inicial no cabe. Al introducir 12 mm se recupera el cálculo. Cambiar a orejetas conserva la petición en conflicto. Puedes desmarcar la abrazadera y el asiento o volver a la base ampliada.
+4. Prueba Ø15 mm. El ancho de apoyo automático pasa a 12 mm. Añade pasos para bridas flexibles con o sin puente. Revisa en sección que la trayectoria quede libre de otros cortes.
 
 El tubo discontinuo del esquema y los herrajes son referencias de control. Elige y comprueba la longitud real de los M4, los accesos, el contacto y el ajuste antes de usar las piezas. Consulta las [cotas y comprobaciones de P1-H](docs/ETAPA-P1-7.md).
 
@@ -155,7 +175,7 @@ Consulta el [montaje y las limitaciones](docs/ETAPA-P1-4.md). Sigue pendiente el
 
 ### Orientar un poste óptico a 90°
 
-Abre el [ejemplo de escuadra con dos topes](docs/ejemplo-p2-2.json) o elige **Mordaza → Escuadra lateral → Integrar en A** con la bipartida continua y el cierre convencional. La pared queda centrada a lo largo de X y enrasada con el exterior −Y de A. Empieza maciza, con 20 mm de longitud, 20 mm de altura sobre la cara superior y 4 mm de espesor. Si sobresale o invade un chaflán, acórtala o alarga la Mordaza.
+Abre el [ejemplo de escuadra con dos topes](docs/ejemplo-p2-2.json) o elige **Mordaza → Apéndice de la Mordaza → Escuadra lateral** con la bipartida continua y el cierre convencional. La pared queda centrada a lo largo de X y enrasada con el exterior −Y de A. Empieza maciza, con 20 mm de longitud, 20 mm de altura sobre la cara superior y 4 mm de espesor. Si sobresale o invade un chaflán, acórtala o alarga la Mordaza.
 
 Activa **Pasante M4 para poste óptico** para perforar desde dentro. El diámetro inicial es 4,5 mm y admite la corrección de los pasantes. Edita X desde el centro y Z hacia arriba desde la cara superior. **Centrar de nuevo** sustituye solo el punto y pide confirmación. Desactivar la pared o el pasante conserva sus datos. Si cambias de arquitectura, puedes guardar el conflicto y recuperar el punto al volver.
 
@@ -163,7 +183,7 @@ Para la comprobación digital se cierra primero la Mordaza. El extremo M4 del [N
 
 ### Guiar un cable sin enhebrar el conector
 
-Abre el [ejemplo de gancho y dos topes](docs/ejemplo-p2-3.json) o elige **Mordaza → Gancho abierto**. Usa la bipartida continua con cierre convencional y deja la escuadra desactivada. El gancho queda integrado en A, por el lado −Y. Elige el diámetro del cable de 2 a 8 mm y la longitud del gancho de 8 a 40 mm. El eje X parte del centro de la Mordaza. **Centrar gancho** recupera únicamente su posición automática.
+Abre el [ejemplo de gancho y dos topes](docs/ejemplo-p2-3.json) o elige **Mordaza → Apéndice de la Mordaza → Gancho abierto**. Usa la bipartida continua con cierre convencional y deja la escuadra desactivada. El gancho queda integrado en A, por el lado −Y. Elige el diámetro del cable de 2 a 8 mm y la longitud del gancho de 8 a 40 mm. El eje X parte del centro de la Mordaza. **Centrar gancho** recupera únicamente su posición automática.
 
 El cable [Basler 2200000620](https://docs.baslerweb.com/basler-cable-usb3-microb-sl-a-s) de Ø5,7 mm máximo da una abertura de 6,3 mm. Cierra la Mordaza, coloca el cable paralelo a X y bájalo desde arriba. Usa el deslizador del visor para comprobar el tramo local. Retíralo en orden inverso. De forma predeterminada la guía queda abierta. Para rodear el cable con una brida, usa los pasos de cinta. Comprueba el montaje real, el espacio de los conectores y el radio de curvatura fuera del tramo. El cable y su recorrido quedan fuera del STL y STEP.
 
@@ -173,7 +193,7 @@ El deslizador levanta primero la tapa y después el cable. El STL y el STEP de l
 
 ## Recorrer los ocho ejemplos
 
-En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v22. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
+En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v23. Las cuatro primeras reproducen las geometrías de P0 y las otras cuatro recorren las novedades de P1. Puedes descargar los mismos JSON en la guía del editor.
 
 | Proyecto | Qué probar |
 |---|---|
@@ -184,7 +204,7 @@ En **Biblioteca → Ejemplos** abre una copia. Las ocho fichas están en v22. La
 | [Mordaza con pomo](public/example-knob.json) | Observa las dos zonas inferiores por mitad y el espacio de giro. |
 | [Conjunto de siete piezas](public/example-complete.json) | Aísla la contraparte de tubo, los tres cuerpos y los dos topes. La arandela de la leva sobresale del apoyo. Comprueba el espacio real antes de cualquier montaje. |
 
-Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v22. La colección mantiene su esquema v1 y convierte todas las entradas a v22 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. El inventario admite hasta 16 piezas y 16 MiB de mallas en conjunto. Cada STL o STEP admite 16 MiB y cada ZIP 32 MiB. Si el cálculo de malla agota sus 15 s, guarda el JSON y pulsa **Recalcular**. Si STEP agota sus 60 s, reintenta o elige STL.
+Guarda el proyecto y la colección por separado. El editor lee proyectos v1–v23. La colección mantiene su esquema v1 y convierte todas las entradas a v23 al abrirla. Si alguna falla o el resultado excede el límite, se conserva íntegra la colección anterior. P1 solo lee proyectos hasta v11, incluso en las colecciones. Los proyectos admiten 64 KiB y las colecciones hasta 100 entradas y 1 MiB. El inventario admite hasta 16 piezas y 16 MiB de mallas en conjunto. Cada STL o STEP admite 16 MiB y cada ZIP 32 MiB. Si el cálculo de malla agota sus 15 s, guarda el JSON y pulsa **Recalcular**. Si STEP agota sus 60 s, reintenta o elige STL.
 
 ## Usar la biblioteca
 
@@ -199,7 +219,7 @@ La colección permanece en memoria hasta salir de la página. Descárgala antes 
 
 En la compilación local, el selector junto al botón de descarga cambia el formato para el conjunto, los grupos y las piezas. **STL** es el valor inicial. **STEP** carga el motor CAD bajo petición, unos 23 MB en bruto. Puedes cancelar durante la carga o entre piezas. Si falla, selecciona STL o vuelve a intentar con una pieza. Una descarga de varias piezas genera un ZIP. Descomprímelo e importa los archivos en el mismo sistema de coordenadas, sin centrado individual. Los cortes de inspección, las separaciones visuales y los herrajes de referencia quedan fuera.
 
-**Guardar JSON** descarga siempre un proyecto v22, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
+**Guardar JSON** descarga siempre un proyecto v23, incluso al quitar opciones o recuperar el original de una copia. Mantiene el acabado, la corrección del diámetro, los bloques personalizados, los puntos retirados, los ajustes inactivos y los conflictos representables. Puedes volver a abrir un borrador y corregirlo. La exportación geométrica queda bloqueada si hay errores. La cámara, el recorrido de inspección y las mallas quedan fuera del JSON. Cada STL se abre en milímetros. Los ZIP contienen archivos independientes en posición nominal, incluidas las piezas ocultas. Guarda el JSON antes de salir.
 
 Para repetir los ensayos usa `npm run verify:rail`, `npm run verify:fixings`, `npm run verify:assembly`, `npm run verify:catalog` y, con Chrome instalado, `npm run verify:browser` después de compilar. Las evidencias locales quedan en `artifacts/` separadas por etapa. Para la placa sintética se mantienen `npm run verify:plate` y la página de desarrollo `/picatinny/plate.html`.
 

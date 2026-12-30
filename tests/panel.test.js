@@ -45,17 +45,17 @@ test('Panel · 64 lengths, both metrics, 2–8 sites and no implicit metric conv
     assert(Math.max(...gaps)-Math.min(...gaps)<=20);
   }
   for(const other of [{base:'expanded'},{base:'minimal',tube:tubeDefaults()}])
-    assert.equal(offer({rail:{...rail,...other}},'rail',grid(2)).code,'axialBase');
+    assert.equal(offer({rail:{...rail,...other}},'rail',grid(2)).code,other.tube?'axialBase':undefined);
 });
 test('Panel · keep hand edits, report grid mismatch, repair only one group and reject unsupported sizes',()=>{
   const ready=addBlock(rail,grid(3));
-  assert.equal(offer({rail:ready},'rail',grid(2)).code,'axialLimit');
+  assert.equal(offer({rail:ready},'rail',grid(2)).candidate.blocks[1].id,'axial-2');
   const moved=changeItem(ready,'axial','p2',{x:'1'});
   assert.deepEqual(codes(copy(moved)),['panelAlignment']);
   assert.throws(()=>exportFile({rail:moved},{}),/dimensions/);
   const expanded=changeSupport(moved,{...moved,base:'expanded'});
   assert.deepEqual(expanded.blocks,moved.blocks);
-  assert(codes(expanded).includes('axialBase'));
+  assert.deepEqual(codes(expanded),['panelAlignment']);
   const two=changeGeneral(moved,'axial',{count:2});
   assert.deepEqual(two.blocks[0].items,moved.blocks[0].items);
   assert(codes(two).includes('inventory'));
@@ -67,7 +67,7 @@ test('Panel · keep hand edits, report grid mismatch, repair only one group and 
   assert.deepEqual(short.blocks,moved.blocks);
   assert.equal(regenerateDesignBlock({rail:short},'rail','axial').error,'noSpace');
   const raw=JSON.parse(serializeDesign({rail:ready}));
-  for(const patch of [{grid:19},{grid:21},{count:1},{count:9},{metric:'M5'}]){
+  for(const patch of [{grid:19},{grid:21},{count:1},{count:9},{metric:'M6'}]){
     const f=structuredClone(raw);
     Object.assign(f.rail.blocks[0],patch);
     assert.throws(()=>parseDesign(JSON.stringify(f)));

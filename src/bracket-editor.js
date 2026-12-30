@@ -17,19 +17,14 @@ export function bracketEditor({current,update,t,displayed,measure}) {
     field.oninput=()=>edit(id in coords ? {point:{...bracketPoint(row()),[key]:field.value}} : {[key]:field.value},110);
     field.onblur=()=>{field.value=displayed(field.value);};
   }
-  for (const [id,key] of [['wallEnabled','enabled'],['wallThrough','through']]) {
-    el(id).onchange=e=>{
-      const b=row();
-      const hidden=[...Object.values(b?.point??{})];
-      if (key==='enabled' && b) hidden.push(b.length,b.height,b.thickness);
-      if (!e.target.checked && hidden.some(v=>ticks(v)===null)) {
-        e.target.checked=true;
-        el('wallNotice').textContent=t('wallIncomplete');
-        return;
-      }
-      edit({[key]:e.target.checked});
-    };
-  }
+  el('wallThrough').onchange=e=>{
+    if (!e.target.checked && Object.values(row().point??{}).some(v=>ticks(v)===null)) {
+      e.target.checked=true;
+      el('wallNotice').textContent=t('wallIncomplete');
+      return;
+    }
+    edit({through:e.target.checked});
+  };
   el('wallReset').onclick=()=>{
     const candidate=regenerateBracket(current());
     if (!candidate) {el('wallNotice').textContent=t('wallFailed');return;}
@@ -40,7 +35,6 @@ export function bracketEditor({current,update,t,displayed,measure}) {
   };
   return ()=>{
     const b=row();
-    el('wallEnabled').checked=!!b?.enabled;
     el('wallSettings').hidden=!b?.enabled;
     el('wallNotice').textContent=b && (!b.enabled || (!b.through && b.point)) ? t('wallSaved') : '';
     if (!b?.enabled) return;

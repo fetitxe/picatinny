@@ -81,18 +81,19 @@ test('P2.1c · between grooves, both high heads, no remaining station, one groov
   const one={...base,value:'1'};
   assert.equal(offer({rail:one},'rail',{...block,count:2}).state,'dimension');
   assert.deepEqual(codes({rail:drill({count:2},one)}),['noSpace']);
-  assert.equal(offer({rail:{...one,driver:'length',value:'19'}},'rail',{...block,count:2}).state,'manual');
+  assert.equal(offer({rail:{...one,driver:'length',value:'19'}},'rail',{...block,count:2}).state,'ready');
   assert.deepEqual(codes(both({rail:drill({},one)})),['stopShared','stopShared']);
 });
 
 test('P2.1c · base eligibility, no silent replacement or loss of manual X, tangency and edge',()=>{
   const rail = move(drill(),0);
-  assert.equal(offer({rail},'rail',block).code,'axialLimit');
+  assert.equal(offer({rail},'rail',block).candidate.blocks[1].id,'axial-2');
   assert.equal(offer({clamp},'clamp',block).code,'axialBase');
   for (const change of [{base:'expanded'},{base:'lugs',lugs:defaultLugs()},{tube:tubeDefaults()}]) {
-    assert.equal(offer({rail:{...base,...change}},'rail',block).code,'axialBase');
+    const proposed=offer({rail:{...base,...change}},'rail',block);
+    assert.equal(change.tube?proposed.code:proposed.state,change.tube?'axialBase':'ready');
     const next = changeSupport(rail,{...rail,...change});
-    assert.deepEqual(codes({rail:next}),['axialBase']);
+    assert.deepEqual(codes({rail:next}),change.tube?['axialBase']:[]);
     assert.deepEqual(roundTrip({rail:next}).rail.blocks,rail.blocks);
     assert.deepEqual(changeSupport(next,rail),rail);
   }
@@ -103,7 +104,7 @@ test('P2.1c · base eligibility, no silent replacement or loss of manual X, tang
   assert.deepEqual(two.blocks[0].items,rail.blocks[0].items);
   assert.deepEqual(codes({rail:two}),['inventory']);
   const pair = appendItem(two,'axial');
-  assert.equal(appendItem(pair,'axial'),pair);
+  assert.equal(appendItem(pair,'axial').blocks[0].items.length,3);
   assert(codes({rail:move(pair,0,'u1')}).includes('collision'));
   const other = addBlock({...base,thickness:'7'},'magnet');
   const mixed = drill({},other);
@@ -112,13 +113,13 @@ test('P2.1c · base eligibility, no silent replacement or loss of manual X, tang
   assert.deepEqual(codes({rail:updated}),[]);
 });
 
-test('P2.1c · v22 rejects invented seats, extra blocks, M5, changes of axis, Clamp and stale header',()=>{
+test('P2.1c · v23 rejects invented seats, duplicate IDs, M6, changes of axis, Clamp and stale header',()=>{
   const d = {rail:drill(),clamp};
   const raw = JSON.parse(serializeDesign(d));
-  assert.equal(raw.schema,22);
+  assert.equal(raw.schema,23);
   assert.deepEqual(roundTrip(d),d);
   for (const mutate of [
-    b=>b.metric='M5',b=>b.count=3,b=>b.kind='countersink',b=>b.datum='high',b=>b.items[0].y='1',
+    b=>b.metric='M6',b=>b.count=9,b=>b.kind='countersink',b=>b.datum='high',b=>b.items[0].y='1',
     b=>b.items[0].angle=90,(b,f)=>f.rail.blocks.push(b),(b,f)=>f.clamp.blocks=[b],
     (b,f)=>Object.assign(f,{schema:13,rules:'project-2'}),
   ]) {
@@ -148,6 +149,6 @@ test('P2.1c · exact numerical guards, adjacent ticks, mirror and surplus',()=>{
     }
   }
   const short=drill({count:2},{...base,driver:'length',value:'19'});
-  const pair=appendItem(appendItem(short,'axial'),'axial');
-  assert.deepEqual(codes({rail:move(move(pair,-4,'u1'),4,'u2')}),[]);
+  assert.deepEqual(codes({rail:short}),[]);
+  assert.deepEqual(codes({rail:move(move(short,-4,'p1'),4,'p2')}),[]);
 });

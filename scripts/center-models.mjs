@@ -26,7 +26,7 @@ for(const [key,d] of centerCases()) {
   const clear=(a,b)=>{assert(hit(a,b)<.0001,key);checks++;};
   try {
     const json=serializeDesign(d),project=parseDesign(json);
-    if(key==='center-plate') assert.deepEqual(JSON.parse(json),JSON.parse(await readFile('docs/ejemplo-p2-6.json')));
+    if(key==='center-plate') assert.deepEqual(project,parseDesign(await readFile('docs/ejemplo-p2-6.json','utf8')));
     await writeFile(dir+'/'+key+'.json',json);
     const {parts}=generateDesign(w,project);
     const {inventory,clamp,mount}=resolveDesign(project);

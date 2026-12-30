@@ -1,8 +1,12 @@
-import { axialReport } from './assembly.js';
-import { circular,createBlock,faceKinds,maxCount,rotates,screws,usesPattern,variant } from './fixing-catalog.js';
+import {operationForm,explainLimit} from './operation-form.js';
+import {patchBlock} from './fixings.js';
+import { axialReport,resolveDesign } from './assembly.js';
+import { alternatives,families,familyOf } from './proposal-options.js';
+import {operationName,operationTarget} from './download-summary.js';
+import { createBlock,faceKinds,usesPattern,variant,requested } from './fixing-catalog.js';
 import { offer } from './availability.js';
 
-const families = Object.freeze({fastener:[...circular,'slots'],passage:['ties','straps'],recess:faceKinds});
+
 // Compress adjacent one-based slot numbers for long Rails and small screens.
 function numbers(list) {
   const ranges = [];
@@ -14,12 +18,15 @@ function numbers(list) {
   return ranges.join(', ') || '—';
 }
 
-export function describeAxial(t,design) {
-  const report = axialReport(design);
+export function describeAxial(t,design,key) {
+  const report = axialReport(design,undefined,key);
   if (!report?.openings.length) return t('checkInputs');
   const {count,openings,mounts,stops} = report;
-  const block=design.rail.blocks.find(b=>b.kind==='axial');
-  const lines = [t('count')+' · '+count+'  (−X → +X)'];
+  const block=design.rail.blocks.find(b=>b.kind==='axial' && (!key||b.id===key));
+  const lines = [t(block.style??'counterbore')+' · '+block.metric+' · '+t('count')+' · '+count+'  (−X → +X)'];
+  if (['holes','slots','nuts'].includes(block.style)) lines.push(t('boredOnly'));
+  if(block.style==='nuts') lines.push(t('axisNut'));
+  if(block.style==='inserts') lines.push(t('axisInsert'));
   if (block?.grid) lines.push(t('panel20')+' · X (mm) '+block.items.filter(i=>!i.removed).map(i=>i.x).join(' / '));
   for (const p of openings) lines.push(p.id.toUpperCase()+' · '+t('axialTouches')+' '+numbers(p.touched)+
     ' · '+t('axialBlocks').replace('{metric}',design.clamp?.bolt??'M4')+' '+numbers(p.blocked));
@@ -31,133 +38,142 @@ export function describeAxial(t,design) {
 export function groupName(t,blocks,key) {
   const block = blocks?.find(b=>b.id===key);
   if (!block) return '';
-  const label = b=>b.target?t(b.kind)+' · '+t('centerBody'):usesPattern(b) ? (b.kind==='holes'?'':t(b.kind)+' · ')+t('amps') : t(variant(b));
+  const label = b=>b.kind==='axial'?t('axialLine')+' · '+t(b.style??'counterbore'):b.target?t(b.kind)+' · '+t('centerBody'):usesPattern(b) ? (b.kind==='holes'?'':t(b.kind)+' · ')+t('amps') : t(variant(b));
   const same = blocks.filter(b=>label(block)===label(b))
     .sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
   return label(block)+(same.length>1?' #'+(same.indexOf(block)+1):'');
 }
 
-export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add}) {
-  const parent = el('options'), part = prefix?'clamp':'rail';
-  const fields = node('div',parent,undefined,'pair');
-  const controls = [];
-  let spec,proposal,previous,option;
-  function select(id,title) {
-    const label = node('label',fields);
-    const caption = node('span',label);
-    const input = node('select',label);
-    input.id = prefix+id;
-    controls.push({input,caption,title});
-    input.onchange = ()=>render(spec);
+export function fixingPicker({project,prefix,el,t,fmt,displayed,node,button,add,preview}) {
+  const parent=el('options'), part=prefix?'clamp':'rail';
+  const notice=node('p',parent,'','proposal');
+  notice.id=prefix+'proposalLabel';
+  const fields=node('div',parent,undefined,'pair');
+  let spec,proposal,previous,block,freeCount;
+  function select(id) {
+    const label=node('label',fields);
+    node('span',label);
+    const input=node('select',label);
+    input.id=prefix+id;
+    input.onchange=()=>render(spec);
     return input;
   }
-  const family = select('family','family');
-  const choice = select('variant','variant');
-  const metric = select('new-metric','metric');
-  const layout = select('new-pattern','fixLayout');
-  const angle = select('new-angle','angle');
-  const count = select('new-count','quantity');
-  const target = select('new-target','insertTarget');
-  const grid = select('new-grid','fixLayout');
-  const datum = select('new-datum','axialDatum');
-  const sizes = ['span','gap','travel'].map(key=>{
-    const label = node('label',fields);
-    const caption = node('span',label);
-    const wrap = node('span',label,undefined,'input');
-    const input = node('input',wrap);
-    input.id = prefix+'new-'+key;
-    input.inputMode = 'decimal';
-    input.autocomplete = 'off';
-    input.oninput = ()=>render(spec);
-    input.onblur = ()=>{ input.value = displayed(input.value); };
-    node('small',wrap,'mm');
-    return {key,label,caption,input};
-  });
-  function options(input,list,initial=list[0]) {
-    const value = input.value;
-    input.replaceChildren();
-    for (const k of list) {
-      const text = input===metric||input===count?k:input===angle?k+'°':t(k==='center'?'centerBody':k);
-      node('option',input,text).value = k;
-    }
-    input.value = list.includes(value)?value:initial;
-  }
-  const reason = node('p',parent,'','hint');
-  reason.id = prefix+'fixReason';
+  const family=select('family'), choice=select('variant');
+  const form=operationForm({parent:fields,node,t,displayed,prefix,key:'new',
+    onChange:changes=>{
+      // AMPS fixes the proposal at four points. Preserve the user's free count
+      // when leaving that pattern, including a direct switch to the centre.
+      const fixed=usesPattern(block);
+      if(!fixed) freeCount=block.count;
+      block=patchBlock(block,changes);
+      if(fixed && !usesPattern(block)) block.count=freeCount;
+      render(spec);
+    }});
+  const reason=node('p',parent,'','hint');
+  reason.id=prefix+'fixReason';
   reason.setAttribute('role','status');
-  const report = node('p',parent,'','axial-report');
-  report.id = prefix+'axialPreview';
+  const report=node('p',parent,'','axial-report');
+  report.id=prefix+'axialPreview';
   report.setAttribute('aria-live','polite');
-  const review = button(parent,'fixField','',()=>document.getElementById(proposal.field).focus());
-  const create = button(parent,'addFixing','',()=>add(proposal));
-  create.setAttribute('aria-describedby',reason.id+' '+report.id);
-  function render(surface) {
-    spec = surface;
-    const language = document.documentElement.lang;
-    const signature = [language,...controls.map(c=>c.input.value)].join('/');
-    if (signature!==previous) {
-      options(family,Object.keys(families));
-      const list = families[family.value];
-      options(choice,!prefix && family.value==='fastener'?[...list,'axial']:list);
-      const axial = choice.value==='axial';
-      options(metric,axial?['M3','M4']:Object.keys(screws),'M4');
-      options(target,['sideLane','center']);
-      options(grid,['byCountPattern','panel20']);
-      grid.parentElement.hidden=!axial;
-      options(datum,['floor','crest']);
-      datum.parentElement.hidden = !axial;
-      options(layout,['byCountPattern','amps']);
-      options(angle,['0','90']);
-      const panel=axial && grid.value==='panel20';
-      options(count,Array.from({length:panel?maxCount-1:axial?2:maxCount},(_,i)=>String(i+(panel?2:1))));
-      for (const {caption,title} of controls) caption.textContent = t(title);
-      if (family.value==='passage') choice.previousSibling.textContent = t('preset');
-      previous = [language,...controls.map(c=>c.input.value)].join('/');
-    }
-    const kind = choice.value;
-    const insert=prefix && kind==='inserts';
-    target.parentElement.hidden=!insert;
-    target.options[1].disabled=!surface?.tripart?.active;
-    const central=insert && target.value==='center';
-    const pattern = !central && circular.includes(kind) && layout.value==='amps';
-    const b = pattern ? {...createBlock('amps'),kind} : createBlock(kind);
-    metric.parentElement.hidden = !b.metric;
-    layout.parentElement.hidden = central || !circular.includes(kind);
-    if (central) b.target='center';
-    angle.parentElement.hidden = !rotates(kind)&&!pattern;
-    count.parentElement.hidden = pattern;
-    if (option!==kind) {
-      count.value = kind==='axial' && grid.value==='panel20'?'2':String(createBlock(kind).count);
-      for (const {key,input} of sizes) input.value = displayed(b[key]??'');
-      option = kind;
-    }
-    for (const {key,label,caption,input} of sizes) {
-      label.hidden = !(key in b);
-      if (label.hidden) continue;
-      caption.textContent = t(kind==='tape'?'tapeSpan':key);
-      if (document.activeElement!==input) input.value = displayed(input.value);
-      b[key] = input.value;
-    }
-    if (!pattern) b.count = Number(count.value);
-    if (b.datum && grid.value==='panel20') b.grid=20;
-    if (b.datum) b.datum = datum.value;
-    if (b.metric) b.metric = metric.value;
-    if ('angle' in b) b.angle = Number(angle.value);
-    proposal = offer(project(),part,b,spec);
-    const {state,code,field,min} = proposal;
-    report.hidden = kind!=='axial' || state!=='ready';
-    report.textContent = report.hidden?'':describeAxial(t,{...project(),rail:proposal.candidate});
-    parent.dataset.state = state;
-    reason.hidden = state==='ready';
-    review.hidden = !field;
-    if (field) {
-      const name = field.startsWith('lug-') ?
-        t(field.includes('negative')?'lugNegative':'lugPositive')+' · '+t(field.endsWith('span')?'lugSpan':'lugReach') : t(field);
-      reason.textContent = t('minimumFor').replace('{field}',name).replace('{min}',fmt(min));
-      review.textContent = t('reviewSize');
-    } else reason.textContent = code?t(code).replace('{min}',fmt(min)).replace('{max}',fmt(proposal.max)):'';
-    create.textContent = '+ '+t(state==='manual'?'manualAdd':'addFixing');
-    create.disabled = !proposal.candidate;
+  const review=button(parent,'fixField','',()=>document.getElementById(proposal.field)?.focus());
+  const compare=button(parent,'alternatives','',showAlternatives);
+  const list=node('div',parent,undefined,'fix-alternatives');
+  list.id=prefix+'otherOptions';
+  compare.setAttribute('aria-controls',list.id);
+  const restore=button(parent,'restoreProposal','',()=>choose(saved.block,saved.freeCount,true));
+  let saved;
+  function choose(next,count,back=false) {
+    saved=back?null:(saved??{block,freeCount});
+    block=next;
+    freeCount=count;
+    family.value=familyOf(variant(next));
+    render(spec,variant(next));
+    choice.focus();
   }
-  return render;
+  function description(b) {
+    const target=prefix?(b.target?t('centerBody'):t(faceKinds.includes(b.kind)?'upperFace':'sideLane')):operationTarget(b,t);
+    return target+' · '+operationName(b,t)+' × '+requested(b);
+  }
+  function showAlternatives() {
+    list.hidden=!list.hidden;
+    compare.setAttribute('aria-expanded',String(!list.hidden));
+    if(list.hidden) return;
+    const matches=alternatives(project(),part,block);
+    list.replaceChildren();
+    node('p',list,t(matches.length?'compareHint':'noneReady'),'hint').setAttribute('role','status');
+    matches.forEach((b,i)=>{
+      const change=button(list,'option-'+i,description(b),()=>choose(b,b.count));
+      change.setAttribute('aria-label',t('otherChoice')+' · '+change.textContent);
+    });
+    if(!matches.length) {
+      list.tabIndex=-1;
+      list.focus();
+    }
+  }
+  const actions=node('div',parent,undefined,'fix-actions');
+  const inspect=button(actions,'previewFixing','',()=>{
+    const selected=proposal;
+    preview({...project(),[part]:selected.candidate},()=>{ saved=undefined; add(selected); },inspect);
+  });
+  const create=button(actions,'addFixing','',()=>{ saved=undefined; add(proposal); });
+  for(const control of [inspect,create]) control.setAttribute('aria-describedby',notice.id+' '+reason.id+' '+report.id);
+  function render(surface,selected) {
+    spec=surface;
+    list.hidden=true;
+    list.replaceChildren();
+    compare.setAttribute('aria-expanded','false');
+    const language=document.documentElement.lang;
+    const group=family.value||'fastener';
+    if(previous!==language+group) {
+      family.previousSibling.textContent=t('family');
+      family.replaceChildren();
+      for(const k of Object.keys(families)) node('option',family,t(k)).value=k;
+      family.value=group;
+      const before=choice.value;
+      choice.previousSibling.textContent=t(group==='passage'?'preset':'variant');
+      choice.replaceChildren();
+      let side=choice;
+      if(!prefix && group==='fastener') {
+        const axis=node('optgroup',choice);
+        axis.label=t('axialLine');
+        node('option',axis,t('axial')).value='axial';
+        side=node('optgroup',choice);
+        side.label=t('axialSide');
+      }
+      for(const k of families[group]) node('option',side,t(k)).value=k;
+      if(Array.from(choice.options).some(o=>o.value===before)) choice.value=before;
+      else if(side!==choice && (project().rail.base!=='minimal'||project().rail.tube?.enabled)) choice.value=families[group][0];
+      previous=language+group;
+    }
+    if(selected) choice.value=selected;
+    const kind=choice.value;
+    if(!block || variant(block)!==kind) {
+      const fresh=createBlock(kind);
+      if(fresh.metric && block?.metric) fresh.metric=block.metric;
+      block=fresh;
+    }
+    notice.textContent=t('pendingGroup')+' '+description(block);
+    form(block,spec);
+    proposal=offer(project(),part,usesPattern(block)?{...block,id:'amps'}:block,spec);
+    const {state,field,candidate}=proposal;
+    const trial=candidate && {...project(),[part]:candidate};
+    const resolved=state==='ready'?resolveDesign(trial):null;
+    const conflict=!!resolved?.errors.length;
+    report.hidden=kind!=='axial'||state!=='ready';
+    report.textContent=report.hidden?'':describeAxial(t,trial,candidate.blocks.at(-1).id);
+    parent.dataset.state=state;
+    reason.hidden=state==='ready' && !conflict;
+    review.hidden=!field;
+    reason.textContent=conflict?t('trialConflict'):explainLimit(proposal,t,fmt);
+    review.textContent=t('reviewSize');
+    compare.textContent=t('alternatives');
+    compare.hidden=!spec || state==='ready' || proposal.code==='groupLimit' || !!resolveDesign(project()).errors.length;
+    restore.hidden=!saved;
+    restore.textContent=saved?t('restoreChoice')+' · '+description(saved.block):'';
+    inspect.textContent=t('previewFixing');
+    inspect.disabled=state!=='ready'||conflict;
+    create.textContent='+ '+t(state==='manual'?'manualAdd':'addFixing');
+    create.disabled=!candidate;
+  }
+  return {render,reset:()=>{ saved=undefined; }};
 }

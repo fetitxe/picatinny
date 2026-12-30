@@ -126,6 +126,40 @@ async function navigate(){
     await p.close();
   }
 }
+async function sessions(){
+  const p=await page();
+  await p.goto(url('es'));await ready(p);
+  const original=await download(p,'save');
+  await p.selectOption('#lang','en');
+  const roundTrip=async verify=>{
+    await p.goBack();await check(p,'es');await verify('es');
+    await p.goForward();await check(p,'en');await verify('en');
+  };
+  await p.click('#sheet');
+  await roundTrip(async lang=>{
+    assert(await p.isVisible('#sheetDialog[open]'));
+    assert.equal(await p.innerText('#sheetTitle'),labels[lang].sheet);
+  });
+  await p.click('#sheetClose');
+  await p.selectOption('#variant','holes');await p.click('#alternatives');await p.click('#option-0');
+  await p.click('#previewFixing');await p.waitForSelector('#commitPreview:enabled');
+  await roundTrip(async ()=>{
+    assert(await p.isEnabled('#commitPreview'));
+    for(const id of ['sheet','save','download'])assert(await p.isDisabled('#'+id));
+  });
+  await p.click('#cancelPreview');await ready(p);
+  await p.click('#taskStart [data-task=object]');
+  await p.selectOption('#taskChoice','p2-4');
+  await roundTrip(async lang=>{
+    assert.equal(await p.inputValue('#taskChoice'),'p2-4');
+    assert.equal(await p.innerText('#openTask'),labels[lang].openEntry);
+  });
+  await p.click('#openTask');await ready(p);
+  await p.click('#taskReturn');await ready(p);
+  assert(original.equals(await download(p,'save')));
+  report.sessions=['sheet','preview','task','return'];
+  await p.close();
+}
 async function compare(){
   const sample=await readFile('docs/ejemplo-p2-7.json');
   for(const target of ['baseline','en','es']){
@@ -133,7 +167,7 @@ async function compare(){
     await p.goto(baseline?url('en',1):url(target));await ready(p);
     for(const name of ['rail','camera']){
       if(name==='camera'){
-        await p.setInputFiles('#file',{name:'example.json',mimeType:'application/json',buffer:sample});
+        await p.setInputFiles('#file',{name:'example.json',mimeType:'application/json',buffer:baseline?sample:await readFile('dist/camera.json')});
         await p.waitForSelector('#fileNotice.good');await ready(p);
         if(!baseline){
           const canvas=await p.locator('#viewport canvas').elementHandle();
@@ -171,7 +205,7 @@ async function plate(){
   await p.close();
 }
 try{
-  for(const fn of [staticPages,navigate,compare,plate]){
+  for(const fn of [staticPages,navigate,sessions,compare,plate]){
     console.log(fn.name);
     await fn();
   }

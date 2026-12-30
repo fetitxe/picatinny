@@ -1,4 +1,4 @@
-html:not(.editor-ready) :is(#application,.locale),.editor-ready :is(.fallback,.site-languages){display:none}
+html:not(.editor-ready) :is(#application,.locale,#guideTasks,[data-text="taskStart"],[data-text="taskIntro"]),.editor-ready :is(.fallback,.site-languages){display:none}
 .site-languages {display:flex;gap:14px;margin-left:auto}
 .site-languages a {color:var(--alpha-mineral);padding-block:10px;font-size:14px}
 .site-languages [aria-current] {font-weight:bold;text-decoration:none}

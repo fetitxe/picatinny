@@ -1,0 +1,28 @@
+{
+  "product": "alpha-tactical.picatinny",
+  "schema": 23,
+  "reference": "mil-std-1913-1995-cn1-1999",
+  "rules": "project-12",
+  "catalog": "civil-9",
+  "unit": "mm",
+  "rail": {
+    "driver": "length",
+    "value": "640.4864",
+    "left": "free",
+    "leftLength": "92.4444",
+    "leftRise": "2",
+    "right": "free",
+    "rightLength": "92.4444",
+    "rightRise": "2",
+    "base": "minimal",
+    "thickness": "3",
+    "width": "26",
+    "independent": false,
+    "negative": "5.1641",
+    "positive": "5.1641",
+    "leftProfile": "smooth",
+    "rightProfile": "smooth",
+    "finish": "auto",
+    "adjustment": null
+  }
+}

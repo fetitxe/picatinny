@@ -4,7 +4,7 @@ import { resolveProject } from './fixings.js';
 import { overlap, loss, channels, cuttersFor } from './cuts.js';
 import { inspectMesh } from './mesh.js';
 import { meshBudget } from './inventory.js';
-import { tubeSection } from './tube.js';
+import { tubeSection,tubeFeatures } from './tube.js';
 
 const outside = toMM(section.outside), neck = toMM(section.neck), top = toMM(topWidth);
 const clearance = toMM(section.clearance), depth = toMM(section.depth), groove = toMM(section.groove);
@@ -19,14 +19,15 @@ const crossArea = (top+outside)*headStart/2 + outside*(headEnd-headStart)
 const removedArea = (top+outside)*headStart/2 + outside*(depth-headStart);
 export function control(spec,areaFn) {
   const { base, left, right, length, total, centers } = spec;
-  const area = base.pads ? base.pads.reduce((a,p)=>a+p.length*p.reach,length*base.strip.width) : length*base.width;
+  const {strip,pads,tunnels}=tubeFeatures(spec);
+  const area=pads.reduce((a,p)=>a+p.length*p.reach,length*strip.width);
   return {
     min: [-length/2-left.length, Math.min(-outside/2,base.min), -clearance-base.thickness],
     max: [length/2+right.length, Math.max(outside/2,base.max), Math.max(left.rise,right.rise)],
     volume: total*crossArea - centers.length*groove*removedArea
       + area*base.thickness + top*(left.rise*left.length + right.rise*right.length)
       - (spec.tube?.segment??0)*length - loss(spec,areaFn)
-      - endLoss(left,!areaFn) - endLoss(right,!areaFn),
+      - tunnels.reduce((sum,h)=>sum+h.volume,0) - endLoss(left,!areaFn) - endLoss(right,!areaFn),
   };
 }
 
@@ -74,26 +75,28 @@ export function generateRail({ Manifold }, input, inspectAssembly,charge=meshBud
     const body = own(extrusion.transform([0,1,0,0, 0,0,1,0, 1,0,0,0, -length/2-left.length,0,0,1]));
     const bottom = -clearance-base.thickness;
     const pieces = [body];
+    const {strip,pads,tunnels}=tubeFeatures(spec);
     if (spec.tube) {
-      const baseShape = own(Manifold.extrude([tubeSection(spec.tube,base.min,base.max)],length));
+      const baseShape = own(Manifold.extrude([tubeSection(spec.tube,strip.min,strip.max)],length));
       pieces.push(own(baseShape.transform([0,1,0,0, 0,0,1,0, 1,0,0,0, -length/2,0,0,1])));
     } else pieces.push(box([length,base.strip?.width??base.width,base.thickness],
       [-length/2,base.strip?.min??base.min,bottom]));
-    for (const p of base.pads??[]) {
+    for (const p of pads) {
       pieces.push(box([p.length,p.reach,base.thickness],
-        [p.x-p.length/2,p.side<0?base.strip.min-p.reach:base.strip.max,bottom]));
+        [p.x-p.length/2,p.side<0?strip.min-p.reach:strip.max,bottom]));
     }
     for (const [end,x] of [[left,-length/2-left.length],[right,length/2]]) {
       if (end.rise) pieces.push(box([end.length,top,end.rise],[x,-top/2,0]));
     }
     const joined = own(Manifold.union(pieces));
     const cutters = centers.map(x => box([groove,outside+2,depth+1],[x-groove/2,-outside/2-1,-depth]));
-    endTools(spec,true,(path,origin,sign,flank)=>{
+    endTools(spec,true,(path,origin,sign,flank,mirror=1)=>{
       const tool = own(Manifold.extrude([path],flank?62:24));
       cutters.push(own(tool.transform(flank ?
         [sign,0,0,0, 0,flank,0,0, 0,0,1,0, origin,0,-11,1] :
-        [sign,0,0,0, 0,0,1,0, 0,1,0,0, origin,-12,0,1])));
+        [sign,0,0,0, 0,0,mirror,0, 0,1,0,0, origin,-12,0,1])));
     });
+    for (const h of tunnels) cutters.push(box(h.size,h.origin));
     cutters.push(...cuttersFor(Manifold,own,spec,-clearance));
     const solid = own(Manifold.difference([joined,...cutters]));
     if (solid.status() !== 'NoError' || solid.isEmpty()) throw new Error('mesh');

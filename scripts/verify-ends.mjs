@@ -48,7 +48,7 @@ try {
   const samples = new Map(endCases());
   const project = key=>JSON.parse(serializeDesign(samples.get(key)));
   page.on('dialog',d=>d.accept());
-  await page.goto(url+'es/');
+  await page.goto(url);
   await ready();
   for (const side of ['left','right']) {
     assert.equal(await value(side+'Profile'),'smooth');
@@ -97,7 +97,7 @@ try {
   await load(JSON.parse(await readFile('docs/ejemplo-p2-1d.json','utf8')));
   await ready();
   const prior=await save();
-  assert.equal(prior.schema,22);
+  assert.equal(prior.schema,23);
   for (const side of ['left','right']) {
     assert.equal(await value(side+'Profile'),'straight');
     assert.equal(prior.rail[side+'Profile'],undefined);
@@ -111,7 +111,7 @@ try {
     await ready();
     await writeFile(out+'/assembly-'+ext+'.zip',await download('download'));
   }
-  checks.push('straight v15 to v22, free end, two seats, segmented three-piece Clamp and removable stop');
+  checks.push('straight v15 to v23, free end, two seats, segmented three-piece Clamp and removable stop');
   assert.deepEqual(errors,[]);
   console.log(engine,browser.version(),checks);
   await writeFile(out+'/checks.json',JSON.stringify({engine,version:browser.version(),checks,errors},null,2));

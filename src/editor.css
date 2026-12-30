@@ -137,3 +137,61 @@ dd { font-size:clamp(15px,1.4vw,20px) }
   .input button { min-width:26px }
   .tabs button { padding-inline:5px }
 }
+
+.controls { flex-wrap:wrap }
+.controls label { white-space:nowrap }
+
+#jump { display:flex; flex-wrap:wrap; gap:5px; margin:14px 0 6px }
+#jump button, #goEdit { background:#e9ede3; color:#344325; padding:6px 9px; font-size:13px }
+#jump button:hover, #goEdit:hover { background:#dce4cf }
+#jump button:last-child { background:var(--alpha-carbon);color:white }
+#appliedSummary, .proposal { color:#435539; font-size:13px; overflow-wrap:anywhere }
+#appliedSummary { padding:7px 0; line-height:1.55 }
+.proposal { width:100%; font-weight:600; margin-bottom:5px }
+.add-options { background:#f3f5ef; padding:10px; border-radius:9px }
+.setup .field-issue { display:block; font-size:12px; line-height:1.35; color:#932f15; overflow-wrap:anywhere }
+.setup label:has(.field-issue) { flex-wrap:wrap }
+.setup fieldset, #setup, .preview, .tube-option { scroll-margin-block-start:14px }
+#goEdit, #jumpSection { display:none }
+@media (max-width:840px) {
+  #goEdit { display:flex; margin:0 0 8px auto }
+  #jump button, #goEdit { min-height:38px }
+}
+
+#downloadContents { margin: -5px 0 15px; text-align:right; font-size:13px; overflow-wrap:anywhere }
+@media (max-width:840px) { #downloadContents { text-align:left } }
+
+#proposalBar {
+  background:#e9ede3; color:#344325; padding:12px; display:flex;
+  align-items:center; gap:8px; flex-wrap:wrap; font-size:14px
+}
+#proposalBar strong { margin-right:auto; overflow-wrap:anywhere; min-width:0 }
+#inactiveMeasure { width:min(92vw,400px); padding:22px; background:var(--alpha-surface); border:0; border-radius:12px; color:var(--alpha-carbon) }
+#inactiveMeasure::backdrop { background:#151b18a8 }
+#inactiveMeasure form { display:grid; gap:12px }
+#inactiveMeasure :is(h3,p) { margin:0 }
+#inactiveMeasure button { min-height:44px; justify-content:center }
+#storedError { color:#932f15 }
+#storedError:empty { display:none }
+.fix-alternatives { display:grid; width:100%; min-width:0; gap:6px; margin-block:3px }
+.fix-alternatives button { text-align:left; justify-content:flex-start; padding:9px; white-space:normal; overflow-wrap:anywhere; color:#344325; background:#e9ede3 }
+.fix-alternatives .hint { margin:0 }
+.add-options .proposal { line-height:1.45 }
+#proposalBar button { min-height:40px; padding:7px 12px; background:white }
+#proposalBar #commitPreview { background:#425630; color:white }
+.add-options .fix-actions { width:100%; margin-top:4px }
+.fix-group [id$="-rule"] { color:#795219 }
+@media (max-width:840px) {
+  #jump {
+    position:sticky; top:0; z-index:4; flex-wrap:nowrap;
+    padding:6px 0; background:white; scrollbar-width:thin
+  }
+  #jump button { flex-shrink:0; white-space:nowrap; min-height:42px }
+  #jump button:not(:last-child) { display:none }
+  #jumpSection { display:block; min-width:0; flex:1; padding-inline:8px; min-height:42px; font-size:14px }
+  #jump button:last-child { margin-left:auto; padding-inline:14px }
+  .setup :is(fieldset, .tube-option, .fix-group, input, select, button, [id$="groups"]) { scroll-margin-block-start:68px }
+  .fixings .fix-actions button, .add-options button { min-height:42px }
+  #proposalBar strong { width:100% }
+  #proposalBar button { flex:1 1 auto }
+}

@@ -1,3 +1,4 @@
+import { axesOf } from './fastening.js';
 import { minFeature } from './reference.js';
 import { shoulder } from './tripart.js';
 import { zoneBottom } from './zones.js';
@@ -6,7 +7,7 @@ export const central=b=>b.target==='center';
 export function remaining(spec,p) {
   let floor=spec.zones?zoneBottom(spec,p):spec.roof-p.depth;
   const r=spec.closure.bore/2;
-  for (const axis of [{x:spec.zones?.locator.x??0,z:spec.closure.z},spec.raised]) {
+  for (const axis of [...axesOf(spec).map(x=>({x,z:spec.closure.z})),spec.raised]) {
     if (axis && Math.abs(axis.x-p.x)-p.dx<r+minFeature-1e-9)
       floor=Math.min(floor,spec.roof-p.depth-axis.z-r);
   }
@@ -26,7 +27,7 @@ export function* centerPositions(spec,p,count,others) {
   const step=count===1?0:Math.min(spec.length/count,2*edge/(count-1));
   for (let i=0;i<count;i++) yield [(i-(count-1)/2)*step,0];
   const r=spec.closure.bore/2;
-  const obstacles=[...others,{x:spec.zones?.locator.x??0,dx:r}];
+  const obstacles=[...others,...axesOf(spec).map(x=>({x,dx:r}))];
   if (spec.raised) obstacles.push({x:spec.raised.x,dx:r});
   for (const sign of [-1,1]) {
     yield [sign*edge,0];

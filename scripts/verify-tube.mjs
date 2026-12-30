@@ -105,20 +105,24 @@ try {
   await shot('seat');
   const seat = await railFile('seat');
   const saved = await download('save','picatinny_rail_mm.json','seat.json');
-  assert.equal(JSON.parse(saved).schema,22);
+  assert.equal(JSON.parse(saved).schema,23);
   await click('original');
   await ready();
   same(initial,await download('save'));
   await load(saved);
   await ready();
   same(seat,await download('download'));
-  report.tests.push('v22 copy, original, seat alone, measured sagitta, identical reload');
+  report.tests.push('v23 copy, original, seat alone, measured sagitta, identical reload');
 
   await field('tubeDiameter','');
   assert(await page.isDisabled('#save'));
   await field('tubeDiameter','14,9999');
   await locked('range',1);
   await field('tubeDiameter','15');
+  await ready();
+  assert.equal(await value('tubeChord'),'12');
+  await click('tubeAuto');
+  await field('tubeChord','15,6718');
   await locked('tubeTangent',1);
   await page.click('#errors button');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'tubeChord');
@@ -127,8 +131,8 @@ try {
   await field('thickness','5');
   await ready();
   await railFile('rod');
-  await field('tubeDiameter','40,0001');
-  await locked('range',1);
+  await field('tubeDiameter','80');
+  await ready();
   await field('tubeDiameter','40');
   await field('tubeChord','8');
   await ready();
@@ -139,10 +143,12 @@ try {
   await load(saved);
   await ready();
   await click('tubeBand');
-  await locked('tubeWings',1);
+  await ready();
+  await count(2);
   await select('expanded');
   await field('width','55,9999');
-  await locked('tubeWings',1);
+  await ready();
+  await count(2);
   await field('width','56');
   await ready();
   await count(2);
@@ -180,7 +186,8 @@ try {
   await click('tubeEnabled');
   await ready();
   await select('lugs');
-  await locked('tubeLugs',1);
+  await ready();
+  await count(2);
   await select('expanded');
   await ready();
   same(zip,await download('download'));
@@ -189,7 +196,7 @@ try {
   await answer(()=>click('tubeClear'),true);
   await ready();
   assert(!JSON.parse(await download('save')).rail.tube);
-  report.tests.push('disabled seat, retained bridge and lugs, explicit removal retains v22');
+  report.tests.push('disabled seat, retained bridge and lugs, explicit removal retains v23');
 
   const make = (width='104',thickness='7')=>({...newDesign().rail,base:'expanded',width,thickness,value:'12',
     tube:{...tubeDefaults(),band:true,x:'-22'}});
@@ -250,17 +257,17 @@ try {
   await field('entryTitle','Private tube 58473');
   await click('applyEntry');
   await choice('libraryScope','aux');
-  assert.match(await text('entryList'),/Abrazadera desmontable.*v22/);
+  assert.match(await text('entryList'),/Puente inferior.*v23/);
   const library = parseLibrary((await download('saveLibrary')).toString());
   assert.deepEqual(library[0].project,JSON.parse(json));
   await page.click('#entryList button[data-action=openEntry]');
   await ready();
   same(full,await download('download'));
   await page.setInputFiles('#file',{name:'future.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:23}))});
+    buffer:Buffer.from(JSON.stringify({...JSON.parse(data),schema:24}))});
   await page.locator('#fileNotice').filter({hasText:labels.es.version}).waitFor();
   same(full,await download('download'));
-  report.tests.push('v22 library, filtering and unknown version');
+  report.tests.push('v23 library, filtering and unknown version');
 
   await choice('lang','en');
   for (const width of [390,320]) {
@@ -288,7 +295,7 @@ try {
     await loss.evaluate(ext=>ext.restoreContext());
     await ready();
     same(full,await download('download'));
-    report.tests.push('v22 WebGL interruption and recovery');
+    report.tests.push('v23 WebGL interruption and recovery');
   }
   assert(await canvas.evaluate(n=>n===document.querySelector('#viewport canvas')));
   assert.equal(page.url(),url);

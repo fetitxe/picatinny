@@ -1,3 +1,4 @@
+import { axesOf } from './fastening.js';
 import { central,centralIssue,centerPositions } from './central.js';
 import { guideConflict } from './joint.js';
 import { panelCenters,aligned } from './panel.js';
@@ -14,7 +15,7 @@ import { tubeHoles, tubeConflict, bridgeLength } from './tube.js';
 import { zoneConflict } from './zones.js';
 import { controlCut } from './controls.js';
 import { resolveRail, ticks, minFeature } from './rail.js';
-import { createBlock, requested, active, pattern, rotates, maxItems, maxCount, identify, usesPattern, circular } from './fixing-catalog.js';
+import { isBand,createBlock, requested, active, pattern, rotates, maxItems, maxCount, identify, usesPattern, circular } from './fixing-catalog.js';
 
 import { adjustment, corners, footprint, dimensions, hasFinish,
   protectedY, reserve, short, surface } from './operations.js';
@@ -57,29 +58,61 @@ function obstructs(spec,p) {
     const top=spec.raised.z+Math.max(spec.closure.headPocket,spec.closure.nutPocket)/2;
     if (!p.face || p.openings.some(t=>spec.roof-t.depth<top+cover-1e-9)) return true;
   }
-  if (!spec.onClamp || !short(Math.abs(p.x-(spec.zones?.locator.x??0))-p.dx-spec.closureBand)) return false;
+  if (!spec.onClamp || !axesOf(spec).some(u=>short(Math.abs(p.x-u)-p.dx-spec.closureBand))) return false;
   // The head seat is the highest cut of the shared transverse closure.
   return !p.face || p.openings.some(t=>spec.roof-t.depth<spec.closure.z+spec.closure.headPocket/2+faceFloor-1e-9);
 }
 function distance(spec,a,b) {
   return separation(reserve(spec,a),reserve(spec,b));
 }
+// Both the layout search and manual edits inspect exactly the same footprint,
+// support, access paths and tool clearance. UI field routing stays outside.
+function cutRules(spec,p,report) {
+  const {kind}=p;
+  if (kind==='axial') {
+    const code = axialIssue(spec,p);
+    if (code==='axialBase') return;
+    if (code) report(code);
+  }
+  if (lipConflict(spec,p,faceFloor)) report('lipConflict','-y');
+  const {edge,profile,pad} = margins(spec,p);
+  const zoneIssue = zoneConflict(spec,p,faceFloor);
+  if (zoneIssue) report(zoneIssue);
+  const blocked = tubeConflict(spec.tube,reserve(spec,p));
+  if (blocked) report(blocked,(blocked==='tubeBolt'?'-x':'-y'));
+  if (hookConflict(spec.hook,reserve(spec,p))) report('hookFixing');
+  if (wallConflict(spec,p)) report('wallFixing');
+  const issue=central(p) && centralIssue(spec,p);
+  if (issue && issue!=='centerOnly') report(issue,(issue==='centerMargin'?'-y':'-x'));
+  if (guideConflict(spec,p)) report('guideConflict','-y');
+  if (obstructs(spec,p)) report('closureReserve');
+  if (p.flats && exitEdge(spec.base,p)===null) report('lugMouth');
+  if (short(pad)) report(p.face?'faceGap':'lugFootprint');
+  else if (short(edge)) {
+    const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';
+    report('edgeConflict','-'+axis);
+  }
+  if (!central(p) && short(profile)) report(p.face?'faceSeam':'profileConflict','-y');
+  return Math.min(edge,profile);
+}
 function fits(spec,p,others) {
-  if ((central(p) && centralIssue(spec,p)) || guideConflict(spec,p)) return false;
-  if (wallConflict(spec,p) || hookConflict(spec.hook,reserve(spec,p))) return false;
-  if (p.flats && exitEdge(spec.base,p)===null) return false;
-  if (p.kind==='axial' && axialIssue(spec,p)) return false;
-  const {edge,profile} = margins(spec,p);
-  return !short(edge) && !short(profile) && !obstructs(spec,p) && !lipConflict(spec,p,faceFloor) &&
-    !zoneConflict(spec,p,faceFloor) &&
-    !tubeConflict(spec.tube,reserve(spec,p)) && others.every(q=>!short(distance(spec,p,q)));
+  if(central(p) && !spec.tripart?.active) return false;
+  let clear=true;
+  const margin=cutRules(spec,p,()=>{clear=false;});
+  return margin!=null && clear && others.every(q=>!short(distance(spec,p,q)));
+}
+
+// Axis-dependent reservations for re-evaluating an automatic mounting row.
+export function axisClear(spec,x) {
+  const test={...spec,axes:[x]};
+  return spec.cuts.every(p=>!obstructs(test,p) && !(central(p) && centralIssue(test,p)));
 }
 
 // Try balanced pairs first, then points on a finer grid and next to obstacles.
 // This bounded search may fail even when a manual layout exists.
 function* candidates(spec,shape,count,obstacles) {
   if (shape.kind==='axial') {
-    if (!spec.minimal) return;
+    if (!spec.flatAxis) return;
     const xs = count===1 ? spec.centers.toSorted((a,b)=>Math.abs(a)-Math.abs(b)||a-b) : spec.centers;
     for (const x of xs) yield [x,0];
     return;
@@ -158,19 +191,18 @@ function* candidates(spec,shape,count,obstacles) {
   }
   const primary = bands.map(rows=>rows[0]).filter(y=>y!==undefined);
   if (!primary.length) return;
-  if (spec.zones) {
-    // Visit each pad before filling the remaining rows. The locator
-    // occupies only one of them. Fit a full footprint inside both ends.
+  if (spec.zones && !isBand(shape.kind)) {
+    // Visit every pad and try both sides of each transverse axis.
     const gap = shape.dx+minFeature;
-    const {pads,span,locator} = spec.zones;
+    const {pads,span} = spec.zones;
     if (span<2*gap-1e-9) return;
-    const limit = locator.x;
+    const limits = axesOf(spec);
     for (const {x} of pads) for (const y of primary) yield [x,y];
     for (const {lo,hi,x} of pads) {
       const points = [x,lo+gap+.0001,hi-gap-.0001];
       for (let i=0;i<count;i++) points.push(lo+gap+i*(2*shape.dx+minFeature+.0001));
       for (const side of [-1,1]) {
-        points.push(limit+side*(spec.closureBand+gap+.0001));
+        for (const limit of limits) points.push(limit+side*(spec.closureBand+gap+.0001));
         if (spec.raised) points.push(spec.raised.x+side*(spec.closureBand+gap+.0001));
         for (const q of obstacles) points.push(q.x+side*(q.dx+gap+.0001));
       }
@@ -217,11 +249,35 @@ function place(spec,block,reserved,count) {
     used.push(cut);
   }
   if (block.grid===20 && count>=2) {
-    const xs=panelCenters(spec.length,shape.rim,count,x=>{
+    const xs=panelCenters(spec.length,shape.dx,count,x=>{
       const p={...shape,x,y:0};
       return fits(spec,p,reserved) && !spec.excluded?.(p);
     });
     return xs.map((x,i)=>point('p'+(i+1),x,0,0));
+  }
+  if (block.kind==='axial' && count>2) {
+    const choices=spec.centers.filter(x=>{
+      const p={...shape,x,y:0};
+      return fits(spec,p,reserved) && !spec.excluded?.(p);
+    });
+    // Widest feasible subsequence. A large countersink may need to
+    // skip a slot even if the opening at each individual slot fits.
+    if (choices.length>=count) {
+      const first=choices[0],last=choices.at(-1), min=2*shape.dx+minFeature;
+      const latest=[last];
+      while(latest.length<count) {
+        const next=choices.findLast(x=>x<=latest[0]-min+1e-9);
+        if(next===undefined) return [];
+        latest.unshift(next);
+      }
+      for(let j=0;j<count;j++){
+        const goal=first+(last-first)*j/(count-1);
+        const possible=choices.filter(x=>x<=latest[j]+1e-9 && (!j || x>=Number(items.at(-1).x)+min-1e-9));
+        if(!possible.length) return [];
+        tryPoint(possible.reduce((a,b)=>Math.abs(a-goal)<=Math.abs(b-goal)?a:b),0,false);
+      }
+    }
+    return items.length===count?items:[];
   }
   if (block.kind==='axial' && count===2) {
     for (const [x,y] of positions) {
@@ -245,36 +301,75 @@ function place(spec,block,reserved,count) {
   return [];
 }
 
+// Fallback for straight central rows after the preferred slots failed.
+// Try the boundaries of available material, tangencies and obstacle edges.
+function freeAxis(spec,block,reserved,count) {
+  const shape={kind:'axial',...footprint(block,0,spec.delta)};
+  const edge=spec.length/2-shape.dx-minFeature, step=2*shape.dx+minFeature;
+  if(2*edge<(count-1)*step-1e-9) return [];
+  const half=toMM(section.groove)/2;
+  const points=[-edge,edge,0,...spec.centers];
+  for(const sign of [-1,1]) {
+    for(const q of reserved) points.push(q.x+sign*(shape.dx+q.dx+minFeature+.0001));
+    for(const x of spec.centers) for(const side of [-1,1]) for(const dir of [-1,1])
+      points.push(x+sign*half+side*shape.dx+dir*(minFeature+.0001));
+  }
+  for(let i=1;i<count-1;i++) points.push((2*i/(count-1)-1)*edge);
+  const known=new Map();
+  const free=x=>{
+    if(!known.has(x)) {
+      const p={...shape,x,y:0};
+      known.set(x,fits(spec,p,reserved) && !spec.excluded?.(p));
+    }
+    return known.get(x);
+  };
+  const xs=[...new Set(points.map(x=>Number(round(x))))].filter(x=>Math.abs(x)<=edge+1e-9)
+    .sort(count===1?(a,b)=>Math.abs(a)-Math.abs(b)||a-b:(a,b)=>a-b);
+  const items=[];
+  for(let i=0;i<count;i++) {
+    const min=i?Number(items.at(-1).x)+step:-edge;
+    const start=Math.ceil(min*SCALE-1e-7)/SCALE;
+    let x=i && free(start)?start:xs.find(v=>v>=min-1e-9 && free(v));
+    if(x===undefined) return [];
+    if(i>0 && i===count-1) x=xs.findLast(v=>v>=x && free(v))??x;
+    items.push(point('p'+(i+1),x,0));
+  }
+  return items;
+}
+
 function generate(spec,block,others) {
   const clean = { ...block,mode:'auto',items:[] };
   if (!spec || dimensions(block,spec).length) return clean;
   const reserved = others.flatMap(b=>readCuts(b,spec));
-  return { ...clean, items:place(spec,block,reserved,requested(block)) };
+  let items=place(spec,block,reserved,requested(block));
+  if(!items.length && block.kind==='axial' && !block.grid)
+    items=freeAxis(spec,block,reserved,requested(block));
+  return {...clean,items};
 }
 
-// Only a change of support recomputes all automatic groups. Manual anchors
-// are always measured from the centre of the body and the profile axis.
-export function changeSupport(previous,next) {
-  if (!next.blocks?.length) return next;
-  const spec = surface(next);
+// Inspect the actual reservations, including the bridge, tunnels and adjusted
+// cuts. Stable groups remain obstacles. Never combine a partial search with
+// old points, or discard the last editable layout on a failed search.
+export function changeSupport(previous,next,propose,issues) {
+  if (previous===next || !next.blocks?.length) return next;
+  const spec=surface(next);
   if (!spec) return next;
-  const old = surface(previous);
-  const sameOutline = old && old.centers?.length===spec.centers?.length && old.minimal===spec.minimal && old.length===spec.length && old.base.min===spec.base.min &&
-    old.base.max===spec.base.max && (old.tube?.min??old.base.thickness)===(spec.tube?.min??spec.base.thickness) &&
-    JSON.stringify(old.base.strip)===JSON.stringify(spec.base.strip) &&
-    JSON.stringify(old.base.pads)===JSON.stringify(spec.base.pads);
-  if (sameOutline && old.seam===spec.seam) return next;
-  // Moving the split alone never changes the usable P0 bands. Keep their
-  // existing anchors as obstacles even when they were placed automatically.
-  const keep = b=>b.mode==='manual' || (central(b) && !spec.tripart?.active) || (b.kind==='axial' && !spec.minimal) || (sameOutline && !isFace(b.kind));
-  const fixed = next.blocks.filter(keep);
-  const blocks = next.blocks.map(b=>{
-    if (keep(b)) return b;
-    const auto = generate(spec,b,fixed);
-    fixed.push(auto);
-    return auto;
-  });
-  return { ...next,blocks };
+  const errors=issues??resolveBlocks(next,spec).errors;
+  const affected=new Set();
+  for (const e of errors) {
+    if (!e.block) continue;
+    const block=next.blocks.find(b=>b.id===e.block);
+    if (block?.mode==='auto') affected.add(e.block);
+    else if (e.otherBlock) affected.add(e.otherBlock);
+  }
+  const eligible=b=>affected.has(b.id) && b.mode==='auto' &&
+    !(central(b) && !spec.tripart?.active) && !(b.kind==='axial' && !spec.flatAxis);
+  let result=next;
+  for (const b of next.blocks.filter(eligible)) {
+    const trial=propose ? propose(result,b.id) : regeneration(result,b.id);
+    if (trial.candidate) result=trial.candidate;
+  }
+  return result;
 }
 
 // A change of architecture is not a request to re-place existing groups.
@@ -303,7 +398,7 @@ export function switchLayout(draft,active) {
 export function addBlock(draft,option) {
   const blocks = draft.blocks || [];
   const block = identify(typeof option==='string'?createBlock(option):option,blocks);
-  if (block.kind==='axial' && (block.id!=='axial' || !surface(draft)?.minimal)) return draft;
+  if (block.kind==='axial' && !surface(draft)?.flatAxis) return draft;
   return {...draft,blocks:[...blocks,generate(surface(draft),block,blocks)]};
 }
 export function moveBlock(draft,key,step) {
@@ -317,8 +412,7 @@ export function removeBlock(draft,key) {
   const rest = blocks.filter(b=>b.id!==key);
   return clearPending(rest.length ? {...rail,blocks:rest} : rail,key);
 }
-export function changeGeneral(draft,key,changes) {
-  const current = draft.blocks.find(b=>b.id===key);
+export function patchBlock(current,changes) {
   if (!current || 'id' in changes || 'items' in changes || 'mode' in changes) throw new Error('invalidFile');
   const block = {...current,...changes};
   if (block.kind!==current.kind && !(circular.includes(current.kind) && circular.includes(block.kind)))
@@ -327,12 +421,15 @@ export function changeGeneral(draft,key,changes) {
   if (block.target) {
     delete block.pattern;
     delete block.angle;
-    if (!draft.tripart?.active && !current.target) return draft;
+  }
+  if(block.kind==='axial') {
+    if(block.style==='slots') block.travel??='4';
+    else delete block.travel;
   }
   if (changes.grid===20) block.count=Math.max(2,block.count);
   if (changes.grid===null) {
     delete block.grid;
-    block.count=Math.min(2,block.count);
+    // Changing the pitch does not change the requested inventory.
   }
   if (changes.pattern==='amps') {
     if (!circular.includes(block.kind)) throw new Error('invalidFile');
@@ -343,7 +440,19 @@ export function changeGeneral(draft,key,changes) {
     delete block.pattern;
     delete block.angle;
   }
+  return block;
+}
+export function changeGeneral(draft,key,changes,propose) {
+  const current = draft.blocks.find(b=>b.id===key);
+  const block = patchBlock(current,changes);
+  if (block.target && !draft.tripart?.active && !current.target) return draft;
   if (block.mode==='manual' || (central(block) && !draft.tripart?.active)) return replace(draft,block.mode==='auto' && block.count!==current.count && block.items.length?{...block,mode:'manual'}:block);
+  if (propose) {
+    // Match the empty automatic group used by the picker. No unvalidated
+    // local placement is committed when the assembly rejects the trial.
+    const pending=replace(draft,{...block,items:[]});
+    return propose(pending,key).candidate??pending;
+  }
   return replace(draft,generate(surface(draft),block,draft.blocks.filter(b=>b.id!==key)));
 }
 export function changeItem(draft,key,id,changes) {
@@ -364,7 +473,7 @@ export function changeItem(draft,key,id,changes) {
 }
 export function appendItem(draft,key) {
   const block = draft.blocks.find(b=>b.id===key);
-  if (block.items.length>=maxItems || (block.kind==='axial' && active(block).length>=(block.grid?maxCount:2))) return draft;
+  if (block.items.length>=maxItems || (block.kind==='axial' && active(block).length>=maxCount)) return draft;
   const spec = surface(draft);
   // An explicit addition never redistributes the existing items.
   const single = {...block,pattern:undefined};
@@ -377,13 +486,13 @@ export function appendItem(draft,key) {
 }
 
 // Prepare a complete replacement. The caller must confirm before committing.
-export function regeneration(draft,key,excluded) {
+export function regeneration(draft,key,excluded,axes) {
   const spec = surface(draft);
   const block = draft.blocks.find(b=>b.id===key);
   const others = draft.blocks.filter(b=>b.id!==key);
   if (!spec || !block || dimensions(block,spec).length || others.some(b=>readCuts(b,spec).length!==active(b).length))
     return { error:'checkInputs' };
-  const clean = generate({...spec,excluded},block,others);
+  const clean = generate({...spec,excluded,...(axes?{axes}:{})},block,others);
   if (!clean.items.length) return { error:'noSpace' };
   return { candidate:clearPending(replace(draft,clean),key) };
 }
@@ -428,34 +537,12 @@ export function resolveBlocks(draft,spec=surface(draft),errors=[]) {
     for (const [index,p] of cuts.entries()) {
       const {kind,id,block:key} = p;
       const element = {kind,id,block:key,field:key+'-'+id+'-x'};
-      if (kind==='axial') {
-        const code = axialIssue(spec,p);
-        if (code==='axialBase') continue;
-        if (code) errors.push({...element,code});
-      }
       if (draft.tripart?.pending.some(r=>r.block===key && r.id===id))
         errors.push({...element,field:key+'-'+id+'-assign',code:'pendingFace'});
-      if (lipConflict(spec,p,faceFloor)) errors.push({...element,field:key+'-'+id+'-y',code:'lipConflict'});
-      const {edge,profile,pad} = margins(spec,p);
-      const zoneIssue = zoneConflict(spec,p,faceFloor);
-      if (zoneIssue) errors.push({...element,code:zoneIssue});
-      const blocked = tubeConflict(spec.tube,reserve(spec,p));
-      if (blocked) errors.push({...element,field:key+'-'+id+(blocked==='tubeBolt'?'-x':'-y'),code:blocked});
-      if (hookConflict(spec.hook,reserve(spec,p))) errors.push({...element,code:'hookFixing'});
-      if (wallConflict(spec,p)) errors.push({...element,code:'wallFixing'});
-      const issue=central(p) && centralIssue(spec,p);
-      if (issue && issue!=='centerOnly') errors.push({...element,field:key+'-'+id+(issue==='centerMargin'?'-y':'-x'),code:issue});
-      if (guideConflict(spec,p)) errors.push({...element,field:key+'-'+id+'-y',code:'guideConflict'});
-      if (obstructs(spec,p)) errors.push({...element,code:'closureReserve'});
-      if (p.flats && exitEdge(spec.base,p)===null) errors.push({...element,code:'lugMouth'});
-      if (short(pad)) errors.push({...element,code:p.face?'faceGap':'lugFootprint'});
-      else if (short(edge)) {
-        const axis = short(spec.length/2-Math.abs(p.x)-p.dx) ? 'x' : 'y';
-        errors.push({...element,field:key+'-'+id+'-'+axis,code:'edgeConflict'});
-      }
-      if (!central(p) && short(profile)) errors.push({...element,field:key+'-'+id+'-y',code:p.face?'faceSeam':'profileConflict'});
-      if (!short(Math.min(edge,profile)) && Math.min(edge,profile)<.25)
-        warnings.push({...element,code:'nearEdge'});
+      const margin=cutRules(spec,p,(code,axis='-x')=>
+        errors.push({...element,field:key+'-'+id+axis,code}));
+      if(margin==null) continue;
+      if (!short(margin) && margin<.25) warnings.push({...element,code:'nearEdge'});
       for (let j=0;j<index;j++) {
         const q = cuts[j];
         if (short(distance(spec,p,q)))

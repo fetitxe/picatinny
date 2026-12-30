@@ -63,7 +63,7 @@ test('P2-F · upper fastening reserve, precise floor, independent regeneration',
   }
 });
 
-test('P2-F · incompatible options remain editable in v22. No inferred extra bolt on import',()=>{
+test('P2-F · incompatible options remain editable in v23. No inferred extra bolt on import',()=>{
   const clamp=dual(3);
   for(const key of ['knob','cam']) {
     const d=copy({clamp:selectControl(clamp,key)});
@@ -78,11 +78,11 @@ test('P2-F · incompatible options remain editable in v22. No inferred extra bol
   assert.equal(load(old).clamp.secondBolt,undefined);
   assert.throws(()=>load({...old,clamp:{...old.clamp,secondBolt:true}}));
   const file=JSON.parse(serializeDesign(inactive));
-  assert.equal(file.schema,22);
+  assert.equal(file.schema,23);
   for (const secondBolt of [2,'yes',null,{x:6}])
     assert.throws(()=>load({...file,clamp:{...file.clamp,secondBolt}}));
   const entries=[old,file].map((project,i)=>({id:'s'+i,title:'Test '+i,tags:[],project}));
   const read=parseLibrary(serializeLibrary(entries));
-  assert.deepEqual(read.map(e=>e.project.schema),[22,22]);
+  assert.deepEqual(read.map(e=>e.project.schema),[23,23]);
   assert.deepEqual(read.map(e=>e.project.clamp.secondBolt),[undefined,true]);
 });

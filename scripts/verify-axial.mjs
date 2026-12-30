@@ -49,12 +49,12 @@ try {
     return readFile(await (await event).path());
   };
   const save = async()=>JSON.parse(await download());
-  await page.goto(url+'es/');
+  await page.goto(url);
   await ready();
   await select('variant','axial');
   assert.equal(await page.inputValue('#new-datum'),'floor');
-  assert.deepEqual(await page.locator('#new-metric option').allTextContents(),['M3','M4']);
-  assert.deepEqual(await page.locator('#new-count option').allTextContents(),['1','2']);
+  assert.deepEqual(await page.locator('#new-metric option').allTextContents(),['M3','M4','M5']);
+  assert.deepEqual(await page.locator('#new-count option').allTextContents(),['1','2','3','4','5','6','7','8']);
   await select('new-count','2');
   await select('new-datum','crest');
   for (const [width,lang] of [[320,'es'],[390,'en'],[1440,'es']]) {
@@ -72,8 +72,8 @@ try {
   await click('addFixing');
   await ready();
   assert.equal(await page.textContent('#axial-report'),preview);
-  assert(await page.isDisabled('#addFixing'));
-  assert.equal(await page.textContent('#fixReason'),labels.es.axialLimit);
+  assert(await page.isEnabled('#addFixing'));
+  assert(await page.isHidden('#fixReason'));
   checks.push('ES/EN preview at 320/390/1440, both heights, count, thread and group limits');
 
   await click('axial-edit');
@@ -86,16 +86,13 @@ try {
   await ready();
   assert.match(await page.textContent('#axial-report'),/M4 en —/);
   const original=await save();
-  assert.equal(original.schema,22);
+  assert.equal(original.schema,23);
   assert.equal(original.rail.blocks[0].items[0].x,'0');
   const stl=await download('download');
   await writeFile(out+'/between.stl',stl);
   await writeFile(out+'/between.json',JSON.stringify(original));
   await base('expanded');
-  assert(await page.isDisabled('#download'));
-  assert.match(await page.textContent('#errors'),/mínima plana/);
-  await page.click('#errors button');
-  assert(await page.locator('[name=base][value=minimal]').evaluate(e=>e===document.activeElement));
+  await ready();
   assert.deepEqual((await save()).rail.blocks,original.rail.blocks);
   await base('minimal');
   await ready();
@@ -116,12 +113,23 @@ try {
   await ready();
   assert.match(await page.textContent('#axial-report'),/Mordaza/);
   await select('axial-datum','crest');
+  await ready();
+  const adjusted=await save();
+  assert.deepEqual(adjusted.rail.blocks[0].items.map(i=>i.x),['-30.0228','30.0228']);
+  assert.deepEqual(adjusted.auxiliaries,project.auxiliaries);
+  await select('axial-datum','floor');
+  await ready();
+  assert.deepEqual(await save(),project);
+  await click('axial-edit');
+  for(const item of project.rail.blocks[0].items) await input('axial-'+item.id+'-x',item.x);
+  await select('axial-datum','crest');
   assert(await page.isDisabled('#download'));
   assert.equal(await page.locator('#errors button').count(),2);
   const conflict=await save();
   await load(conflict);
   assert.deepEqual(await save(),conflict);
   await select('axial-datum','floor');
+  await click('axial-regenerate');
   await ready();
   assert.deepEqual(await save(),project);
   for (const ext of ['stl','step']) {

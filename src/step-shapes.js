@@ -1,3 +1,4 @@
+import { axesOf } from './fastening.js';
 import { lidSection,lidTarget } from './lid.js';
 import { hookSection } from './hook.js';
 import { endTools } from './ends.js';
@@ -7,7 +8,7 @@ import { bodiesFor } from './inventory.js';
 import { control } from './rail-geometry.js';
 import { profile,section,toMM,topWidth } from './reference.js';
 import { zoneRules } from './zones.js';
-import { bridgeSpec } from './tube.js';
+import { bridgeSpec,tubeFeatures } from './tube.js';
 import { stop,stopSection } from './auxiliary.js';
 import { visitCuts,loss } from './cuts.js';
 
@@ -61,20 +62,39 @@ const alongX = (ops,path,x,length)=>ops.prism(path.map(([y,z])=>[x,y,z]),[length
 const seat = (ops,t,x,len)=>ops.cylinder([x-1,0,t.z],[1,0,0],t.r,len+2);
 
 function rail(ops,spec) {
-  const {left,right,base,length,total,centers,tube} = spec;
+  const {left,right,base,length,centers,tube} = spec;
   const start = -length/2, z = -toMM(section.clearance), bottom = z-base.thickness;
   const width = toMM(section.outside), groove = toMM(section.groove), depth = toMM(section.depth);
   const top = toMM(topWidth);
-  const blank = alongX(ops,profile,start-left.length,total);
-  const additions = [ops.box([start,base.strip?.min??base.min,bottom],
-    [length,base.strip?.width??base.width,base.thickness])];
-  for (const p of base.pads??[]) additions.push(ops.box([
-    p.x-p.length/2,p.side<0?base.strip.min-p.reach:base.strip.max,bottom],[p.length,p.reach,base.thickness]));
+  // Cut each free end on a short prism. A cut spanning the full rail can
+  // lose a trim at the tangent even when its bounding box is correct.
+  const detached = end=>ops.localEnds && end.smooth && end.kind==='free';
+  const lo = detached(left)?0:left.length, hi = detached(right)?0:right.length;
+  const blank = alongX(ops,profile,start-lo,ops.localEnds?length+lo+hi:spec.total);
+  const {strip,pads,tunnels}=tubeFeatures(spec);
+  const additions = [ops.box([start,strip.min,bottom],[length,strip.width,base.thickness])];
+  for (const p of pads) additions.push(ops.box([
+    p.x-p.length/2,p.side<0?strip.min-p.reach:strip.max,bottom],[p.length,p.reach,base.thickness]));
   for (const [end,x] of [[left,start-left.length],[right,-start]]) {
     if (end.rise) additions.push(ops.box([x,-top/2,0],[end.length,top,end.rise]));
   }
   const cuts = centers.map(x=>ops.box([x-groove/2,-width/2-1,-depth],[groove,width+2,depth+1]));
-  endTools(spec,false,(...args)=>cuts.push(ops.endTool(...args)));
+  const trims = new Map();
+  endTools(spec,false,(path,origin,sign,flank,...args)=>{
+    const end=sign===-1?left:right;
+    if(!detached(end)) cuts.push(ops.endTool(path,origin,sign,flank,...args));
+    else {
+      if(!trims.has(sign)) trims.set(sign,{sides:[],faces:[]});
+      trims.get(sign)[flank?'sides':'faces'].push(ops.endTool(path,0,sign,flank,...args));
+    }
+  });
+  for (const [sign,{sides,faces}] of trims) {
+    const end=sign===-1?left:right;
+    const at=sign===-1?-end.length:0;
+    const part=ops.cut(ops.cut(alongX(ops,profile,at,end.length),sides),faces);
+    additions.push(ops.translate(part,sign*length/2));
+  }
+  for (const h of tunnels) cuts.push(ops.box(h.origin,h.size));
   if (tube) cuts.push(seat(ops,tube,start,length));
   return ops.cut(ops.fuse(blank,additions),[...cuts,...fastenings(ops,spec,z)]);
 }
@@ -83,20 +103,24 @@ function clampBody(ops,spec,{id,side,origin:[x]}) {
   const i = bodiesFor(spec).findIndex(p=>p.id===id);
   if (i<0) throw new Error('unsupported');
   let body = alongX(ops,clampSections(spec)[i],x-spec.length/2,spec.length);
-  const axis = x+(spec.zones?.locator.x??0), end = spec.width/2+1;
+  const end = spec.width/2+1;
   const closure=spec.closure;
-  const tools = [ops.cylinder([axis,-end,closure.z],[0,1,0],closure.bore/2,2*end)];
+  const tools = [];
   if (side<0 && spec.wall) {
     const {length,height,thickness,y,hole}=spec.wall;
     body=ops.fuse(body,[ops.box([x-length/2,y,spec.top],[length,thickness,height])]);
     if (hole) tools.push(ops.cylinder([x+hole.x,y-1,hole.z],[0,1,0],hole.radius,thickness+2));
   }
-  if (side<0 && !spec.drive)
-    tools.push(ops.cylinder([axis,-end,closure.z],[0,1,0],closure.headPocket/2,end-closure.seat));
-  if (side>0) {
-    const at = spec.drive?.seat??closure.seat;
-    const path = hexagon(closure.nutPocket,closure.z).map(([u,z])=>[axis+u,at,z]);
-    tools.push(ops.prism(path,[0,end-at,0]));
+  for (const u of axesOf(spec)) {
+    const axis=x+u;
+    tools.push(ops.cylinder([axis,-end,closure.z],[0,1,0],closure.bore/2,2*end));
+    if(side<0 && !spec.drive)
+      tools.push(ops.cylinder([axis,-end,closure.z],[0,1,0],closure.headPocket/2,end-closure.seat));
+    if(side>0) {
+      const at=spec.drive?.seat??closure.seat;
+      const path=hexagon(closure.nutPocket,closure.z).map(([v,z])=>[axis+v,at,z]);
+      tools.push(ops.prism(path,[0,end-at,0]));
+    }
   }
   if (spec.raised) {
     const at=x+spec.raised.x,z=spec.raised.z;

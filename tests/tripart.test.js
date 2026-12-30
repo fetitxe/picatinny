@@ -67,7 +67,7 @@ test('P1-I stepped body, open channel, two bored sides and nominal mount',()=>{
 });
 
 test('P1-I outer limits, decimal input, split retained without changing the model',()=>{
-  for (const [key,min,max] of [['clampLength',10,250],['clampWidth',34.6,80],['clampHeight',11,80]]) {
+  for (const [key,min,max] of [['clampLength',10,250],['clampWidth',25.42,80],['clampHeight',9.86,80]]) {
     for (const v of [min,min+.0001,max-.0001,max])
       assert.equal(model({clamp:{...tri,[key]:v.toFixed(4).replace('.',',')}}).parts.length,3);
     for (const v of [min-.0001,max+.0001,0,-1])
@@ -87,9 +87,10 @@ test('P1-I entry from either side, nut withdrawal, nearest free slot and blocked
     const rail = x=>changeItem(ties,'ties','p1',{x,y});
     for (const x of ['0',bad]) {
       reject({rail:rail(x),clamp:tri},'mountBlocked');
-      assert.deepEqual(codes({rail:rail(x),clamp}),[]);
+      reject({rail:rail(x),clamp},'mountBlocked');
     }
     assert.equal(model({rail:rail(good),clamp:tri}).parts.length,4);
+    assert.equal(model({rail:rail(good),clamp}).parts.length,3);
     const alternate = {rail:{...rail('-5.0038'),value:'6'},clamp:tri};
     near(resolveDesign(alternate).mount.x,5.0038);
     assert.equal(model(alternate).parts.length,4);
@@ -155,10 +156,10 @@ test('P1-I two simultaneous conflicts, failed regeneration, atomic replacement a
   assert.equal(hash({clamp:clean}),hash({clamp:addBlock(one(wide,'magnet'),'holes')}));
 });
 
-test('P1-I flat v22, public validation, libraries, rejected references',()=>{
+test('P1-I flat v23, public validation, libraries, rejected references',()=>{
   const ajv = new Ajv2020({strict:true});
   const schema = name=>JSON.parse(readFileSync('public/'+name+'.schema.json','utf8'));
-  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21','project-v22'])
+  for (const name of ['rail-v1','rail-v2','assembly-v3','project-v4','project-v5','project-v6','project-v7','project-v8','project-v9','project-v10','project-v11','project-v12','project-v13','project-v14','project-v15','project-v16','project-v17','project-v18','project-v19','project-v20','project-v21','project-v22','project-v23'])
     ajv.addSchema(schema(name),name+'.schema.json');
   const validate = ajv.compile(schema('library-v1'));
   const legacy = parseDesign(examples.assembly);
@@ -169,7 +170,7 @@ test('P1-I flat v22, public validation, libraries, rejected references',()=>{
   for (const d of revs) {
     const changed = {...d,clamp:switchLayout(d.clamp,true)};
     const project = JSON.parse(serializeDesign(changed));
-    assert.equal(project.schema,22);
+    assert.equal(project.schema,23);
     const prior = JSON.parse(serializeDesign(d));
     assert.deepEqual(project,{...prior,clamp:{...prior.clamp,tripart:changed.clamp.tripart}});
     assert.deepEqual(roundtrip(changed),changed);

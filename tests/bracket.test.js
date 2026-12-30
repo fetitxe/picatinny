@@ -58,7 +58,7 @@ test('P2-C limits, full contact with A, 0.01 mm reserve and chamfer',()=>{
 });
 
 test('P2-C independent closure, exterior post and interior tool obstructions',()=>{
-  reject({rail:blockedRail(),clamp:carrier()},'wallAccess');
+  reject({rail:blockedRail(),clamp:carrier()},'mountBlocked');
   for (const [x,y] of [[9,-25],[8,25]]) {
     const rail=blockedRail(x,y);
     good({rail,clamp:carrier()});
@@ -99,7 +99,7 @@ test('P2-C unavailable faces and controls preserve point, disabled settings, iso
   assert.equal(regenerateBracket(design({...manual,length:'40'})),undefined);
 });
 
-test('P2-C migrating v16, v22 library and strict bracket data',()=>{
+test('P2-C migrating v16, v23 library and strict bracket data',()=>{
   const sample=JSON.parse(readFileSync('docs/ejemplo-p2-1e.json'));
   assert.equal(sample.schema,16);
   const modern=file(design(manual)),old={...modern,schema:16,rules:'project-5'};
@@ -107,7 +107,7 @@ test('P2-C migrating v16, v22 library and strict bracket data',()=>{
   delete old.clamp.bracket;
   const prior=read(old);
   assert.equal(prior.clamp.bracket,undefined);
-  assert.equal(file(prior).schema,22);
+  assert.equal(file(prior).schema,23);
   const current=file(design(manual));
   const items=[sample,old,current].map((project,i)=>({project,id:'w'+i,title:'Wall '+i,tags:[]}));
   const entries=parseLibrary(serializeLibrary(items));

@@ -17,7 +17,7 @@ const local=(html,lang)=>html.replace(/<html lang="\w+"/,'<html lang="'+lang+'"'
   .replace(/(<img [^>]*data-camera[^>]*alt=")[^"]*"/,(_,start)=>start+escape(copy[lang].alt)+'"');
 
 export function siteBuild(){
-  const camera=readFileSync('docs/ejemplo-p2-7.json');
+  const camera=JSON.stringify(JSON.parse(readFileSync('public/collection-p2.json','utf8')).entries.find(e=>e.id==='p2-7').project);
   return {
     name:'picatinny-locales',enforce:'post',
     configureServer(server){
